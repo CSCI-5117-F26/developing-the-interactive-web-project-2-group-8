@@ -1,4 +1,4 @@
-import { StateEffect, type Extension } from '@codemirror/state';
+import { RangeSetBuilder, StateEffect, type Extension } from '@codemirror/state';
 import {
 	Decoration,
 	ViewPlugin,
@@ -8,14 +8,13 @@ import {
 	type ViewUpdate
 } from '@codemirror/view';
 import { showWhitespace } from './WhitespaceWidget';
-type RegexTokenColor = "light" | "dark"
 
 
 type RegexMatch = {
 	from: number;
 	to: number;
 	token: string;
-	color: RegexTokenColor;
+	dark: boolean;
 	groups: RegexCaptureGroup[];
 };
 type RegexCaptureGroup = { number: number; from: number; to: number };
@@ -31,19 +30,14 @@ type MatchRect = {
 }
 
 const setHoveredMatch = StateEffect.define<MatchRange | null>();
-const captureGroupColors = [
-	'rgba(122, 162, 247, 0.3)',
-	'rgba(187, 154, 247, 0.3)',
-	'rgba(125, 207, 255, 0.3)',
-	'rgba(158, 206, 106, 0.3)',
-	'rgba(255, 158, 100, 0.3)',
-	'rgba(247, 118, 142, 0.3)'
+const matchColors = [
+	[ '#7aa2f747', '#3457a447' ],
+	[ '#73daca47', '#2b9e8d47' ],
+	[ '#f7768e47', '#9b334647' ],
+	[ '#7dcfff47', '#387aa047' ],
+	[ '#e0af6847', '#9e723047' ],
+	[ '#bb9af747', '#40257147' ],
 ];
-const matchColors: Record<RegexTokenColor, string> = {
-	light: 'rgba(122, 162, 247, 0.28)',
-	dark: 'rgba(61, 89, 161, 0.42)'
-};
-const hoverBorderColor = '#f7768e';
 
 class EmptyMatchWidget extends WidgetType {
 	toDOM (): HTMLElement {
@@ -58,14 +52,32 @@ class EmptyMatchWidget extends WidgetType {
 	}
 }
 
-const emptyMatchWidget = new EmptyMatchWidget();
+function createEmptyMatchDecorations ( matches: RegexMatch[] ): DecorationSet {
+	const builder = new RangeSetBuilder<Decoration>();
+	const emptyMatches = matches
+		.filter( ( match ) => match.token.length === 0 )
+		.sort( ( a, b ) => a.from - b.from );
+
+	for ( const match of emptyMatches ) {
+		builder.add(
+			match.from,
+			match.from,
+			Decoration.widget( {
+				widget: new EmptyMatchWidget(),
+				side: 1
+			} )
+		);
+	}
+
+	return builder.finish();
+}
+
 
 function findMatches ( text: string, pattern: RegExp | null ): RegexMatch[] {
 	if ( !pattern ) {
 		return [];
 	}
 
-	console.log( pattern )
 
 	const matches = pattern
 		? pattern.global
@@ -78,16 +90,30 @@ function findMatches ( text: string, pattern: RegExp | null ): RegexMatch[] {
 		if ( match.index === undefined ) {
 			continue;
 		}
+		console.log( match )
 
-		const color: RegexTokenColor = results.length % 2 === 0 ? 'light' : 'dark';
+		var groups: RegexCaptureGroup[] = [];
+
+		// basically, if there are several capture groups, `match[1]` should exist
+		// in which case, we color
+		if ( match.length - 1 ) {
+			for ( var i = 1; i < match.length; i++ ) {
+				var m = match[ i ];
+				if ( !m ) continue;
+				groups.push( {
+					number: i,
+					from: match.index + match[ 0 ].indexOf( m ),
+					to: match.index + match[ 0 ].indexOf( m ) + m.length
+				} );
+			}
+		}
+
 		results.push( {
 			from: match.index,
 			to: match.index + match[ 0 ].length,
 			token: match[ 0 ],
-			color,
-			groups: ( match.indices?.slice( 1 ) ?? [] ).flatMap( ( range, index ) =>
-				range ? [ { number: index + 1, from: range[ 0 ], to: range[ 1 ] } ] : []
-			)
+			dark: results.length % 2 === 0,
+			groups
 		} );
 	}
 
@@ -101,8 +127,8 @@ function highlightColorAt ( match: RegexMatch, position: number ): string {
 			( a, b ) => a.to - a.from - ( b.to - b.from ) || a.number - b.number
 		)[ 0 ];
 	return group
-		? captureGroupColors[ ( group.number - 1 ) % captureGroupColors.length ]
-		: matchColors[ match.color ];
+		? matchColors[ ( group.number - 1 ) % matchColors.length ][ match.dark ? 1 : 0 ]
+		: matchColors[ 0 ][ match.dark ? 1 : 0 ];
 }
 
 function isWithinRect (
@@ -240,7 +266,6 @@ function drawHighlights (
 			const character = match.token[ offset ];
 			const rect = character === '\n' ? eolRects.get( position ) ?? null : view.coordsForChar( position );
 
-			console.log( view.domAtPos( position ) )
 			if ( !rect || rect.right <= editorRect.left || rect.left >= editorRect.right ) {
 				flushRun();
 				continue;

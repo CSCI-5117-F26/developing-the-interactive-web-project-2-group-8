@@ -73,7 +73,7 @@
 		lineColPanel,
 		tokenHighlight.extension
 	]);
-	let testString = '1 2 3 4 5 6 7 8 9 10\n'.repeat(5);
+	let testString = '1 2 3 4 5 6 7 8 9 \n'.repeat(5);
 </script>
 
 <CodeMirror
