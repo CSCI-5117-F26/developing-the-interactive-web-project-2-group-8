@@ -7,6 +7,7 @@
 	let { paneSize }: { paneSize: number } = $props();
 
 	let workspace: Blockly.WorkspaceSvg;
+	let codeOutput: string = $state('//');
 
 	let r = () => {
 		if (workspace) Blockly.svgResize(workspace);
@@ -15,11 +16,11 @@
 
 <Resizable.PaneGroup direction="horizontal">
 	<Resizable.Pane onResize={r} defaultSize={50}>
-		<RegexBlockContainer bind:workspace></RegexBlockContainer>
+		<RegexBlockContainer bind:workspace bind:codeOutput></RegexBlockContainer>
 	</Resizable.Pane>
 	<Resizable.Handle />
 	<Resizable.Pane defaultSize={50}>
-		<RegexTokenTextAreaContainer></RegexTokenTextAreaContainer>
+		<RegexTokenTextAreaContainer bind:regexInput={codeOutput}></RegexTokenTextAreaContainer>
 	</Resizable.Pane>
 </Resizable.PaneGroup>
 

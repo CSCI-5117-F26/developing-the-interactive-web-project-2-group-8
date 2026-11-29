@@ -1,4 +1,4 @@
-import { type Extension } from '@codemirror/state';
+import { type Extension, type Range } from '@codemirror/state';
 import {
 	Decoration,
 	ViewPlugin,
@@ -8,13 +8,24 @@ import {
 } from '@codemirror/view';
 
 class WhitespaceWidget extends WidgetType {
+	constructor(readonly highlighted = false) {
+		super();
+	}
+
 	toDOM(): HTMLElement {
 		const marker = document.createElement('span');
 		marker.textContent = '\u2022';
 		marker.setAttribute('aria-hidden', 'true');
-		marker.style.opacity = '0.5';
+		marker.style.opacity = this.highlighted ? '1' : '0.5';
 		marker.style.pointerEvents = 'none';
+		if (this.highlighted) {
+			marker.className = 'cm-regex-token';
+		}
 		return marker;
+	}
+
+	eq(other: WidgetType): boolean {
+		return other instanceof WhitespaceWidget && this.highlighted === other.highlighted;
 	}
 
 	ignoreEvent(): boolean {
@@ -23,9 +34,13 @@ class WhitespaceWidget extends WidgetType {
 }
 
 const whitespaceWidget = new WhitespaceWidget();
+const highlightedWhitespaceWidget = new WhitespaceWidget(true);
 
-function CreateWhitespaceDecorations(view: EditorView): DecorationSet {
-	const decorations = [];
+function createWhitespaceRanges(
+	view: EditorView,
+	highlightedPositions: ReadonlySet<number>
+): Range<Decoration>[] {
+	const decorations: Range<Decoration>[] = [];
 	const { doc } = view.state;
 
 	for (const { from, to } of view.visibleRanges) {
@@ -41,14 +56,22 @@ function CreateWhitespaceDecorations(view: EditorView): DecorationSet {
 
 			while ((match = whitespace.exec(line.text)) !== null) {
 				const position = line.from + match.index;
-				decorations.push(
-					Decoration.replace({ widget: whitespaceWidget }).range(position, position + 1)
-				);
+				const widget = highlightedPositions.has(position)
+					? highlightedWhitespaceWidget
+					: whitespaceWidget;
+				decorations.push(Decoration.replace({ widget }).range(position, position + 1));
 			}
 		}
 	}
 
-	return Decoration.set(decorations, true);
+	return decorations;
+}
+
+export function createWhitespaceDecorations(
+	view: EditorView,
+	highlightedPositions: ReadonlySet<number>
+): Range<Decoration>[] {
+	return createWhitespaceRanges(view, highlightedPositions);
 }
 
 export const viewWhitespace: Extension = ViewPlugin.fromClass(
@@ -56,12 +79,12 @@ export const viewWhitespace: Extension = ViewPlugin.fromClass(
 		decorations: DecorationSet;
 
 		constructor(view: EditorView) {
-			this.decorations = CreateWhitespaceDecorations(view);
+			this.decorations = Decoration.set(createWhitespaceRanges(view, new Set()), true);
 		}
 
 		update(update: { docChanged: boolean; viewportChanged: boolean; view: EditorView }) {
 			if (update.docChanged || update.viewportChanged) {
-				this.decorations = CreateWhitespaceDecorations(update.view);
+				this.decorations = Decoration.set(createWhitespaceRanges(update.view, new Set()), true);
 			}
 		}
 	},

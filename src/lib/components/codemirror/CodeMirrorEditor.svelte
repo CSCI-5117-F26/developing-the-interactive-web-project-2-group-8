@@ -1,32 +1,88 @@
 <script lang="ts">
 	import type { ClassValue } from 'svelte/elements';
 	import CodeMirror from 'svelte-codemirror-editor';
+	import { insertNewline } from '@codemirror/commands';
 	import { search } from '@codemirror/search';
-	import { showPanel, type Panel } from '@codemirror/view';
-	import Textarea from '../ui/textarea/textarea.svelte';
-	import ScrollArea from '../ui/scroll-area/scroll-area.svelte';
+	import { EditorView, type KeyBinding } from '@codemirror/view';
 	import { type Extension, Text } from '@codemirror/state';
-	import { viewWhitespace } from './WhitespaceWidget';
 	import { viewEOL } from './EOLWidget';
 	import { lineColPanel } from './LineColPanel';
-	import Card from '../ui/card/card.svelte';
+	import { regexTokenHighlighter } from './RegexTokenHighlighter';
 
 	type RichRegexTokenViewer = {
 		regexInput?: string | RegExp;
 		class?: ClassValue;
 	};
-	let { regexInput = $bindable(), ...props }: RichRegexTokenViewer = $props();
+	let { regexInput = $bindable(''), ...props }: RichRegexTokenViewer = $props();
 
 	let searchExtension: Extension = search();
-	let extensions: Extension[] = [searchExtension, viewWhitespace, viewEOL, lineColPanel];
+	const keybindings: KeyBinding[] = [
+		{ key: 'Enter', run: insertNewline },
+		{ key: 'Shift-Enter', run: insertNewline }
+	];
+	let tokenHighlight = $derived.by(() => {
+		try {
+			return {
+				extension: regexTokenHighlighter(regexInput),
+				error: null
+			};
+		} catch (error) {
+			if (!(error instanceof SyntaxError)) {
+				throw error;
+			}
+
+			return {
+				extension: regexTokenHighlighter(''),
+				error: error.message
+			};
+		}
+	});
+	let editorTheme: Extension = EditorView.theme({
+		'.cm-selectionBackground': {
+			backgroundColor: 'rgba(61, 89, 161, 0.8)'
+		},
+		'&.cm-focused .cm-selectionBackground': {
+			backgroundColor: 'rgba(61, 89, 161, 0.8)'
+		},
+		'.cm-content ::selection': {
+			backgroundColor: 'rgba(61, 89, 161, 0.8)'
+		},
+		'.cm-cursor, .cm-dropCursor': {
+			borderLeftColor: '#d0d0d0'
+		},
+		'.cm-regex-token': {
+			backgroundColor: 'rgba(122, 162, 247, 0.28)',
+			borderRadius: '2px',
+			boxShadow: 'inset 0 -1px 0 rgba(122, 162, 247, 0.8)'
+		},
+		'.cm-regex-token-eol .cm-eol-marker': {
+			backgroundColor: 'rgba(122, 162, 247, 0.28)',
+			borderRadius: '2px',
+			boxShadow: 'inset 0 -1px 0 rgba(122, 162, 247, 0.8)'
+		}
+	});
+	let extensions: Extension[] = $derived([
+		searchExtension,
+		editorTheme,
+		viewEOL,
+		lineColPanel,
+		tokenHighlight.extension
+	]);
 	let testString = 'the quick brown fox jumps over the lazy dog\n'.repeat(50);
 </script>
 
 <CodeMirror
-	class="rounded-2xl bg-accent p-2"
+	class="min-h-0 flex-1 rounded-2xl bg-accent p-2"
 	{extensions}
+	{keybindings}
 	tabSize={4}
 	lineWrapping={true}
+	highlight={{
+		activeLine: false,
+		activeLineGutter: false,
+		specialChars: true,
+		selectionMatches: false
+	}}
 	lineNumbers={false}
 	foldGutter={false}
 	indentOnInput={false}
@@ -35,13 +91,45 @@
 	value={testString}
 />
 
+{#if tokenHighlight.error}
+	<p class="text-sm text-destructive" role="alert">
+		Invalid regular expression: {tokenHighlight.error}
+	</p>
+{/if}
+
 <style>
 	:global(.cm-scroller) {
+		flex: 1;
+		height: auto;
+		min-height: 0;
 		overflow: auto !important;
 		overscroll-behavior: none;
+		scrollbar-color: #292b3f var(--background);
+		scrollbar-width: thin;
+	}
+
+	:global(.cm-scroller::-webkit-scrollbar) {
+		width: 10px;
+		height: 10px;
+	}
+
+	:global(.cm-scroller::-webkit-scrollbar-track) {
+		background: var(--background);
+	}
+
+	:global(.cm-scroller::-webkit-scrollbar-thumb) {
+		background-color: #292b3f;
+		border: 2px solid var(--background);
+		border-radius: 9999px;
+	}
+
+	:global(.cm-scroller::-webkit-scrollbar-thumb:hover) {
+		background-color: #494c6f;
 	}
 
 	:global(.cm-editor) {
+		height: 100%;
+		min-height: 0;
 		overflow: hidden;
 		max-height: 100%;
 	}

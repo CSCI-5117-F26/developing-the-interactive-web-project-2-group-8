@@ -6,7 +6,16 @@
 
 	// import { BlocklyEditor, Toolbox } from '#lib/components/blockly';
 
-	let { workspace = $bindable() } = $props();
+	type RegexBlockProps = {
+		codeOutput: string;
+		workspace: Blockly.WorkspaceSvg;
+		class?: ClassValue;
+	};
+	let {
+		codeOutput = $bindable('//'),
+		workspace = $bindable(),
+		...props
+	}: RegexBlockProps = $props();
 
 	import { onMount } from 'svelte';
 	import Input from './ui/input/input.svelte';
@@ -18,6 +27,7 @@
 	import TooltipContent from './ui/tooltip/tooltip-content.svelte';
 
 	import { toast } from 'svelte-sonner';
+	import type { ClassValue } from 'svelte/elements';
 
 	let options: Blockly.BlocklyOptions = {
 		trashcan: true,
@@ -38,9 +48,7 @@
 		toast('Copied to Clipboard!');
 	};
 
-	// let workspace: Blockly.WorkspaceSvg;
-
-	let codeOutput = $state('//');
+	// let codeOutput = $state('//');
 </script>
 
 <div class="flex h-full flex-col flex-nowrap p-3">

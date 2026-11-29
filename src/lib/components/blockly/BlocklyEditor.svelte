@@ -87,7 +87,7 @@
 	});
 </script>
 
-<!-- We are under the assumption that we are going to only be using one instance of the editor -->
+<!-- We are under the assumption that we are going to only be using one instance of the editor per page -->
 <div class="blockly-editor-container h-full {props.class}">
 	<div id="blockly-editor" class="h-full"></div>
 </div>
