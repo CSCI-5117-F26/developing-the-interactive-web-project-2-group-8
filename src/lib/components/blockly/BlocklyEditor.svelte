@@ -51,6 +51,7 @@
 
 			const runCode = () => {
 				const code = regularExpressionGenerator.workspaceToCode(workspace);
+
 				codeOutput = code;
 			};
 

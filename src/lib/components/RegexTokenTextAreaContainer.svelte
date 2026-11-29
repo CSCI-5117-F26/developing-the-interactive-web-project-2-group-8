@@ -5,10 +5,10 @@
 	import Separator from './ui/separator/separator.svelte';
 
 	type TokenViewerProps = {
-		regexInput: string | RegExp;
+		regexInput: RegExp;
 		class?: ClassValue;
 	};
-	let { regexInput = $bindable('//'), ...props }: TokenViewerProps = $props();
+	let { regexInput = $bindable(new RegExp('')), ...props }: TokenViewerProps = $props();
 </script>
 
 <div class="flex h-screen flex-col flex-nowrap p-3">

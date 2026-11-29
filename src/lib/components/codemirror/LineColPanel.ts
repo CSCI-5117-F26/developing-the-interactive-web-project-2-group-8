@@ -1,6 +1,12 @@
 import { type Extension } from '@codemirror/state';
 import { ViewPlugin, showPanel, type EditorView } from '@codemirror/view';
 
+
+/* TODO:
+  add matches
+  change match value depending on how many are selected
+  show selected newlines
+*/
 export const lineColPanel: Extension = ViewPlugin.fromClass(
   class {
     dom: HTMLElement;

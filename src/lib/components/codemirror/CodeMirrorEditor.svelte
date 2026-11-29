@@ -8,12 +8,13 @@
 	import { viewEOL } from './EOLWidget';
 	import { lineColPanel } from './LineColPanel';
 	import { regexTokenHighlighter } from './RegexTokenHighlighter';
+	import { showWhitespace } from './WhitespaceWidget';
 
 	type RichRegexTokenViewer = {
-		regexInput?: string | RegExp;
+		regexInput?: RegExp;
 		class?: ClassValue;
 	};
-	let { regexInput = $bindable(''), ...props }: RichRegexTokenViewer = $props();
+	let { regexInput = $bindable(new RegExp('')), ...props }: RichRegexTokenViewer = $props();
 
 	let searchExtension: Extension = search();
 	const keybindings: KeyBinding[] = [
@@ -32,12 +33,16 @@
 			}
 
 			return {
-				extension: regexTokenHighlighter(''),
+				extension: regexTokenHighlighter(new RegExp('')),
 				error: error.message
 			};
 		}
 	});
+
 	let editorTheme: Extension = EditorView.theme({
+		'&': {
+			position: 'relative'
+		},
 		'.cm-selectionBackground': {
 			backgroundColor: 'rgba(61, 89, 161, 0.8)'
 		},
@@ -50,25 +55,25 @@
 		'.cm-cursor, .cm-dropCursor': {
 			borderLeftColor: '#d0d0d0'
 		},
-		'.cm-regex-token': {
-			backgroundColor: 'rgba(122, 162, 247, 0.28)',
-			borderRadius: '2px',
-			boxShadow: 'inset 0 -1px 0 rgba(122, 162, 247, 0.8)'
-		},
-		'.cm-regex-token-eol .cm-eol-marker': {
-			backgroundColor: 'rgba(122, 162, 247, 0.28)',
-			borderRadius: '2px',
-			boxShadow: 'inset 0 -1px 0 rgba(122, 162, 247, 0.8)'
+		'.cm-regex-empty-match': {
+			borderLeft: '2px dotted #f7768e',
+			display: 'inline-block',
+			height: '1.2em',
+			marginLeft: '-1px',
+			pointerEvents: 'none',
+			verticalAlign: 'text-bottom',
+			width: '0'
 		}
 	});
 	let extensions: Extension[] = $derived([
 		searchExtension,
 		editorTheme,
 		viewEOL,
+		showWhitespace,
 		lineColPanel,
 		tokenHighlight.extension
 	]);
-	let testString = 'the quick brown fox jumps over the lazy dog\n'.repeat(50);
+	let testString = '1 2 3 4 5 6 7 8 9 10\n'.repeat(5);
 </script>
 
 <CodeMirror
@@ -141,5 +146,12 @@
 		font-size: 0.75rem;
 		line-height: 1.5rem;
 		padding: 0 0.75rem;
+	}
+
+	:global(.cm-space) {
+		background-image: radial-gradient(circle, alpha(from var(--foreground) / 50%) 2px, #0000 2px);
+		background-position-x: 1ch;
+		background-position-y: 50%;
+		background-repeat: repeat-x;
 	}
 </style>
