@@ -92,18 +92,13 @@ regularExpressionGenerator.forBlock[ 'quantifier_range' ] = function ( block: Bl
 
 regularExpressionGenerator.forBlock[ 'atom_capturing_group' ] = function ( block: Blockly.Block, generator: Blockly.CodeGenerator ) {
   const capture = generator.statementToCode( block, 'capture' );
-  return `(${ capture })`;
+  return `(${ ( block.getFieldValue( 'negate' ) == "FALSE" ) ? "" : "?:" }${ capture })`;
 }
 
 regularExpressionGenerator.forBlock[ 'atom_named_capturing_group' ] = function ( block: Blockly.Block, generator: Blockly.CodeGenerator ) {
   const back_name = block.getFieldValue( 'back_name' );
   const capture = generator.statementToCode( block, 'capture' );
   return `(?<${ back_name }>${ capture })`;
-}
-
-regularExpressionGenerator.forBlock[ 'atom_non_capturing_group' ] = function ( block: Blockly.Block, generator: Blockly.CodeGenerator ) {
-  const capture = generator.statementToCode( block, 'capture' );
-  return `(?:${ capture })`;
 }
 
 regularExpressionGenerator.forBlock[ 'atom_backreference' ] = function ( block: Blockly.Block, generator: Blockly.CodeGenerator ) {
@@ -147,6 +142,8 @@ regularExpressionGenerator.forBlock[ 'character_carriage_return' ] = ( block: Bl
 regularExpressionGenerator.forBlock[ 'character_tab' ] = ( block: Blockly.Block ) => "\\t";
 regularExpressionGenerator.forBlock[ 'character_line_tab' ] = ( block: Blockly.Block ) => "\\v";
 regularExpressionGenerator.forBlock[ 'character_null' ] = ( block: Blockly.Block ) => "\\0";
-regularExpressionGenerator.forBlock[ 'character_control' ] = ( block: Blockly.Block ) => "\\"; // TODO
+regularExpressionGenerator.forBlock[ 'character_control' ] = ( block: Blockly.Block ) => `\\c${ block.getFieldValue( 'cc' ) }`;
+regularExpressionGenerator.forBlock[ 'character_hex' ] = ( block: Blockly.Block ) => `\\x${ block.getFieldValue( 'h' ) }`;
+regularExpressionGenerator.forBlock[ 'character_unicode' ] = ( block: Blockly.Block ) => `\\u${ block.getFieldValue( 'u' ) }`;
 
 export default regularExpressionGenerator;

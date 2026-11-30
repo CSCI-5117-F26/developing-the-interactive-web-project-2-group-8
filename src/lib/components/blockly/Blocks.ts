@@ -1,4 +1,6 @@
 import * as Blockly from 'blockly';
+import { SingleAlphaFieldInput } from './plugins/SingleAlphaFieldInput';
+import { HexFieldInput } from './plugins/HexFieldInput';
 
 // color
 
@@ -67,7 +69,10 @@ Blockly.Blocks[ "atom_literal" ] = {
 Blockly.Blocks[ "atom_capturing_group" ] = {
   init: function () {
     this.appendDummyInput( 'label' )
-      .appendField( 'Capturing Group' );
+      .appendField( 'Capturing Group', 'label' );
+    this.appendDummyInput( 'negate' )
+      .appendField( new Blockly.FieldCheckbox( false, this.validate.bind( this ) ), 'negate' )
+      .setVisible( false );
     this.appendStatementInput( 'capture' )
       .setCheck( 'Atom' );
     this.setPreviousStatement( true, 'Atom' );
@@ -76,8 +81,18 @@ Blockly.Blocks[ "atom_capturing_group" ] = {
     this.setHelpUrl( '' );
     this.setColour( 225 );
     this.setStyle( "atom" );
+  },
+  validate: function ( this: Blockly.Block, newValue: string ) {
+    var n = newValue == "TRUE" ? "Non-" : ""
+    this.getField( 'label' )!.setValue( `${ n }Capturing Group`, true )
+    if ( newValue == "TRUE" ) {
+      this.setTooltip( 'A non-capturing group groups a subpattern, allowing you to apply a quantifier to the entire group or use disjunctions within it. It acts like the grouping operator in JavaScript expressions, and unlike capturing groups, it does not memorize the matched text, allowing for better performance and avoiding confusion when the pattern also contains useful capturing groups' ); this.setHelpUrl( '' );
+    } else {
+      this.setTooltip( 'A capturing group groups a subpattern, allowing you to apply a quantifier to the entire group or use disjunctions within it. It memorizes information about the subpattern match, so that you can refer back to it later with a backreference, or access the information through the match results' );
+    }
   }
 };
+
 
 Blockly.Blocks[ "atom_named_capturing_group" ] = {
   init: function () {
@@ -89,21 +104,6 @@ Blockly.Blocks[ "atom_named_capturing_group" ] = {
     this.setPreviousStatement( true, 'Atom' );
     this.setNextStatement( true, 'Atom' );
     this.setTooltip( 'A named capturing group is a particular kind of capturing group that allows you to give a name to the group. The group\'s matching result can later be identified by this name instead of by its index in the pattern' ); this.setHelpUrl( '' );
-    this.setColour( 225 );
-    this.setStyle( "atom" );
-  }
-};
-
-
-Blockly.Blocks[ "atom_non_capturing_group" ] = {
-  init: function () {
-    this.appendDummyInput( 'label' )
-      .appendField( 'Non-Capturing Group' );
-    this.appendStatementInput( 'capture' )
-      .setCheck( 'Atom' );
-    this.setPreviousStatement( true, 'Atom' );
-    this.setNextStatement( true, 'Atom' );
-    this.setTooltip( 'A non-capturing group groups a subpattern, allowing you to apply a quantifier to the entire group or use disjunctions within it. It acts like the grouping operator in JavaScript expressions, and unlike capturing groups, it does not memorize the matched text, allowing for better performance and avoiding confusion when the pattern also contains useful capturing groups' ); this.setHelpUrl( '' );
     this.setColour( 225 );
     this.setStyle( "atom" );
   }
@@ -245,7 +245,12 @@ Blockly.Blocks[ "assertion_word_boundary" ] = {
   },
   validate: function ( this: Blockly.Block, newValue: string ) {
     var n = newValue == "TRUE" ? "Not " : ""
-    this.getField( 'label' )!.setValue( `${ n }Word Boundary`, true )
+    this.getField( 'label' )!.setValue( `${ n }Word Boundary`, true );
+    if ( newValue == "FALSE" ) {
+      this.setTooltip( 'Assert that the position is a word boundary' );
+    } else {
+      this.setTooltip( 'Assert that the position is a not word boundary' );
+    }
   }
 };
 
@@ -442,6 +447,11 @@ Blockly.Blocks[ "character_digit" ] = {
   validate: function ( this: Blockly.Block, newValue: string ) {
     var n = newValue == "TRUE" ? "Not " : ""
     this.getField( 'label' )!.setValue( `${ n }Digit`, true )
+    if ( newValue == "FALSE" ) {
+      this.setTooltip( 'Matches any digit character' );
+    } else {
+      this.setTooltip( 'Matches any non-digit character' );
+    }
   }
 };
 
@@ -462,6 +472,11 @@ Blockly.Blocks[ "character_word" ] = {
   validate: function ( this: Blockly.Block, newValue: string ) {
     var n = newValue == "TRUE" ? "Not " : ""
     this.getField( 'label' )!.setValue( `${ n }Word`, true )
+    if ( newValue == "FALSE" ) {
+      this.setTooltip( 'Matches any word character, where a word character includes letters (A–Z, a–z), numbers (0–9), and underscore (_)' );
+    } else {
+      this.setTooltip( 'Matches any non-word character, where a word character includes letters (A–Z, a–z), numbers (0–9), and underscore (_)' );
+    }
   }
 };
 
@@ -481,7 +496,12 @@ Blockly.Blocks[ "character_whitespace" ] = {
   },
   validate: function ( this: Blockly.Block, newValue: string ) {
     var n = newValue == "TRUE" ? "Not " : ""
-    this.getField( 'label' )!.setValue( `${ n }Whitespace`, true )
+    this.getField( 'label' )!.setValue( `${ n }Whitespace`, true );
+    if ( newValue == "FALSE" ) {
+      this.setTooltip( 'Matches any whitespace or line terminator character' );
+    } else {
+      this.setTooltip( 'Matches any non-whitespace or line terminator character' );
+    }
   }
 };
 
@@ -556,7 +576,7 @@ Blockly.Blocks[ 'character_null' ] = {
       .appendField( 'Null' );
     this.setPreviousStatement( true, 'Atom' );
     this.setNextStatement( true, 'Atom' );
-    this.setTooltip( '' );
+    this.setTooltip( 'Represents the U+0000 NUL character' );
     this.setHelpUrl( '' );
     this.setColour( 225 );
     this.setStyle( "character" );
@@ -567,16 +587,43 @@ Blockly.Blocks[ 'character_control' ] = {
   init: function () {
     this.appendDummyInput( 'label' )
       .appendField( 'Control Character' )
-      .appendField( new Blockly.FieldTextInput( 'A' ), 'cc' );
+      .appendField( new SingleAlphaFieldInput( 'A' ), 'cc' );
     this.setPreviousStatement( true, 'Atom' );
     this.setNextStatement( true, 'Atom' );
-    this.setTooltip( '' );
+    this.setTooltip( 'Represents the control character with value equal to the letter\'s character value modulo 32.' );
     this.setHelpUrl( '' );
     this.setColour( 225 );
     this.setStyle( "character" );
   }
 }
 
+Blockly.Blocks[ 'character_hex' ] = {
+  init: function () {
+    this.appendDummyInput( 'label' )
+      .appendField( 'Hex Character' )
+      .appendField( new HexFieldInput( '00', undefined, { inputLength: 2 } ), 'h' );
+    this.setPreviousStatement( true, 'Atom' );
+    this.setNextStatement( true, 'Atom' );
+    this.setTooltip( 'Represents the character with the given hexadecimal Unicode code point.' );
+    this.setHelpUrl( '' );
+    this.setColour( 225 );
+    this.setStyle( "character" );
+  }
+}
+
+Blockly.Blocks[ 'character_unicode' ] = {
+  init: function () {
+    this.appendDummyInput( 'label' )
+      .appendField( 'Unicode Character' )
+      .appendField( new HexFieldInput( '0000', undefined, { inputLength: 4 } ), 'u' );
+    this.setPreviousStatement( true, 'Atom' );
+    this.setNextStatement( true, 'Atom' );
+    this.setTooltip( 'Represents the character with the given hexadecimal Unicode code point.' );
+    this.setHelpUrl( '' );
+    this.setColour( 225 );
+    this.setStyle( "character" );
+  }
+}
 // Blockly.Blocks[ 'character_unicode' ] = {
 //   init: function () {
 //     this.appendDummyInput( 'label' )
