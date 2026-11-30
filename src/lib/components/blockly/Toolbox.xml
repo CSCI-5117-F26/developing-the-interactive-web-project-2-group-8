@@ -27,8 +27,9 @@
 		<block type="character_line_tab"></block>
 		<block type="character_null"></block>
 		<block type="character_control"></block>
-
 	</category>
+	<sep gap="8"></sep>
+
 	<category name="Flags" categorystyle="flags_category">
 		<block type="flag_generate_indices"></block>
 		<block type="flag_global"></block>

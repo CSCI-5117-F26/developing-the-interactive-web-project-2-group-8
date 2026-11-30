@@ -97,4 +97,8 @@
 	:global(.blocklyMainBackground) {
 		stroke: var(--color-border) !important;
 	}
+
+	:global(.blocklyTreeSeparator) {
+		border-bottom: solid var(--color-border) 1px;
+	}
 </style>

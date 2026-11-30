@@ -48,6 +48,8 @@ regularExpressionGenerator.forBlock[ 'atom_literal' ] = function ( block: Blockl
   return literal;
 }
 
+
+// TODO global capturize
 regularExpressionGenerator.forBlock[ 'quantifier_range' ] = function ( block: Blockly.Block, generator: Blockly.CodeGenerator ) {
   let capture = generator.statementToCode( block, 'capture' );
   var drpdwn = block.getFieldValue( 'q_type' );
@@ -119,9 +121,9 @@ regularExpressionGenerator.forBlock[ 'atom_wildcard' ] = ( block: Blockly.Block 
 /* ----- Assertions ----- */
 regularExpressionGenerator.forBlock[ 'assertion_start' ] = ( block: Blockly.Block ) => "^";
 regularExpressionGenerator.forBlock[ 'assertion_end' ] = ( block: Blockly.Block ) => "$";
-regularExpressionGenerator.forBlock[ 'assertion_lookahead' ] = ( block: Blockly.Block ) => "\\d"; // TODO
-regularExpressionGenerator.forBlock[ 'assertion_lookbehind' ] = ( block: Blockly.Block ) => "\\d"; // TODO
-regularExpressionGenerator.forBlock[ 'assertion_word_boundary' ] = ( block: Blockly.Block ) => `\\${ ( block.getFieldValue( 'negate' ) == "FALSE" ) ? "b" : "B" }`; // TODO
+regularExpressionGenerator.forBlock[ 'assertion_lookahead' ] = ( block: Blockly.Block, generator: Blockly.CodeGenerator ) => `(?${ ( block.getFieldValue( 'negate' ) == "FALSE" ) ? "=" : "!" }${ generator.statementToCode( block, 'capture' ) })`; // TODO captureize
+regularExpressionGenerator.forBlock[ 'assertion_lookbehind' ] = ( block: Blockly.Block, generator: Blockly.CodeGenerator ) => `(?<${ ( block.getFieldValue( 'negate' ) == "FALSE" ) ? "=" : "!" }${ generator.statementToCode( block, 'capture' ) })`; // TODO captureize
+regularExpressionGenerator.forBlock[ 'assertion_word_boundary' ] = ( block: Blockly.Block ) => `\\${ ( block.getFieldValue( 'negate' ) == "FALSE" ) ? "b" : "B" }`;
 
 /* ----- Flags ----- */
 regularExpressionGenerator.forBlock[ 'flag_generate_indices' ] = ( block: Blockly.Block ) => "d";
@@ -136,9 +138,9 @@ regularExpressionGenerator.forBlock[ 'flag_sticky' ] = ( block: Blockly.Block ) 
 /* ----- "Other Features" ----- */
 
 /* ----- Escape sequences ----- */
-regularExpressionGenerator.forBlock[ 'character_digit' ] = ( block: Blockly.Block ) => "\\d";
-regularExpressionGenerator.forBlock[ 'character_word' ] = ( block: Blockly.Block ) => "\\w";
-regularExpressionGenerator.forBlock[ 'character_whitespace' ] = ( block: Blockly.Block ) => "\\s";
+regularExpressionGenerator.forBlock[ 'character_digit' ] = ( block: Blockly.Block ) => `\\${ ( block.getFieldValue( 'negate' ) == "FALSE" ) ? "d" : "D" }`;
+regularExpressionGenerator.forBlock[ 'character_word' ] = ( block: Blockly.Block ) => `\\${ ( block.getFieldValue( 'negate' ) == "FALSE" ) ? "w" : "W" }`;
+regularExpressionGenerator.forBlock[ 'character_whitespace' ] = ( block: Blockly.Block ) => `\\${ ( block.getFieldValue( 'negate' ) == "FALSE" ) ? "s" : "S" }`;
 regularExpressionGenerator.forBlock[ 'character_form_feed' ] = ( block: Blockly.Block ) => "\\f";
 regularExpressionGenerator.forBlock[ 'character_new_line' ] = ( block: Blockly.Block ) => "\\n";
 regularExpressionGenerator.forBlock[ 'character_carriage_return' ] = ( block: Blockly.Block ) => "\\r";

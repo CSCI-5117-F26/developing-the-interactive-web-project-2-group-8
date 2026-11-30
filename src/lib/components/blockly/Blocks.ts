@@ -188,7 +188,10 @@ Blockly.Blocks[ "assertion_end" ] = {
 Blockly.Blocks[ "assertion_lookahead" ] = {
   init: function () {
     this.appendDummyInput( 'label' )
-      .appendField( 'Lookahead' );
+      .appendField( 'Lookahead', 'label' );
+    this.appendDummyInput( 'negate' )
+      .appendField( new Blockly.FieldCheckbox( false, this.validate.bind( this ) ), 'negate' )
+      .setVisible( false );
     this.appendStatementInput( 'capture' )
       .setCheck( 'Atom' );
     this.setPreviousStatement( true, [ 'Assertion', 'Atom' ] );
@@ -197,13 +200,20 @@ Blockly.Blocks[ "assertion_lookahead" ] = {
     this.setHelpUrl( '' );
     this.setColour( 225 );
     this.setStyle( "assertion" );
+  },
+  validate: function ( this: Blockly.Block, newValue: string ) {
+    var n = newValue == "TRUE" ? "Negative " : ""
+    this.getField( 'label' )!.setValue( `${ n }Lookahead`, true )
   }
 };
 
 Blockly.Blocks[ "assertion_lookbehind" ] = {
   init: function () {
     this.appendDummyInput( 'label' )
-      .appendField( 'Lookbehind' );
+      .appendField( 'Lookbehind', 'label' );
+    this.appendDummyInput( 'negate' )
+      .appendField( new Blockly.FieldCheckbox( false, this.validate.bind( this ) ), 'negate' )
+      .setVisible( false );
     this.appendStatementInput( 'capture' )
       .setCheck( 'Atom' );
     this.setPreviousStatement( true, [ 'Assertion', 'Atom' ] );
@@ -212,6 +222,10 @@ Blockly.Blocks[ "assertion_lookbehind" ] = {
     this.setColour( 225 );
     this.setStyle( "assertion" );
 
+  },
+  validate: function ( this: Blockly.Block, newValue: string ) {
+    var n = newValue == "TRUE" ? "Negative " : ""
+    this.getField( 'label' )!.setValue( `${ n }Lookbehind`, true )
   }
 };
 
@@ -221,7 +235,7 @@ Blockly.Blocks[ "assertion_word_boundary" ] = {
       .appendField( 'Word Boundary', "label" )
     this.appendDummyInput( 'negate' )
       .appendField( new Blockly.FieldCheckbox( false, this.validate.bind( this ) ), 'negate' )
-      .setVisible( false )
+      .setVisible( false );
     this.setPreviousStatement( true, [ 'Assertion', 'Atom' ] );
     this.setNextStatement( true, [ 'Assertion', 'Atom' ] );
     this.setTooltip( 'Assert that the position is a word boundary' );
@@ -414,39 +428,60 @@ Blockly.Blocks[ 'flag_sticky' ] = {
 Blockly.Blocks[ "character_digit" ] = {
   init: function () {
     this.appendDummyInput( 'label' )
-      .appendField( 'Digit' );
+      .appendField( 'Digit', 'label' );
+    this.appendDummyInput( 'negate' )
+      .appendField( new Blockly.FieldCheckbox( false, this.validate.bind( this ) ), 'negate' )
+      .setVisible( false );
     this.setPreviousStatement( true, 'Atom' );
     this.setNextStatement( true, 'Atom' );
     this.setTooltip( 'Matches any digit character' );
     this.setHelpUrl( '' );
     this.setColour( 225 );
     this.setStyle( "character" );
+  },
+  validate: function ( this: Blockly.Block, newValue: string ) {
+    var n = newValue == "TRUE" ? "Not " : ""
+    this.getField( 'label' )!.setValue( `${ n }Digit`, true )
   }
 };
 
 Blockly.Blocks[ "character_word" ] = {
   init: function () {
     this.appendDummyInput( 'label' )
-      .appendField( 'Word' );
+      .appendField( 'Word', 'label' );
+    this.appendDummyInput( 'negate' )
+      .appendField( new Blockly.FieldCheckbox( false, this.validate.bind( this ) ), 'negate' )
+      .setVisible( false );
     this.setPreviousStatement( true, 'Atom' );
     this.setNextStatement( true, 'Atom' );
     this.setTooltip( 'Matches any word character, where a word character includes letters (A–Z, a–z), numbers (0–9), and underscore (_)' );
     this.setHelpUrl( '' );
     this.setColour( 225 );
     this.setStyle( "character" );
+  },
+  validate: function ( this: Blockly.Block, newValue: string ) {
+    var n = newValue == "TRUE" ? "Not " : ""
+    this.getField( 'label' )!.setValue( `${ n }Word`, true )
   }
 };
 
 Blockly.Blocks[ "character_whitespace" ] = {
   init: function () {
     this.appendDummyInput( 'label' )
-      .appendField( 'Whitespace' );
+      .appendField( 'Whitespace', 'label' );
+    this.appendDummyInput( 'negate' )
+      .appendField( new Blockly.FieldCheckbox( false, this.validate.bind( this ) ), 'negate' )
+      .setVisible( false );
     this.setPreviousStatement( true, 'Atom' );
     this.setNextStatement( true, 'Atom' );
     this.setTooltip( 'Matches any whitespace or line terminator character' );
     this.setHelpUrl( '' );
     this.setColour( 225 );
     this.setStyle( "character" );
+  },
+  validate: function ( this: Blockly.Block, newValue: string ) {
+    var n = newValue == "TRUE" ? "Not " : ""
+    this.getField( 'label' )!.setValue( `${ n }Whitespace`, true )
   }
 };
 
