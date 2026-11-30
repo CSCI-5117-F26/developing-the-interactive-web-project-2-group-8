@@ -7,7 +7,6 @@ import {
 	type EditorView,
 	type ViewUpdate
 } from '@codemirror/view';
-import { showWhitespace } from './WhitespaceWidget';
 
 
 type RegexMatch = {
@@ -47,6 +46,10 @@ class EmptyMatchWidget extends WidgetType {
 		return marker;
 	}
 
+	eq ( other: EmptyMatchWidget ): boolean {
+		return other instanceof EmptyMatchWidget;
+	}
+
 	ignoreEvent (): boolean {
 		return true;
 	}
@@ -64,7 +67,7 @@ function createEmptyMatchDecorations ( matches: RegexMatch[] ): DecorationSet {
 			match.from,
 			Decoration.widget( {
 				widget: new EmptyMatchWidget(),
-				side: 1
+				side: -1
 			} )
 		);
 	}
@@ -90,7 +93,6 @@ function findMatches ( text: string, pattern: RegExp | null ): RegexMatch[] {
 		if ( match.index === undefined ) {
 			continue;
 		}
-		console.log( match )
 
 		var groups: RegexCaptureGroup[] = [];
 
@@ -304,7 +306,7 @@ function drawHighlights (
 export function regexTokenHighlighter ( regexInput: RegExp ): Extension {
 	return ViewPlugin.fromClass(
 		class {
-			// decorations: DecorationSet;
+			decorations: DecorationSet;
 			matches: RegexMatch[];
 			hoveredMatch: MatchRange | null = null;
 			canvas: HTMLCanvasElement;
@@ -320,7 +322,7 @@ export function regexTokenHighlighter ( regexInput: RegExp ): Extension {
 			constructor ( view: EditorView ) {
 				this.editorView = view;
 				this.matches = findMatches( view.state.doc.toString(), regexInput );
-				// this.decorations = createTokenDecorations( view, this.matches );
+				this.decorations = createEmptyMatchDecorations( this.matches );
 				this.originalPosition = view.dom.style.position;
 				this.changedPosition = getComputedStyle( view.dom ).position === 'static';
 				if ( this.changedPosition ) {
@@ -371,10 +373,10 @@ export function regexTokenHighlighter ( regexInput: RegExp ): Extension {
 
 				if ( update.docChanged ) {
 					this.matches = findMatches( update.view.state.doc.toString(), regexInput );
+					this.decorations = createEmptyMatchDecorations( this.matches );
 					// this.hoveredMatch = null;
 				}
 				if ( update.docChanged || update.viewportChanged || hoverChanged ) {
-					// this.decorations = createTokenDecorations( update.view, this.matches );
 					this.redraw( update.view );
 				}
 			}
@@ -393,7 +395,7 @@ export function regexTokenHighlighter ( regexInput: RegExp ): Extension {
 			}
 		},
 		{
-			// decorations: ( plugin ) => plugin.decorations,
+			decorations: ( plugin ) => plugin.decorations,
 			eventHandlers: {
 				// pointermove ( event, view ) {
 				// 	const match = findHoveredMatch(

@@ -5,7 +5,7 @@
 	import './Blocks';
 	import type { ClassValue } from 'svelte/elements';
 	import { regularExpressionGenerator } from './BlockGenerator';
-	import { BlocklyRegexRenderer } from './CustomRenderer';
+	import { BlocklyRegexRenderer } from './plugins/CustomRenderer';
 
 	type BlocklyProps = {
 		options: Blockly.BlocklyOptions;

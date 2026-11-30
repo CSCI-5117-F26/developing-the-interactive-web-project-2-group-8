@@ -1,6 +1,7 @@
 <xml id="toolbox" style="display: none">
 	<category name="Atoms" categorystyle="atom_category">
 		<block type="atom_literal"></block>
+		<block type="atom_wildcard"></block>
 		<block type="atom_capturing_group"></block>
 		<block type="atom_named_capturing_group"></block>
 		<block type="atom_non_capturing_group"></block>
@@ -16,10 +17,9 @@
 		<block type="assertion_word_boundary"></block>
 	</category>
 	<category name="Characters" categorystyle="character_category">
-		<block type="atom_digit"></block>
-		<block type="atom_word"></block>
-		<block type="atom_whitespace"></block>
-		<block type="atom_wildcard"></block>
+		<block type="character_digit"></block>
+		<block type="character_word"></block>
+		<block type="character_whitespace"></block>
 		<block type="character_form_feed"></block>
 		<block type="character_new_line"></block>
 		<block type="character_carriage_return"></block>
@@ -27,9 +27,6 @@
 		<block type="character_line_tab"></block>
 		<block type="character_null"></block>
 		<block type="character_control"></block>
-		<block type="atom_whitespace"></block>
-		<block type="atom_whitespace"></block>
-		<block type="atom_whitespace"></block>
 
 	</category>
 	<category name="Flags" categorystyle="flags_category">

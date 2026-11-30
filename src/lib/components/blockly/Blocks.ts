@@ -61,44 +61,8 @@ Blockly.Blocks[ "atom_literal" ] = {
   }
 };
 
-Blockly.Blocks[ "atom_digit" ] = {
-  init: function () {
-    this.appendDummyInput( 'label' )
-      .appendField( 'Digit' );
-    this.setPreviousStatement( true, 'Atom' );
-    this.setNextStatement( true, 'Atom' );
-    this.setTooltip( 'Matches any digit character' );
-    this.setHelpUrl( '' );
-    this.setColour( 225 );
-    this.setStyle( "character" );
-  }
-};
 
-Blockly.Blocks[ "atom_word" ] = {
-  init: function () {
-    this.appendDummyInput( 'label' )
-      .appendField( 'Word' );
-    this.setPreviousStatement( true, 'Atom' );
-    this.setNextStatement( true, 'Atom' );
-    this.setTooltip( 'Matches any word character, where a word character includes letters (A–Z, a–z), numbers (0–9), and underscore (_)' );
-    this.setHelpUrl( '' );
-    this.setColour( 225 );
-    this.setStyle( "character" );
-  }
-};
 
-Blockly.Blocks[ "atom_whitespace" ] = {
-  init: function () {
-    this.appendDummyInput( 'label' )
-      .appendField( 'Whitespace' );
-    this.setPreviousStatement( true, 'Atom' );
-    this.setNextStatement( true, 'Atom' );
-    this.setTooltip( 'Matches any whitespace or line terminator character' );
-    this.setHelpUrl( '' );
-    this.setColour( 225 );
-    this.setStyle( "character" );
-  }
-};
 
 Blockly.Blocks[ "atom_capturing_group" ] = {
   init: function () {
@@ -183,7 +147,7 @@ Blockly.Blocks[ "atom_wildcard" ] = {
     this.setTooltip( 'Matches any character except line terminators' );
     this.setHelpUrl( '' );
     this.setColour( 225 );
-    this.setStyle( "character" );
+    this.setStyle( "atom" );
   }
 };
 
@@ -225,7 +189,8 @@ Blockly.Blocks[ "assertion_lookahead" ] = {
   init: function () {
     this.appendDummyInput( 'label' )
       .appendField( 'Lookahead' );
-    this.appendStatementInput( 'capture' );
+    this.appendStatementInput( 'capture' )
+      .setCheck( 'Atom' );
     this.setPreviousStatement( true, [ 'Assertion', 'Atom' ] );
     this.setNextStatement( true, [ 'Assertion', 'Atom' ] );
     this.setTooltip( 'A lookahead assertion "looks ahead": it attempts to match the subsequent input with the given pattern, but it does not consume any of the input — if the match is successful, the current position in the input stays the same' );
@@ -239,7 +204,8 @@ Blockly.Blocks[ "assertion_lookbehind" ] = {
   init: function () {
     this.appendDummyInput( 'label' )
       .appendField( 'Lookbehind' );
-    this.appendStatementInput( 'capture' );
+    this.appendStatementInput( 'capture' )
+      .setCheck( 'Atom' );
     this.setPreviousStatement( true, [ 'Assertion', 'Atom' ] );
     this.setNextStatement( true, [ 'Assertion', 'Atom' ] );
     this.setTooltip( 'A lookbehind assertion "looks behind": it attempts to match the previous input with the given pattern, but it does not consume any of the input — if the match is successful, the current position in the input stays the same. It matches each atom in its pattern in the reverse order' ); this.setHelpUrl( '' );
@@ -252,13 +218,20 @@ Blockly.Blocks[ "assertion_lookbehind" ] = {
 Blockly.Blocks[ "assertion_word_boundary" ] = {
   init: function () {
     this.appendDummyInput( 'label' )
-      .appendField( 'Word Boundary' );
+      .appendField( 'Word Boundary', "label" )
+    this.appendDummyInput( 'negate' )
+      .appendField( new Blockly.FieldCheckbox( false, this.validate.bind( this ) ), 'negate' )
+      .setVisible( false )
     this.setPreviousStatement( true, [ 'Assertion', 'Atom' ] );
     this.setNextStatement( true, [ 'Assertion', 'Atom' ] );
     this.setTooltip( 'Assert that the position is a word boundary' );
     this.setHelpUrl( '' );
     this.setColour( 225 );
     this.setStyle( "assertion" );
+  },
+  validate: function ( this: Blockly.Block, newValue: string ) {
+    var n = newValue == "TRUE" ? "Not " : ""
+    this.getField( 'label' )!.setValue( `${ n }Word Boundary`, true )
   }
 };
 
@@ -280,7 +253,8 @@ Blockly.Blocks[ 'quantifier_range' ] = {
         [ 'At Least', 'ATL' ],
         [ 'Exactly', 'EX' ]
       ], this.validate.bind( this ) ), 'q_type' );
-    this.appendStatementInput( 'capture' );
+    this.appendStatementInput( 'capture' )
+      .setCheck( 'Atom' );
     this.setInputsInline( false )
     this.setPreviousStatement( true, 'Atom' );
     this.setNextStatement( true, 'Atom' );
@@ -437,6 +411,45 @@ Blockly.Blocks[ 'flag_sticky' ] = {
 
 /* ----- Escape sequences ----- */
 // Escape sequences in regexes refer to any kind of syntax formed by \ followed by one or more characters.
+Blockly.Blocks[ "character_digit" ] = {
+  init: function () {
+    this.appendDummyInput( 'label' )
+      .appendField( 'Digit' );
+    this.setPreviousStatement( true, 'Atom' );
+    this.setNextStatement( true, 'Atom' );
+    this.setTooltip( 'Matches any digit character' );
+    this.setHelpUrl( '' );
+    this.setColour( 225 );
+    this.setStyle( "character" );
+  }
+};
+
+Blockly.Blocks[ "character_word" ] = {
+  init: function () {
+    this.appendDummyInput( 'label' )
+      .appendField( 'Word' );
+    this.setPreviousStatement( true, 'Atom' );
+    this.setNextStatement( true, 'Atom' );
+    this.setTooltip( 'Matches any word character, where a word character includes letters (A–Z, a–z), numbers (0–9), and underscore (_)' );
+    this.setHelpUrl( '' );
+    this.setColour( 225 );
+    this.setStyle( "character" );
+  }
+};
+
+Blockly.Blocks[ "character_whitespace" ] = {
+  init: function () {
+    this.appendDummyInput( 'label' )
+      .appendField( 'Whitespace' );
+    this.setPreviousStatement( true, 'Atom' );
+    this.setNextStatement( true, 'Atom' );
+    this.setTooltip( 'Matches any whitespace or line terminator character' );
+    this.setHelpUrl( '' );
+    this.setColour( 225 );
+    this.setStyle( "character" );
+  }
+};
+
 Blockly.Blocks[ 'character_form_feed' ] = {
   init: function () {
     this.appendDummyInput( 'label' )

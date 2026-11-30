@@ -4,10 +4,11 @@ import * as Blockly from "blockly/core"
 import BlocklyEditor from './BlocklyEditor.svelte';
 // import "./Blocks";
 // import "./BlockGenerator";
-import { TokyoNightTheme } from './Theme';
+import { TokyoNightTheme } from './plugins/Theme';
 
 import Toolbox from './Toolbox.xml?raw';
-import { pluginInfo as FlagConnectionChecker } from './FlagConnectionChecker';
+import { pluginInfo as FlagConnectionChecker } from './plugins/FlagConnectionChecker';
+import { registerNegateBlocks as registerNegateBlocks } from "./plugins/NegateContextMenu";
 
 
 // import '@blockly/continuous-toolbox';
@@ -18,8 +19,12 @@ import { pluginInfo as FlagConnectionChecker } from './FlagConnectionChecker';
 
 // registerContinuousToolbox();
 
+if ( Blockly.ContextMenuRegistry && !( Blockly.ContextMenuRegistry.registry.getItem( "negate" ) ) ) {
+  registerNegateBlocks();
+  Blockly.ContextMenuItems.registerCommentOptions();
+}
 const Plugins = {
-  ...FlagConnectionChecker,
+  // ...FlagConnectionChecker,
   // flyoutsVerticalToolbox: 'ContinuousFlyout',
   // metricsManager: 'ContinuousMetrics',
   // toolbox: 'ContinuousToolbox'
