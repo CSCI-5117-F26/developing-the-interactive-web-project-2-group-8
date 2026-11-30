@@ -50,7 +50,7 @@ regularExpressionGenerator.forBlock[ 'atom_literal' ] = function ( block: Blockl
 
 
 // TODO global capturize
-regularExpressionGenerator.forBlock[ 'quantifier_range' ] = function ( block: Blockly.Block, generator: Blockly.CodeGenerator ) {
+regularExpressionGenerator.forBlock[ 'atom_quantifier' ] = function ( block: Blockly.Block, generator: Blockly.CodeGenerator ) {
   let capture = generator.statementToCode( block, 'capture' );
   var drpdwn = block.getFieldValue( 'q_type' );
   const mn = block.getFieldValue( 'mn' );
@@ -87,6 +87,11 @@ regularExpressionGenerator.forBlock[ 'quantifier_range' ] = function ( block: Bl
   if ( needsCapture ) capture = `(${ capture })`;
   return `${ capture }${ v }`;
 
+}
+
+regularExpressionGenerator.forBlock[ 'atom_disjunction' ] = function ( block: Blockly.Block, generator: Blockly.CodeGenerator ) {
+  const capture = generator.statementToCode( block, 'capture' );
+  return `|${ capture }`;
 }
 
 

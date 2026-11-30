@@ -2,21 +2,16 @@ import * as Blockly from 'blockly';
 import { SingleAlphaFieldInput } from './plugins/SingleAlphaFieldInput';
 import { HexFieldInput } from './plugins/HexFieldInput';
 
-// color
+/* TODO
+  - character class.
+  - disjunction |
+  - inline modiifer
+  - whatever the unicode class thing is??
+  - auto capture group
+  - properly literal things
+  - unicode aware mode :(
+*/
 
-
-
-// character escape
-// modifiers
-// negation
-// character class
-
-// \X, \u, \q, \p, \c backspace ????
-
-// disjunction
-// quantifier
-
-// all of assertion
 
 // this is the top-level block that defines the regex
 Blockly.Blocks[ "regex_definition" ] = {
@@ -257,11 +252,36 @@ Blockly.Blocks[ "assertion_word_boundary" ] = {
 
 /* ----- "Other Features" ----- */
 // These features do not specify any pattern themselves, but are used to compose patterns.
-// Blockly.Blocks[ 'atom_disjunction' ] = {
+Blockly.Blocks[ 'atom_disjunction' ] = {
+  init: function () {
+    this.appendStatementInput( 'capture' )
+      .setCheck( 'Atom' )
+      .appendField( 'Or' );
+    this.setInputsInline( true )
+    this.setPreviousStatement( true, 'Atom' );
+    this.setNextStatement( true, 'Atom' );
+    this.setTooltip( '' );
+    this.setHelpUrl( '' );
+    this.setColour( 225 );
+    this.setStyle( "atom" );
+  }
+}
 
 
-// }
-Blockly.Blocks[ 'quantifier_range' ] = {
+
+// TODO
+/*
+*?       zero or more (lazy)
++?       one or more (lazy)
+??       zero or one (lazy)
+{n,m}?   lazy version of bounded
+
+Greedy matches as much as possible. 
+Lazy matches as little as possible. 
+They’re identical in what they can match, but very different in which match they prefer.
+
+*/
+Blockly.Blocks[ 'atom_quantifier' ] = {
   init: function () {
     this.appendDummyInput( 'val' )
       .appendField( new Blockly.FieldDropdown( [
@@ -280,6 +300,8 @@ Blockly.Blocks[ 'quantifier_range' ] = {
     this.setTooltip( '' );
     this.setHelpUrl( '' );
     this.setColour( 225 );
+    this.setStyle( "atom" );
+
   },
 
   validate: function ( this: Blockly.Block, newValue: string ) {
@@ -310,6 +332,13 @@ Blockly.Blocks[ 'quantifier_range' ] = {
     }
   }
 }
+
+
+// TODO MODIFIER
+
+
+// TODO UNICODE CLASS SHIT
+
 
 /* ----- Flags ----- */
 // Flags are special parameters that can change the way a regular expression is interpreted 
@@ -560,7 +589,7 @@ Blockly.Blocks[ 'character_tab' ] = {
 Blockly.Blocks[ 'character_line_tab' ] = {
   init: function () {
     this.appendDummyInput( 'label' )
-      .appendField( 'Line Tab' );
+      .appendField( 'Vertical Whitespace' );
     this.setPreviousStatement( true, 'Atom' );
     this.setNextStatement( true, 'Atom' );
     this.setTooltip( '' );
@@ -624,19 +653,6 @@ Blockly.Blocks[ 'character_unicode' ] = {
     this.setStyle( "character" );
   }
 }
-// Blockly.Blocks[ 'character_unicode' ] = {
-//   init: function () {
-//     this.appendDummyInput( 'label' )
-//       .appendField( 'Unicode' )
-//       // TODO, custom 4 character hex input, can be array
-//       .appendField( new Blockly.FieldTextInput( 'A' ), 'cc' );
-//     this.setPreviousStatement( true, 'Atom' );
-//     this.setNextStatement( true, 'Atom' );
-//     this.setTooltip( '' );
-//     this.setHelpUrl( '' );
-//     this.setColour( 225 );
-//   }
-// }
 
 
 

@@ -15,7 +15,6 @@ export function registerNegateBlocks () {
     callback: function ( scope: Blockly.ContextMenuRegistry.Scope ) {
       if ( scope.block ) {
         scope.block.setFieldValue( ( scope.block.getFieldValue( 'negate' ) == "FALSE" ) ? "TRUE" : "FALSE", 'negate' );
-        // scope.block.getField( 'negate' )!.getValidator()!( scope.block )
         scope.block.markDirty()
       }
     },

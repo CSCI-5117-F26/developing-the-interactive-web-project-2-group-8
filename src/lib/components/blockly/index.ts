@@ -9,6 +9,7 @@ import { TokyoNightTheme } from './plugins/Theme';
 import Toolbox from './Toolbox.xml?raw';
 import { pluginInfo as FlagConnectionChecker } from './plugins/FlagConnectionChecker';
 import { registerNegateBlocks as registerNegateBlocks } from "./plugins/NegateContextMenu";
+import { registerWrapBlock } from "./plugins/WrapBlockContextMenu";
 
 
 // import '@blockly/continuous-toolbox';
@@ -19,10 +20,13 @@ import { registerNegateBlocks as registerNegateBlocks } from "./plugins/NegateCo
 
 // registerContinuousToolbox();
 
-if ( Blockly.ContextMenuRegistry && !( Blockly.ContextMenuRegistry.registry.getItem( "negate" ) ) ) {
-  registerNegateBlocks();
+if ( Blockly.ContextMenuRegistry ) {
+  if ( !( Blockly.ContextMenuRegistry.registry.getItem( "negate" ) ) ) registerNegateBlocks();
+  if ( !( Blockly.ContextMenuRegistry.registry.getItem( "wrap" ) ) ) registerWrapBlock();
+
   Blockly.ContextMenuItems.registerCommentOptions();
 }
+
 const Plugins = {
   // ...FlagConnectionChecker,
   // flyoutsVerticalToolbox: 'ContinuousFlyout',
