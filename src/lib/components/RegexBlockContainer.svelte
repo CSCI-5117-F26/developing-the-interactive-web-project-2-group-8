@@ -10,14 +10,17 @@
 		codeOutput: string;
 		workspace: Blockly.WorkspaceSvg;
 		class?: ClassValue;
+		// Tab Bar actions
+		actions?: Snippet;
 	};
 	let {
 		codeOutput = $bindable('//'),
 		workspace = $bindable(),
+		actions,
 		...props
 	}: RegexBlockProps = $props();
 
-	import { onMount } from 'svelte';
+	import { onMount, type Snippet } from 'svelte';
 	import Input from './ui/input/input.svelte';
 	import Field from './ui/field/field.svelte';
 	import { Button } from './ui/button';
@@ -52,7 +55,13 @@
 </script>
 
 <div class="flex h-full flex-col flex-nowrap p-3">
+	
 	<p>tab bar ting</p>
+	{#if actions}
+		<div class="flex gap-2 py-1">
+			{@render actions()}
+		</div>
+	{/if}
 	<Separator class="my-1"></Separator>
 
 	<BlocklyEditor {options} bind:codeOutput bind:workspace></BlocklyEditor>

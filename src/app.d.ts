@@ -3,7 +3,15 @@
 declare global {
 	namespace App {
 		// interface Error {}
-		// interface Locals {}
+		interface Locals {
+			session?: import('better-auth').Session;
+			user: {
+				id: string;
+				name: string;
+				email: string;
+				// add other user fields here
+			};
+		}
 		// interface PageData {}
 		// interface PageState {}
 		// interface Platform {}

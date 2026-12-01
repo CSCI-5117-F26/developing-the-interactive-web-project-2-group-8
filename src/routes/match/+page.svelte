@@ -3,6 +3,10 @@
 	import * as Blockly from 'blockly';
 	import * as Resizable from '#lib/components/ui/resizable/index.ts';
 	import RegexTokenTextAreaContainer from '#lib/components/RegexTokenTextAreaContainer.svelte';
+	import AuthGate from '#lib/components/Login/AuthGate.svelte';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Save } from '@lucide/svelte';
+	import { toast } from 'svelte-sonner';
 
 	let { paneSize }: { paneSize: number } = $props();
 
@@ -29,11 +33,43 @@
 	let r = () => {
 		if (workspace) Blockly.svgResize(workspace);
 	};
+
+	let gate: AuthGate;
+	let saving = $state(false);
+
+	async function save() {
+		saving = true;
+		try {
+			const response = await fetch('/match', {
+				method: 'PATCH',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ expression: codeOutput })
+			});
+			if (!response.ok) {
+				const { message } = await response.json().catch(() => ({}));
+				toast.error(message ?? 'Could not save your regex.');
+				return;
+			}
+			toast.success('Regex saved!');
+		} catch {
+			toast.error('Could not reach the server.');
+		} finally {
+			saving = false;
+		}
+	}
 </script>
+
+<AuthGate bind:this={gate} />
 
 <Resizable.PaneGroup direction="horizontal">
 	<Resizable.Pane onResize={r} defaultSize={50}>
-		<RegexBlockContainer bind:workspace bind:codeOutput></RegexBlockContainer>
+		<RegexBlockContainer bind:workspace bind:codeOutput>
+			{#snippet actions()}
+				<Button size="sm" disabled={saving} onclick={() => gate.run(save)}>
+					<Save /> {saving ? 'Saving…' : 'Save'}
+				</Button>
+			{/snippet}
+		</RegexBlockContainer>
 	</Resizable.Pane>
 	<Resizable.Handle />
 	<Resizable.Pane defaultSize={50}>
