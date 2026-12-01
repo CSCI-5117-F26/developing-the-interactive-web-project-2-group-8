@@ -24,7 +24,7 @@
   let open = $state(false);
   let pending: Action | null = null;
 
-  /** Run `action` now if logged in, otherwise after the user logs in. */
+  // Run action if logged in, else run after login.
   export async function run(action: Action) {
     if ($session.isPending) await $session.refetch();
     if ($session.data?.user) {
