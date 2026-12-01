@@ -41,24 +41,225 @@ Blockly.Blocks[ "regex_definition" ] = {
 // Atoms are the most basic units of a regular expression. Each atom consumes zero 
 // or more characters in the string, and either fails the match or allows the pattern 
 // to continue matching with the next atom.
-Blockly.Blocks[ "atom_character" ] = {
-  init: function ( this: Blockly.Block ) {
-    this.appendValueInput( 'c' )
-      .setCheck( 'Character' )
-      .appendField( new Blockly.FieldLabelSerializable( 'Character' ) );
-    this.getInput( 'c' )!.connection!.setShadowState( {
-      type: 'character_literal',
-      fields: { v: '' }
-    } );
+type AtomCharacterBlock = Blockly.Block & AtomCharacterMixin;
+interface AtomCharacterMixin extends AtomCharacterMixinType { }
+type AtomCharacterMixinType = typeof ATOM_CHARACTER;
+
+const ATOM_CHARACTER = {
+  /** Minimum number of inputs for this block. */
+  minInputs: 1,
+
+  /** Count of item inputs. */
+  itemCount: 0,
+  init: function ( this: AtomCharacterBlock ) {
+    this.itemCount = this.minInputs;
+    this.addFirstInput();
+    for ( let i = 1; i < this.minInputs; i++ ) {
+      const input = this.appendValueInput( `C${ i }` );
+      input.setAlign( Blockly.inputs.Align.RIGHT );
+    }
+
     this.setPreviousStatement( true, 'Atom' );
     this.setNextStatement( true, 'Atom' );
     this.setTooltip( 'Match any character passed in as input' );
     this.setHelpUrl( '' );
     this.setColour( 225 );
     this.setStyle( "atom" );
+  },
 
-  }
+  mutationToDom ( this: AtomCharacterBlock ): Element {
+    if ( !this.isDeadOrDying() ) {
+      // If we call finalizeConnections here without disabling events, we get into
+      // an event loop.
+      Blockly.Events.disable();
+      this.finalizeConnections();
+      if ( this instanceof Blockly.BlockSvg ) this.initSvg();
+      Blockly.Events.enable();
+    }
+
+    const container = Blockly.utils.xml.createElement( 'mutation' );
+    container.setAttribute( 'items', `${ this.itemCount }` );
+    return container;
+  },
+
+  domToMutation ( this: AtomCharacterBlock, xmlElement: Element ): void {
+    if ( xmlElement.getAttribute( 'inputs' ) ) {
+      this.deserializeInputs( xmlElement );
+    } else {
+      this.deserializeCounts( xmlElement );
+    }
+  },
+
+  deserializeInputs ( this: AtomCharacterBlock, xmlElement: Element ): void {
+    const items = xmlElement.getAttribute( 'inputs' );
+    if ( items ) {
+      const inputNames = items.split( ',' );
+      this.inputList = [];
+      inputNames.forEach( ( name ) => {
+        const input = this.appendValueInput( name );
+        input.setAlign( Blockly.inputs.Align.RIGHT );
+      } );
+      this.inputList[ 0 ].appendField(
+        Blockly.Msg[ 'LISTS_CREATE_WITH_INPUT_WITH' ],
+      );
+    }
+  },
+
+  deserializeCounts ( this: AtomCharacterBlock, xmlElement: Element ): void {
+    this.itemCount = Math.max(
+      parseInt( xmlElement.getAttribute( 'items' ) ?? '0', 10 ),
+      this.minInputs,
+    );
+    // minInputs are added automatically.
+    for ( let i = this.minInputs; i < this.itemCount; i++ ) {
+      const input = this.appendValueInput( 'c' + i );
+      input.setAlign( Blockly.inputs.Align.RIGHT );
+    }
+  },
+
+  saveExtraState: function ( this: AtomCharacterBlock ): { itemCount: number } {
+    if ( !this.isDeadOrDying() && !this.isCorrectlyFormatted() ) {
+      // If we call finalizeConnections here without disabling events, we get
+      // into an event loop.
+      Blockly.Events.disable();
+      this.finalizeConnections();
+      if ( this instanceof Blockly.BlockSvg ) this.initSvg();
+      Blockly.Events.enable();
+    }
+
+    return {
+      itemCount: this.itemCount,
+    };
+  },
+
+  loadExtraState: function (
+    this: AtomCharacterBlock,
+    state: { itemCount?: number;[ x: string ]: unknown } | string,
+  ) {
+    if ( typeof state === 'string' ) {
+      this.domToMutation( Blockly.utils.xml.textToDom( state ) );
+      return;
+    }
+
+    this.itemCount = state[ 'itemCount' ] ?? 0;
+    // minInputs are added automatically.
+    for ( let i = this.minInputs; i < this.itemCount; i++ ) {
+      const input = this.appendValueInput( 'c' + i );
+      input.setAlign( Blockly.inputs.Align.RIGHT );
+    }
+  },
+
+  findInputIndexForConnection (
+    this: AtomCharacterBlock,
+    connection: Blockly.Connection,
+  ): number | null {
+    if (
+      !connection.targetConnection ||
+      connection.targetBlock()?.isInsertionMarker()
+    ) {
+      // This connection is available.
+      return null;
+    }
+
+    let connectionIndex = -1;
+    for ( let i = 0; i < this.inputList.length; i++ ) {
+      if ( this.inputList[ i ].connection == connection ) {
+        connectionIndex = i;
+      }
+    }
+
+    if ( connectionIndex == this.inputList.length - 1 ) {
+      // This connection is the last one and already has a block in it, so
+      // we should add a new connection at the end.
+      return this.inputList.length + 1;
+    }
+
+    const nextInput = this.inputList[ connectionIndex + 1 ];
+    const nextConnection = nextInput?.connection?.targetConnection;
+    if (
+      nextConnection &&
+      !nextConnection.getSourceBlock().isInsertionMarker()
+    ) {
+      return connectionIndex + 1;
+    }
+
+    // Don't add new connection.
+    return null;
+  },
+
+  onPendingConnection (
+    this: AtomCharacterBlock,
+    connection: Blockly.Connection,
+  ): void {
+    const insertIndex = this.findInputIndexForConnection( connection );
+    if ( insertIndex == null ) {
+      return;
+    }
+    const input = this.appendValueInput(
+      `c${ Blockly.utils.idGenerator.genUid() }`,
+    );
+    input.setAlign( Blockly.inputs.Align.RIGHT );
+    this.moveNumberedInputBefore( this.inputList.length - 1, insertIndex );
+  },
+
+  finalizeConnections ( this: AtomCharacterBlock ): void {
+    const targetConns = this.removeUnnecessaryEmptyConns(
+      this.inputList.map( ( i ) => i.connection?.targetConnection ),
+    );
+    this.tearDownBlock();
+    this.addItemInputs( targetConns );
+    this.itemCount = targetConns.length;
+  },
+
+  tearDownBlock ( this: AtomCharacterBlock ): void {
+    for ( let i = this.inputList.length - 1; i >= 0; i-- ) {
+      this.removeInput( this.inputList[ i ].name );
+    }
+  },
+
+  removeUnnecessaryEmptyConns (
+    targetConns: Array<Blockly.Connection | undefined | null>,
+  ): Array<Blockly.Connection | undefined | null> {
+    const filteredConns = [ ...targetConns ];
+    for ( let i = filteredConns.length - 1; i >= 0; i-- ) {
+      if ( !filteredConns[ i ] && filteredConns.length > this.minInputs ) {
+        filteredConns.splice( i, 1 );
+      }
+    }
+    return filteredConns;
+  },
+
+  addItemInputs (
+    this: AtomCharacterBlock,
+    targetConns: Array<Blockly.Connection | undefined | null>,
+  ): void {
+    const input = this.addFirstInput();
+    const firstConn = targetConns[ 0 ];
+    if ( firstConn ) input.connection?.connect( firstConn );
+
+    for ( let i = 1; i < targetConns.length; i++ ) {
+      const input = this.appendValueInput( `c${ i }` );
+      // input.setAlign(Blockly.inputs.Align.RIGHT);
+      const targetConn = targetConns[ i ];
+      if ( targetConn ) input.connection?.connect( targetConn );
+    }
+  },
+
+  addFirstInput ( this: AtomCharacterBlock ): Blockly.Input {
+    const input = this.appendValueInput( 'c0' )
+      .setCheck( 'Character' )
+      .appendField( 'Character', 'label' );
+    return input;
+  },
+
+  isCorrectlyFormatted ( this: AtomCharacterBlock ): boolean {
+    for ( let i = 0; i < this.inputList.length; i++ ) {
+      if ( this.inputList[ i ].name !== `c${ i }` ) return false;
+    }
+    return true;
+  },
 };
+Blockly.Blocks[ "atom_character" ] = ATOM_CHARACTER;
 
 Blockly.Blocks[ "atom_capturing_group" ] = {
   init: function () {
@@ -276,6 +477,7 @@ Blockly.Blocks[ "assertion_word_boundary" ] = {
 
 /* ----- "Other Features" ----- */
 // These features do not specify any pattern themselves, but are used to compose patterns.
+// TODO ADD DYNAMIC SHITE
 Blockly.Blocks[ 'atom_disjunction' ] = {
   init: function () {
     this.appendStatementInput( 'capture' )
@@ -493,12 +695,11 @@ Blockly.Blocks[ "character_literal" ] = {
     this.setHelpUrl( '' );
     this.setColour( 225 );
     this.setStyle( "character" )
-
   }
 };
 
 Blockly.Blocks[ "character_digit" ] = {
-  init: function ( this: Blockly.BlockSvg ) {
+  init: function () {
     this.appendDummyInput( 'label' )
       .appendField( 'Digit', 'label' );
     this.appendDummyInput( 'negate' )

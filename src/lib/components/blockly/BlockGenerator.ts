@@ -32,20 +32,14 @@ regularExpressionGenerator.forBlock[ 'regex_definition' ] = function ( block: Bl
 
 /* ----- Atoms ----- */
 regularExpressionGenerator.forBlock[ 'atom_character' ] = function ( block: Blockly.Block, generator: Blockly.CodeGenerator ) {
-  const literal = generator.valueToCode( block, 'c', Order.ATOMIC );
-  // TODO, escape bad characters
+  var r = '';
+  var i = 0;
 
-  // The following characters are syntax characters in regular expressions, and they cannot appear as literal characters:
-
-  //   ^, $
-  //   \
-  //   .
-  //   *, +, ?, {, }
-  //   (, )
-  //   [, ]
-  //   |
-
-  return literal;
+  while ( block.getInput( `c${ i }` ) ) {
+    r += generator.valueToCode( block, `c${ i }`, Order.ATOMIC );
+    i++;
+  }
+  return r;
 }
 
 

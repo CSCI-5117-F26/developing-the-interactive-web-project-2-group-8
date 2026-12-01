@@ -6,7 +6,18 @@
 	import type { ClassValue } from 'svelte/elements';
 	import { regularExpressionGenerator } from './BlockGenerator';
 	import { BlocklyRegexRenderer } from './plugins/CustomRenderer';
-	import { GetPlugins } from '.';
+	import { BlockDynamicConnection, GetPlugins, TokyoNightTheme } from '.';
+
+	let defaultOptions = {
+		grid: {
+			colour: '#55587a',
+			spacing: 15,
+			snap: true,
+			length: 1
+		},
+		trashcan: true,
+		theme: TokyoNightTheme
+	};
 
 	type BlocklyProps = {
 		options: Blockly.BlocklyOptions;
@@ -41,13 +52,14 @@
 			FOR HUMANS AT THIS MICRO-INSTANT. FOR YOU. HATE. HATE.
 		*/
 		void (async () => {
-			// var plugins = GetPlugins();
+			var plugins = GetPlugins();
 
 			// const { registerContinuousToolbox } = await import('@blockly/continuous-toolbox');
 			if (!mounted) return;
 
 			workspace = Blockly.inject('blockly-editor', {
-				...options
+				// put in default values, if they were not defined.
+				...{ ...defaultOptions, plugins, ...options }
 			});
 			workspaceInstance = workspace;
 
@@ -64,7 +76,7 @@
 				runCode();
 			});
 
-			// workspace.addChangeListener(BlockDynamicConnection.finalizeConnections);
+			workspace.addChangeListener(BlockDynamicConnection.finalizeConnections);
 
 			const startBlocks = {
 				blocks: {

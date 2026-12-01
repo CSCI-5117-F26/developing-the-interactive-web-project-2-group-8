@@ -27,15 +27,14 @@ if ( Blockly.ContextMenuRegistry ) {
   Blockly.ContextMenuItems.registerCommentOptions();
 }
 
-console.log( BlockDynamicConnection.decoratePreviewer )
 export function GetPlugins () {
   return {
-    // connectionPreviewer:
-    //   BlockDynamicConnection.decoratePreviewer(
-    //     // Replace with a custom connection previewer, or remove to decorate
-    //     // the default one.
-    //     Blockly.InsertionMarkerPreviewer,
-    //   ),
+    connectionPreviewer:
+      BlockDynamicConnection.decoratePreviewer(
+        // Replace with a custom connection previewer, or remove to decorate
+        // the default one.
+        Blockly.InsertionMarkerPreviewer,
+      ),
     // ...FlagConnectionChecker,
     // flyoutsVerticalToolbox: 'ContinuousFlyout',
     // metricsManager: 'ContinuousMetrics',
@@ -45,4 +44,4 @@ export function GetPlugins () {
 }
 
 
-export { TokyoNightTheme, BlocklyEditor, Toolbox };
+export { BlockDynamicConnection, TokyoNightTheme, BlocklyEditor, Toolbox };
