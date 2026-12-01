@@ -701,7 +701,7 @@ Blockly.Blocks[ "character_literal" ] = {
 };
 
 Blockly.Blocks[ "character_digit" ] = {
-  init: function ( this: Blockly.BlockSvg ) {
+  init: function () {
     this.appendDummyInput( 'label' )
       .appendField( 'Digit', 'label' );
     this.appendDummyInput( 'negate' )

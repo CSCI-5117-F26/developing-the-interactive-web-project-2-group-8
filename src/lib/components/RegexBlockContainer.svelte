@@ -1,7 +1,7 @@
 <script lang="ts">
 	import * as Blockly from 'blockly/core';
 
-	import { TokyoNightTheme, BlocklyEditor, Toolbox } from '#lib/components/blockly';
+	import { BlocklyEditor, Toolbox } from '#lib/components/blockly';
 	import Separator from './ui/separator/separator.svelte';
 	import * as ContextMenu from '#lib/components/ui/context-menu/index.ts';
 
@@ -42,17 +42,7 @@
 	import { IData, IDataConsumer } from '#lib/dataTypes/IDataConsumer.svelte.ts';
 
 	let options: Blockly.BlocklyOptions = {
-		trashcan: true,
-		toolbox: Toolbox,
-		// plugins: Plugins,
-		theme: TokyoNightTheme,
-		// renderer: 'regex_renderer',
-		grid: {
-			colour: '#55587a',
-			spacing: 15,
-			snap: true,
-			length: 1
-		}
+		toolbox: Toolbox
 	};
 
 	let copyToClip = async () => {

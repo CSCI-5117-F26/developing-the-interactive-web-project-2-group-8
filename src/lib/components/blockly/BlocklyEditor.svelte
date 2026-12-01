@@ -89,7 +89,7 @@
 				runCode();
 			});
 
-			// workspace.addChangeListener(BlockDynamicConnection.finalizeConnections);
+			workspace.addChangeListener(BlockDynamicConnection.finalizeConnections);
 
 			const startBlocks = {
 				blocks: {
