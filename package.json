@@ -57,6 +57,7 @@
 	"dependencies": {
 		"@blockly/block-dynamic-connection": "^13.5.0",
 		"@better-auth/mongo-adapter": "^1.7.29",
+		"@blockly/block-dynamic-connection": "^13.5.0",
 		"@blockly/block-plus-minus": "^13.4.0",
 		"@blockly/continuous-toolbox": "^13.5.0",
 		"@blockly/plugin-scroll-options": "^13.4.0",
