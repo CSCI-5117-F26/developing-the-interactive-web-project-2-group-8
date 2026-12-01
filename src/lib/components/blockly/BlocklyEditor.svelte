@@ -6,6 +6,7 @@
 	import type { ClassValue } from 'svelte/elements';
 	import { regularExpressionGenerator } from './BlockGenerator';
 	import { BlocklyRegexRenderer } from './plugins/CustomRenderer';
+	import { GetPlugins } from '.';
 
 	type BlocklyProps = {
 		options: Blockly.BlocklyOptions;
@@ -40,10 +41,11 @@
 			FOR HUMANS AT THIS MICRO-INSTANT. FOR YOU. HATE. HATE.
 		*/
 		void (async () => {
+			// var plugins = GetPlugins();
+
 			// const { registerContinuousToolbox } = await import('@blockly/continuous-toolbox');
 			if (!mounted) return;
 
-			// registerContinuousToolbox();
 			workspace = Blockly.inject('blockly-editor', {
 				...options
 			});
@@ -61,6 +63,8 @@
 				}
 				runCode();
 			});
+
+			// workspace.addChangeListener(BlockDynamicConnection.finalizeConnections);
 
 			const startBlocks = {
 				blocks: {

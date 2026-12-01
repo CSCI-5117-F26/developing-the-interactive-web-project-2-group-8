@@ -41,25 +41,24 @@ Blockly.Blocks[ "regex_definition" ] = {
 // Atoms are the most basic units of a regular expression. Each atom consumes zero 
 // or more characters in the string, and either fails the match or allows the pattern 
 // to continue matching with the next atom.
-
-Blockly.Blocks[ "atom_literal" ] = {
-  init: function () {
-    this.appendDummyInput( 'str' )
-      // .setCheck( 'String' )
-      .appendField( new Blockly.FieldLabelSerializable( 'Literal' ), 'name' )
-      .appendField( new Blockly.FieldTextInput( 'hello, world!' ), 'v' );
+Blockly.Blocks[ "atom_character" ] = {
+  init: function ( this: Blockly.Block ) {
+    this.appendValueInput( 'c' )
+      .setCheck( 'Character' )
+      .appendField( new Blockly.FieldLabelSerializable( 'Character' ) );
+    this.getInput( 'c' )!.connection!.setShadowState( {
+      type: 'character_literal',
+      fields: { v: '' }
+    } );
     this.setPreviousStatement( true, 'Atom' );
     this.setNextStatement( true, 'Atom' );
-    this.setTooltip( 'Matches a string, automatically escaping problematic characters' );
+    this.setTooltip( 'Match any character passed in as input' );
     this.setHelpUrl( '' );
     this.setColour( 225 );
-    this.setStyle( "atom" )
+    this.setStyle( "atom" );
 
   }
 };
-
-
-
 
 Blockly.Blocks[ "atom_capturing_group" ] = {
   init: function () {
@@ -168,61 +167,7 @@ Blockly.Blocks[ "atom_character_class" ] = {
     } else {
       this.setTooltip( 'Matches any character not in a custom set of characters.' );
     }
-  },
-  // These are the decompose and compose functions for the lists_create_with block.
-  decompose: function ( workspace: Blockly.WorkspaceSvg ) {
-    // This is a special sub-block that only gets created in the mutator UI.
-    // It acts as our "top block"
-    var topBlock = workspace.newBlock( 'lists_create_with_container' );
-    topBlock.initSvg();
-
-    // Then we add one sub-block for each item in the list.
-    var connection = topBlock.getInput( 'STACK' ).connection;
-    for ( var i = 0; i < this.itemCount_; i++ ) {
-      var itemBlock = workspace.newBlock( 'lists_create_with_item' );
-      itemBlock.initSvg();
-      connection.connect( itemBlock.previousConnection );
-      connection = itemBlock.nextConnection;
-    }
-
-    // And finally we have to return the top-block.
-    return topBlock;
-  },
-
-  // The container block is the top-block returned by decompose.
-  compose: function ( topBlock: Blockly.BlockSvg ) {
-    // First we get the first sub-block (which represents an input on our main block).
-    var itemBlock = topBlock.getInputTargetBlock( 'STACK' );
-
-    // Then we collect up all of the connections of on our main block that are
-    // referenced by our sub-blocks.
-    // This relates to the saveConnections hook (explained below).
-    var connections = [];
-    while ( itemBlock && !itemBlock.isInsertionMarker() ) {  // Ignore insertion markers!
-      connections.push( itemBlock.valueConnection_ );
-      itemBlock = itemBlock.nextConnection &&
-        itemBlock.nextConnection.targetBlock();
-    }
-
-    // Then we disconnect any children where the sub-block associated with that
-    // child has been deleted/removed from the stack.
-    for ( var i = 0; i < this.itemCount_; i++ ) {
-      var connection = this.getInput( 'ADD' + i ).connection.targetConnection;
-      if ( connection && connections.indexOf( connection ) == -1 ) {
-        connection.disconnect();
-      }
-    }
-
-    // Then we update the shape of our block (removing or adding inputs as necessary).
-    // `this` refers to the main block.
-    this.itemCount_ = connections.length;
-    this.updateShape_();
-
-    // And finally we reconnect any child blocks.
-    for ( var i = 0; i < this.itemCount_; i++ ) {
-      connections[ i ].reconnect( this, 'ADD' + i );
-    }
-  },
+  }
 };
 
 /* ----- Assertions ----- */
@@ -538,6 +483,20 @@ Blockly.Blocks[ 'flag_sticky' ] = {
 
 /* ----- Escape sequences ----- */
 // Escape sequences in regexes refer to any kind of syntax formed by \ followed by one or more characters.
+Blockly.Blocks[ "character_literal" ] = {
+  init: function () {
+    this.appendDummyInput( 'str' )
+      .appendField( new Blockly.FieldLabelSerializable( 'Literal' ), 'name' )
+      .appendField( new Blockly.FieldTextInput( '' ), 'v' );
+    this.setOutput( true, 'Character' );
+    this.setTooltip( 'Matches a string, automatically escaping problematic characters' );
+    this.setHelpUrl( '' );
+    this.setColour( 225 );
+    this.setStyle( "character" )
+
+  }
+};
+
 Blockly.Blocks[ "character_digit" ] = {
   init: function ( this: Blockly.BlockSvg ) {
     this.appendDummyInput( 'label' )
@@ -545,8 +504,7 @@ Blockly.Blocks[ "character_digit" ] = {
     this.appendDummyInput( 'negate' )
       .appendField( new Blockly.FieldCheckbox( false, this.validate.bind( this ) ), 'negate' )
       .setVisible( false );
-    this.setPreviousStatement( true, 'Atom' );
-    this.setNextStatement( true, 'Atom' );
+    this.setOutput( true, 'Character' );
     this.setTooltip( 'Matches any digit character' );
     this.setHelpUrl( '' );
     this.setColour( 225 );
@@ -570,8 +528,7 @@ Blockly.Blocks[ "character_word" ] = {
     this.appendDummyInput( 'negate' )
       .appendField( new Blockly.FieldCheckbox( false, this.validate.bind( this ) ), 'negate' )
       .setVisible( false );
-    this.setPreviousStatement( true, 'Atom' );
-    this.setNextStatement( true, 'Atom' );
+    this.setOutput( true, 'Character' );
     this.setTooltip( 'Matches any word character, where a word character includes letters (A–Z, a–z), numbers (0–9), and underscore (_)' );
     this.setHelpUrl( '' );
     this.setColour( 225 );
@@ -595,8 +552,7 @@ Blockly.Blocks[ "character_whitespace" ] = {
     this.appendDummyInput( 'negate' )
       .appendField( new Blockly.FieldCheckbox( false, this.validate.bind( this ) ), 'negate' )
       .setVisible( false );
-    this.setPreviousStatement( true, 'Atom' );
-    this.setNextStatement( true, 'Atom' );
+    this.setOutput( true, 'Character' );
     this.setTooltip( 'Matches any whitespace or line terminator character' );
     this.setHelpUrl( '' );
     this.setColour( 225 );
@@ -617,8 +573,7 @@ Blockly.Blocks[ 'character_form_feed' ] = {
   init: function () {
     this.appendDummyInput( 'label' )
       .appendField( 'Form Feed' );
-    this.setPreviousStatement( true, 'Atom' );
-    this.setNextStatement( true, 'Atom' );
+    this.setOutput( true, 'Character' );
     this.setTooltip( '' );
     this.setHelpUrl( '' );
     this.setColour( 225 );
@@ -630,8 +585,7 @@ Blockly.Blocks[ 'character_new_line' ] = {
   init: function () {
     this.appendDummyInput( 'label' )
       .appendField( 'New Line' );
-    this.setPreviousStatement( true, 'Atom' );
-    this.setNextStatement( true, 'Atom' );
+    this.setOutput( true, 'Character' );
     this.setTooltip( '' );
     this.setHelpUrl( '' );
     this.setColour( 225 );
@@ -643,8 +597,7 @@ Blockly.Blocks[ 'character_carriage_return' ] = {
   init: function () {
     this.appendDummyInput( 'label' )
       .appendField( 'Carriage Return' );
-    this.setPreviousStatement( true, 'Atom' );
-    this.setNextStatement( true, 'Atom' );
+    this.setOutput( true, 'Character' );
     this.setTooltip( '' );
     this.setHelpUrl( '' );
     this.setColour( 225 );
@@ -656,8 +609,7 @@ Blockly.Blocks[ 'character_tab' ] = {
   init: function () {
     this.appendDummyInput( 'label' )
       .appendField( 'Tab' );
-    this.setPreviousStatement( true, 'Atom' );
-    this.setNextStatement( true, 'Atom' );
+    this.setOutput( true, 'Character' );
     this.setTooltip( '' );
     this.setHelpUrl( '' );
     this.setColour( 225 );
@@ -669,8 +621,7 @@ Blockly.Blocks[ 'character_line_tab' ] = {
   init: function () {
     this.appendDummyInput( 'label' )
       .appendField( 'Vertical Whitespace' );
-    this.setPreviousStatement( true, 'Atom' );
-    this.setNextStatement( true, 'Atom' );
+    this.setOutput( true, 'Character' );
     this.setTooltip( '' );
     this.setHelpUrl( '' );
     this.setColour( 225 );
@@ -682,8 +633,7 @@ Blockly.Blocks[ 'character_null' ] = {
   init: function () {
     this.appendDummyInput( 'label' )
       .appendField( 'Null' );
-    this.setPreviousStatement( true, 'Atom' );
-    this.setNextStatement( true, 'Atom' );
+    this.setOutput( true, 'Character' );
     this.setTooltip( 'Represents the U+0000 NUL character' );
     this.setHelpUrl( '' );
     this.setColour( 225 );
@@ -696,8 +646,7 @@ Blockly.Blocks[ 'character_control' ] = {
     this.appendDummyInput( 'label' )
       .appendField( 'Control Character' )
       .appendField( new SingleAlphaFieldInput( 'A' ), 'cc' );
-    this.setPreviousStatement( true, 'Atom' );
-    this.setNextStatement( true, 'Atom' );
+    this.setOutput( true, 'Character' );
     this.setTooltip( 'Represents the control character with value equal to the letter\'s character value modulo 32.' );
     this.setHelpUrl( '' );
     this.setColour( 225 );
@@ -710,8 +659,7 @@ Blockly.Blocks[ 'character_hex' ] = {
     this.appendDummyInput( 'label' )
       .appendField( 'Hex Character' )
       .appendField( new HexFieldInput( '00', undefined, { inputLength: 2 } ), 'h' );
-    this.setPreviousStatement( true, 'Atom' );
-    this.setNextStatement( true, 'Atom' );
+    this.setOutput( true, 'Character' );
     this.setTooltip( 'Represents the character with the given hexadecimal Unicode code point.' );
     this.setHelpUrl( '' );
     this.setColour( 225 );
@@ -724,8 +672,7 @@ Blockly.Blocks[ 'character_unicode' ] = {
     this.appendDummyInput( 'label' )
       .appendField( 'Unicode Character' )
       .appendField( new HexFieldInput( '0000', undefined, { inputLength: 4 } ), 'u' );
-    this.setPreviousStatement( true, 'Atom' );
-    this.setNextStatement( true, 'Atom' );
+    this.setOutput( true, 'Character' );
     this.setTooltip( 'Represents the character with the given hexadecimal Unicode code point.' );
     this.setHelpUrl( '' );
     this.setColour( 225 );

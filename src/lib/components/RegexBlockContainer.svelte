@@ -1,7 +1,7 @@
 <script lang="ts">
 	import * as Blockly from 'blockly/core';
 
-	import { TokyoNightTheme, BlocklyEditor, Toolbox, Plugins } from '#lib/components/blockly';
+	import { TokyoNightTheme, BlocklyEditor, Toolbox } from '#lib/components/blockly';
 	import Separator from './ui/separator/separator.svelte';
 
 	// import { BlocklyEditor, Toolbox } from '#lib/components/blockly';
@@ -32,7 +32,7 @@
 	let options: Blockly.BlocklyOptions = {
 		trashcan: true,
 		toolbox: Toolbox,
-		plugins: Plugins,
+		// plugins: Plugins,
 		theme: TokyoNightTheme,
 		// renderer: 'regex_renderer',
 		grid: {

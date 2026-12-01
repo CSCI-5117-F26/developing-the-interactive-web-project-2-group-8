@@ -10,7 +10,7 @@ import Toolbox from './Toolbox.xml?raw';
 import { pluginInfo as FlagConnectionChecker } from './plugins/FlagConnectionChecker';
 import { registerNegateBlocks as registerNegateBlocks } from "./plugins/NegateContextMenu";
 import { registerWrapBlock } from "./plugins/WrapBlockContextMenu";
-
+import * as BlockDynamicConnection from '@blockly/block-dynamic-connection';
 
 // import '@blockly/continuous-toolbox';
 // import { ContinuousFlyout, ContinuousMetrics, ContinuousToolbox, registerContinuousToolbox } from '@blockly/continuous-toolbox';
@@ -27,11 +27,22 @@ if ( Blockly.ContextMenuRegistry ) {
   Blockly.ContextMenuItems.registerCommentOptions();
 }
 
-const Plugins = {
-  // ...FlagConnectionChecker,
-  // flyoutsVerticalToolbox: 'ContinuousFlyout',
-  // metricsManager: 'ContinuousMetrics',
-  // toolbox: 'ContinuousToolbox'
+console.log( BlockDynamicConnection.decoratePreviewer )
+export function GetPlugins () {
+  return {
+    // connectionPreviewer:
+    //   BlockDynamicConnection.decoratePreviewer(
+    //     // Replace with a custom connection previewer, or remove to decorate
+    //     // the default one.
+    //     Blockly.InsertionMarkerPreviewer,
+    //   ),
+    // ...FlagConnectionChecker,
+    // flyoutsVerticalToolbox: 'ContinuousFlyout',
+    // metricsManager: 'ContinuousMetrics',
+    // toolbox: 'ContinuousToolbox'
+  }
+
 }
 
-export { TokyoNightTheme, BlocklyEditor, Toolbox, Plugins };
+
+export { TokyoNightTheme, BlocklyEditor, Toolbox };

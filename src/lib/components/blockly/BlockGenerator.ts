@@ -31,8 +31,8 @@ regularExpressionGenerator.forBlock[ 'regex_definition' ] = function ( block: Bl
 }
 
 /* ----- Atoms ----- */
-regularExpressionGenerator.forBlock[ 'atom_literal' ] = function ( block: Blockly.Block, generator: Blockly.CodeGenerator ) {
-  const literal = block.getFieldValue( 'v' );
+regularExpressionGenerator.forBlock[ 'atom_character' ] = function ( block: Blockly.Block, generator: Blockly.CodeGenerator ) {
+  const literal = generator.valueToCode( block, 'c', Order.ATOMIC );
   // TODO, escape bad characters
 
   // The following characters are syntax characters in regular expressions, and they cannot appear as literal characters:
@@ -144,17 +144,33 @@ regularExpressionGenerator.forBlock[ 'flag_sticky' ] = ( block: Blockly.Block ) 
 /* ----- "Other Features" ----- */
 
 /* ----- Escape sequences ----- */
-regularExpressionGenerator.forBlock[ 'character_digit' ] = ( block: Blockly.Block ) => `\\${ ( block.getFieldValue( 'negate' ) == "FALSE" ) ? "d" : "D" }`;
-regularExpressionGenerator.forBlock[ 'character_word' ] = ( block: Blockly.Block ) => `\\${ ( block.getFieldValue( 'negate' ) == "FALSE" ) ? "w" : "W" }`;
-regularExpressionGenerator.forBlock[ 'character_whitespace' ] = ( block: Blockly.Block ) => `\\${ ( block.getFieldValue( 'negate' ) == "FALSE" ) ? "s" : "S" }`;
-regularExpressionGenerator.forBlock[ 'character_form_feed' ] = ( block: Blockly.Block ) => "\\f";
-regularExpressionGenerator.forBlock[ 'character_new_line' ] = ( block: Blockly.Block ) => "\\n";
-regularExpressionGenerator.forBlock[ 'character_carriage_return' ] = ( block: Blockly.Block ) => "\\r";
-regularExpressionGenerator.forBlock[ 'character_tab' ] = ( block: Blockly.Block ) => "\\t";
-regularExpressionGenerator.forBlock[ 'character_line_tab' ] = ( block: Blockly.Block ) => "\\v";
-regularExpressionGenerator.forBlock[ 'character_null' ] = ( block: Blockly.Block ) => "\\0";
-regularExpressionGenerator.forBlock[ 'character_control' ] = ( block: Blockly.Block ) => `\\c${ block.getFieldValue( 'cc' ) }`;
-regularExpressionGenerator.forBlock[ 'character_hex' ] = ( block: Blockly.Block ) => `\\x${ block.getFieldValue( 'h' ) }`;
-regularExpressionGenerator.forBlock[ 'character_unicode' ] = ( block: Blockly.Block ) => `\\u${ block.getFieldValue( 'u' ) }`;
+regularExpressionGenerator.forBlock[ 'character_literal' ] = function ( block: Blockly.Block, generator: Blockly.CodeGenerator ) {
+  const literal = block.getFieldValue( 'v' );
+  // TODO, escape bad characters
+
+  // The following characters are syntax characters in regular expressions, and they cannot appear as literal characters:
+
+  //   ^, $
+  //   \
+  //   .
+  //   *, +, ?, {, }
+  //   (, )
+  //   [, ]
+  //   |
+
+  return [ literal, Order.ATOMIC ];
+}
+regularExpressionGenerator.forBlock[ 'character_digit' ] = ( block: Blockly.Block ) => [ `\\${ ( block.getFieldValue( 'negate' ) == "FALSE" ) ? "d" : "D" }`, Order.ATOMIC ];
+regularExpressionGenerator.forBlock[ 'character_word' ] = ( block: Blockly.Block ) => [ `\\${ ( block.getFieldValue( 'negate' ) == "FALSE" ) ? "w" : "W" }`, Order.ATOMIC ];
+regularExpressionGenerator.forBlock[ 'character_whitespace' ] = ( block: Blockly.Block ) => [ `\\${ ( block.getFieldValue( 'negate' ) == "FALSE" ) ? "s" : "S" }`, Order.ATOMIC ];
+regularExpressionGenerator.forBlock[ 'character_form_feed' ] = ( block: Blockly.Block ) => [ "\\f", Order.ATOMIC ];
+regularExpressionGenerator.forBlock[ 'character_new_line' ] = ( block: Blockly.Block ) => [ "\\n", Order.ATOMIC ];
+regularExpressionGenerator.forBlock[ 'character_carriage_return' ] = ( block: Blockly.Block ) => [ "\\r", Order.ATOMIC ];
+regularExpressionGenerator.forBlock[ 'character_tab' ] = ( block: Blockly.Block ) => [ "\\t", Order.ATOMIC ];
+regularExpressionGenerator.forBlock[ 'character_line_tab' ] = ( block: Blockly.Block ) => [ "\\v", Order.ATOMIC ];
+regularExpressionGenerator.forBlock[ 'character_null' ] = ( block: Blockly.Block ) => [ "\\0", Order.ATOMIC ];
+regularExpressionGenerator.forBlock[ 'character_control' ] = ( block: Blockly.Block ) => [ `\\c${ block.getFieldValue( 'cc' ) }`, Order.ATOMIC ];
+regularExpressionGenerator.forBlock[ 'character_hex' ] = ( block: Blockly.Block ) => [ `\\x${ block.getFieldValue( 'h' ) }`, Order.ATOMIC ];
+regularExpressionGenerator.forBlock[ 'character_unicode' ] = ( block: Blockly.Block ) => [ `\\u${ block.getFieldValue( 'u' ) }`, Order.ATOMIC ];
 
 export default regularExpressionGenerator;

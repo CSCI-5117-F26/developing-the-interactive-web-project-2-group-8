@@ -1,6 +1,6 @@
 <xml id="toolbox" style="display: none">
 	<category name="Atoms" categorystyle="atom_category">
-		<block type="atom_literal"></block>
+		<block type="atom_character"></block>
 		<block type="atom_wildcard"></block>
 		<block type="atom_capturing_group"></block>
 		<block type="atom_named_capturing_group"></block>
@@ -18,6 +18,7 @@
 		<block type="assertion_word_boundary"></block>
 	</category>
 	<category name="Characters" categorystyle="character_category">
+		<block type="character_literal"></block>
 		<block type="character_digit"></block>
 		<block type="character_word"></block>
 		<block type="character_whitespace"></block>
