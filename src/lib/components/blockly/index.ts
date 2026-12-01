@@ -11,6 +11,7 @@ import { pluginInfo as FlagConnectionChecker } from './plugins/FlagConnectionChe
 import { registerNegateBlocks as registerNegateBlocks } from "./plugins/NegateContextMenu";
 import { registerWrapBlock } from "./plugins/WrapBlockContextMenu";
 import * as BlockDynamicConnection from '@blockly/block-dynamic-connection';
+import { registerMakeCharacterAtom } from "./plugins/MakeCharacterAtom";
 
 // import '@blockly/continuous-toolbox';
 // import { ContinuousFlyout, ContinuousMetrics, ContinuousToolbox, registerContinuousToolbox } from '@blockly/continuous-toolbox';
@@ -23,6 +24,7 @@ import * as BlockDynamicConnection from '@blockly/block-dynamic-connection';
 if ( Blockly.ContextMenuRegistry ) {
   if ( !( Blockly.ContextMenuRegistry.registry.getItem( "negate" ) ) ) registerNegateBlocks();
   if ( !( Blockly.ContextMenuRegistry.registry.getItem( "wrap" ) ) ) registerWrapBlock();
+  if ( !( Blockly.ContextMenuRegistry.registry.getItem( "makeAtom" ) ) ) registerMakeCharacterAtom();
 
   Blockly.ContextMenuItems.registerCommentOptions();
 }

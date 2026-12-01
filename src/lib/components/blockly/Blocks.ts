@@ -99,9 +99,7 @@ const ATOM_CHARACTER = {
         const input = this.appendValueInput( name );
         input.setAlign( Blockly.inputs.Align.RIGHT );
       } );
-      this.inputList[ 0 ].appendField(
-        Blockly.Msg[ 'LISTS_CREATE_WITH_INPUT_WITH' ],
-      );
+      this.inputList[ 0 ].appendField( "c" );
     }
   },
 
@@ -249,6 +247,10 @@ const ATOM_CHARACTER = {
     const input = this.appendValueInput( 'c0' )
       .setCheck( 'Character' )
       .appendField( 'Character', 'label' );
+    // input.connection!.setShadowState( {
+    //   type: 'character_literal',
+    //   fields: { v: '' }
+    // } );
     return input;
   },
 
