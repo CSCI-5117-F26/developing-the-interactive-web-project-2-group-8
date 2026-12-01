@@ -69,14 +69,25 @@
 							kind: 'block',
 							type: 'regex_definition',
 							x: 10,
-							y: 10
+							y: 10,
+							inputs: {
+								flags: {
+									block: {
+										type: 'flag_global',
+										next: {
+											block: {
+												type: 'flag_multiline'
+											}
+										}
+									}
+								}
+							}
 						}
 					]
 				}
 			};
 
 			Blockly.serialization.workspaces.load(startBlocks, workspace!);
-
 			// document.getElementById('blockly-editor')!.addEventListener('resize', resizeWorkspace);
 		})();
 

@@ -72,7 +72,7 @@ Blockly.Blocks[ "atom_capturing_group" ] = {
       .setCheck( 'Atom' );
     this.setPreviousStatement( true, 'Atom' );
     this.setNextStatement( true, 'Atom' );
-    this.setTooltip( 'A capturing group groups a subpattern, allowing you to apply a quantifier to the entire group or use disjunctions within it. It memorizes information about the subpattern match, so that you can refer back to it later with a backreference, or access the information through the match results' );
+    this.setTooltip( 'Groups a subpattern, allowing you to apply a quantifier to the entire group or use disjunctions within it. It memorizes information about the subpattern match, so that you can refer back to it later with a backreference, or access the information through the match results' );
     this.setHelpUrl( '' );
     this.setColour( 225 );
     this.setStyle( "atom" );
@@ -81,9 +81,9 @@ Blockly.Blocks[ "atom_capturing_group" ] = {
     var n = newValue == "TRUE" ? "Non-" : ""
     this.getField( 'label' )!.setValue( `${ n }Capturing Group`, true )
     if ( newValue == "TRUE" ) {
-      this.setTooltip( 'A non-capturing group groups a subpattern, allowing you to apply a quantifier to the entire group or use disjunctions within it. It acts like the grouping operator in JavaScript expressions, and unlike capturing groups, it does not memorize the matched text, allowing for better performance and avoiding confusion when the pattern also contains useful capturing groups' ); this.setHelpUrl( '' );
+      this.setTooltip( 'Groups a subpattern, allowing you to apply a quantifier to the entire group or use disjunctions within it. It acts like the grouping operator in JavaScript expressions, and unlike capturing groups, it does not memorize the matched text, allowing for better performance and avoiding confusion when the pattern also contains useful capturing groups' ); this.setHelpUrl( '' );
     } else {
-      this.setTooltip( 'A capturing group groups a subpattern, allowing you to apply a quantifier to the entire group or use disjunctions within it. It memorizes information about the subpattern match, so that you can refer back to it later with a backreference, or access the information through the match results' );
+      this.setTooltip( 'Groups a subpattern, allowing you to apply a quantifier to the entire group or use disjunctions within it. It memorizes information about the subpattern match, so that you can refer back to it later with a backreference, or access the information through the match results' );
     }
   }
 };
@@ -98,7 +98,7 @@ Blockly.Blocks[ "atom_named_capturing_group" ] = {
       .setCheck( 'Atom' );
     this.setPreviousStatement( true, 'Atom' );
     this.setNextStatement( true, 'Atom' );
-    this.setTooltip( 'A named capturing group is a particular kind of capturing group that allows you to give a name to the group. The group\'s matching result can later be identified by this name instead of by its index in the pattern' ); this.setHelpUrl( '' );
+    this.setTooltip( 'A particular kind of capturing group that allows you to give a name to the group. The group\'s matching result can later be identified by this name instead of by its index in the pattern' ); this.setHelpUrl( '' );
     this.setColour( 225 );
     this.setStyle( "atom" );
   }
@@ -111,7 +111,7 @@ Blockly.Blocks[ "atom_backreference" ] = {
       .appendField( new Blockly.FieldNumber( 1, 1, Infinity, 1 ), 'backref' );
     this.setPreviousStatement( true, 'Atom' );
     this.setNextStatement( true, 'Atom' );
-    this.setTooltip( 'A backreference is a way to match the same text as previously matched by a capturing group' );
+    this.setTooltip( 'Match the same text as previously matched by a capturing group' );
     this.setHelpUrl( '' );
     this.setColour( 225 );
     this.setStyle( "atom" );
@@ -125,7 +125,7 @@ Blockly.Blocks[ "atom_named_backreference" ] = {
       .appendField( new Blockly.FieldTextInput( 'name' ), 'back_name' );
     this.setPreviousStatement( true, 'Atom' );
     this.setNextStatement( true, 'Atom' );
-    this.setTooltip( 'A named backreference refers to the submatch of a previous named capturing group and matches the same text as that group' );
+    this.setTooltip( 'Refers to the submatch of a previous named capturing group and matches the same text as that group' );
     this.setHelpUrl( '' );
     this.setColour( 225 );
     this.setStyle( "atom" );
@@ -144,6 +144,85 @@ Blockly.Blocks[ "atom_wildcard" ] = {
     this.setColour( 225 );
     this.setStyle( "atom" );
   }
+};
+
+Blockly.Blocks[ "atom_character_class" ] = {
+  init: function () {
+    this.appendDummyInput( 'label' )
+      .appendField( 'Character Range', 'label' );
+    this.appendDummyInput( 'negate' )
+      .appendField( new Blockly.FieldCheckbox( false, this.validate.bind( this ) ), 'negate' )
+      .setVisible( false );
+    this.setPreviousStatement( true, 'Atom' );
+    this.setNextStatement( true, 'Atom' );
+    this.setTooltip( 'Matches any character in a custom set of characters.' );
+    this.setHelpUrl( '' );
+    this.setColour( 225 );
+    this.setStyle( "atom" );
+  },
+  validate: function ( this: Blockly.Block, newValue: string ) {
+    var n = newValue == "TRUE" ? "Compliment " : ""
+    this.getField( 'label' )!.setValue( `${ n }Character Range`, true );
+    if ( newValue == "FALSE" ) {
+      this.setTooltip( 'Matches any character in a custom set of characters.' );
+    } else {
+      this.setTooltip( 'Matches any character not in a custom set of characters.' );
+    }
+  },
+  // These are the decompose and compose functions for the lists_create_with block.
+  decompose: function ( workspace: Blockly.WorkspaceSvg ) {
+    // This is a special sub-block that only gets created in the mutator UI.
+    // It acts as our "top block"
+    var topBlock = workspace.newBlock( 'lists_create_with_container' );
+    topBlock.initSvg();
+
+    // Then we add one sub-block for each item in the list.
+    var connection = topBlock.getInput( 'STACK' ).connection;
+    for ( var i = 0; i < this.itemCount_; i++ ) {
+      var itemBlock = workspace.newBlock( 'lists_create_with_item' );
+      itemBlock.initSvg();
+      connection.connect( itemBlock.previousConnection );
+      connection = itemBlock.nextConnection;
+    }
+
+    // And finally we have to return the top-block.
+    return topBlock;
+  },
+
+  // The container block is the top-block returned by decompose.
+  compose: function ( topBlock: Blockly.BlockSvg ) {
+    // First we get the first sub-block (which represents an input on our main block).
+    var itemBlock = topBlock.getInputTargetBlock( 'STACK' );
+
+    // Then we collect up all of the connections of on our main block that are
+    // referenced by our sub-blocks.
+    // This relates to the saveConnections hook (explained below).
+    var connections = [];
+    while ( itemBlock && !itemBlock.isInsertionMarker() ) {  // Ignore insertion markers!
+      connections.push( itemBlock.valueConnection_ );
+      itemBlock = itemBlock.nextConnection &&
+        itemBlock.nextConnection.targetBlock();
+    }
+
+    // Then we disconnect any children where the sub-block associated with that
+    // child has been deleted/removed from the stack.
+    for ( var i = 0; i < this.itemCount_; i++ ) {
+      var connection = this.getInput( 'ADD' + i ).connection.targetConnection;
+      if ( connection && connections.indexOf( connection ) == -1 ) {
+        connection.disconnect();
+      }
+    }
+
+    // Then we update the shape of our block (removing or adding inputs as necessary).
+    // `this` refers to the main block.
+    this.itemCount_ = connections.length;
+    this.updateShape_();
+
+    // And finally we reconnect any child blocks.
+    for ( var i = 0; i < this.itemCount_; i++ ) {
+      connections[ i ].reconnect( this, 'ADD' + i );
+    }
+  },
 };
 
 /* ----- Assertions ----- */
@@ -191,7 +270,7 @@ Blockly.Blocks[ "assertion_lookahead" ] = {
       .setCheck( 'Atom' );
     this.setPreviousStatement( true, [ 'Assertion', 'Atom' ] );
     this.setNextStatement( true, [ 'Assertion', 'Atom' ] );
-    this.setTooltip( 'A lookahead assertion "looks ahead": it attempts to match the subsequent input with the given pattern, but it does not consume any of the input — if the match is successful, the current position in the input stays the same' );
+    this.setTooltip( 'Attempts to match the subsequent input with the given pattern, but it does not consume any of the input — if the match is successful, the current position in the input stays the same' );
     this.setHelpUrl( '' );
     this.setColour( 225 );
     this.setStyle( "assertion" );
@@ -213,7 +292,7 @@ Blockly.Blocks[ "assertion_lookbehind" ] = {
       .setCheck( 'Atom' );
     this.setPreviousStatement( true, [ 'Assertion', 'Atom' ] );
     this.setNextStatement( true, [ 'Assertion', 'Atom' ] );
-    this.setTooltip( 'A lookbehind assertion "looks behind": it attempts to match the previous input with the given pattern, but it does not consume any of the input — if the match is successful, the current position in the input stays the same. It matches each atom in its pattern in the reverse order' ); this.setHelpUrl( '' );
+    this.setTooltip( 'Attempts to match the previous input with the given pattern, but it does not consume any of the input — if the match is successful, the current position in the input stays the same. It matches each atom in its pattern in the reverse order' ); this.setHelpUrl( '' );
     this.setColour( 225 );
     this.setStyle( "assertion" );
 
@@ -260,7 +339,7 @@ Blockly.Blocks[ 'atom_disjunction' ] = {
     this.setInputsInline( true )
     this.setPreviousStatement( true, 'Atom' );
     this.setNextStatement( true, 'Atom' );
-    this.setTooltip( '' );
+    this.setTooltip( 'Matches any of a set of alternatives.' );
     this.setHelpUrl( '' );
     this.setColour( 225 );
     this.setStyle( "atom" );
@@ -460,7 +539,7 @@ Blockly.Blocks[ 'flag_sticky' ] = {
 /* ----- Escape sequences ----- */
 // Escape sequences in regexes refer to any kind of syntax formed by \ followed by one or more characters.
 Blockly.Blocks[ "character_digit" ] = {
-  init: function () {
+  init: function ( this: Blockly.BlockSvg ) {
     this.appendDummyInput( 'label' )
       .appendField( 'Digit', 'label' );
     this.appendDummyInput( 'negate' )
