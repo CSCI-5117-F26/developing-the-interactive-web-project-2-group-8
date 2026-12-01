@@ -74,5 +74,8 @@
 		"blockly": "^13.4.0",
 		"mongodb": "^7.9.1",
 		"svelte-codemirror-editor": "^2.1.0"
+	},
+	"allowScripts": {
+		"fsevents@2.3.3": true
 	}
 }

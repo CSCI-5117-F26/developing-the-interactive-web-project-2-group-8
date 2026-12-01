@@ -94,6 +94,12 @@ regularExpressionGenerator.forBlock[ 'atom_disjunction' ] = function ( block: Bl
   return `|${ capture }`;
 }
 
+regularExpressionGenerator.forBlock[ 'atom_character_class' ] = function ( block: Blockly.Block, generator: Blockly.CodeGenerator ) {
+  const n = block.getFieldValue( 'negate' ) == "FALSE";
+
+  // const capture = generator.statementToCode( block, 'capture' );
+  return `[${ n ? "" : "^" }]`;
+}
 
 regularExpressionGenerator.forBlock[ 'atom_capturing_group' ] = function ( block: Blockly.Block, generator: Blockly.CodeGenerator ) {
   const capture = generator.statementToCode( block, 'capture' );

@@ -6,6 +6,7 @@
 		<block type="atom_named_capturing_group"></block>
 		<block type="atom_backreference"></block>
 		<block type="atom_named_backreference"></block>
+		<block type="atom_character_class"></block>
 		<block type="atom_quantifier"></block>
 		<block type="atom_disjunction"></block>
 	</category>
