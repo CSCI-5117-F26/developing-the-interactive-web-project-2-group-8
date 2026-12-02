@@ -6,13 +6,12 @@ export class IData {
   _name: string;
   _uuid: string;
   _data: string;
-  index: number;
+  index: number = -1;
 
   constructor ( name: string, data: string, uuid?: string ) {
     this._name = name;
     this._data = data;
     this._uuid = uuid || crypto.randomUUID();
-    this.index = -1;
   }
 
   get name (): string {

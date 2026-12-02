@@ -32,7 +32,6 @@
 
 	import { toast } from 'svelte-sonner';
 	import type { ClassValue } from 'svelte/elements';
-	import { BlocklyWorkspaceData } from '#lib/dataTypes/BlocklyWorkspaceData.ts';
 	import { IDataConsumer } from '#lib/dataTypes/IDataConsumer.svelte.ts';
 	import { BlocklyDataConsumer } from '#lib/dataTypes/BlocklyDataConsumer.svelte.ts';
 

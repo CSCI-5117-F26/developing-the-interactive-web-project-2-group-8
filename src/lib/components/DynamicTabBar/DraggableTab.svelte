@@ -2,7 +2,16 @@
 	import { createSortable } from '@dnd-kit/svelte/sortable';
 	import * as ContextMenu from '#lib/components/ui/context-menu/index.ts';
 	import * as Tooltip from '#lib/components/ui/tooltip/index.ts';
-	import { EllipsisVertical } from '@lucide/svelte';
+	import {
+		EllipsisVertical,
+		Save,
+		SavePen,
+		SquarePen,
+		Trash,
+		Trash2,
+		Upload,
+		X
+	} from '@lucide/svelte';
 	import { Separator } from '#lib/components/ui/separator/index.ts';
 	import type { IData } from '#lib/dataTypes/IData.ts';
 
@@ -46,7 +55,7 @@
 				<div
 					role="group"
 					aria-label={item.name}
-					class="flex h-8 w-32 cursor-pointer items-center gap-2 rounded bg-tab px-1 select-none"
+					class="flex h-8 w-38 cursor-pointer items-center gap-2 rounded bg-tab px-1 select-none"
 					{@attach sortable.attach}
 					ondblclick={() => {}}
 				>
@@ -54,7 +63,9 @@
 						class="pointer-events-none ml-1 size-2 shrink-0 rounded-full bg-blue-500"
 						aria-hidden="true"
 					></span>
-					<span class="pointer-events-none min-w-0 flex-1 truncate text-left">{item.name}</span>
+					<span class="pointer-events-none min-w-0 flex-1 truncate text-left text-xs"
+						>{item.name}</span
+					>
 					<Separator orientation="vertical" class="my-1 " />
 					<button
 						type="button"
@@ -69,7 +80,20 @@
 			</ContextMenu.Trigger>
 		</Tooltip.Trigger>
 		<ContextMenu.Content>
-			<ContextMenu.Item onclick={() => onClose(item.uuid)}>Close tab</ContextMenu.Item>
+			<ContextMenu.Group>
+				<ContextMenu.Label>{item.name}</ContextMenu.Label>
+				<ContextMenu.Separator />
+				<ContextMenu.Item><SquarePen />Rename</ContextMenu.Item>
+				<ContextMenu.Item onclick={() => onClose(item.uuid)}><X />Close</ContextMenu.Item>
+			</ContextMenu.Group>
+			<ContextMenu.Separator />
+			<ContextMenu.Group>
+				<ContextMenu.Item><Save />Save</ContextMenu.Item>
+				<ContextMenu.Item><SavePen />Save As</ContextMenu.Item>
+				<ContextMenu.Item><Upload />Export</ContextMenu.Item>
+				<ContextMenu.Separator />
+				<ContextMenu.Item variant="destructive"><Trash />Delete</ContextMenu.Item>
+			</ContextMenu.Group>
 		</ContextMenu.Content>
 	</ContextMenu.Root>
 	<Tooltip.Content>

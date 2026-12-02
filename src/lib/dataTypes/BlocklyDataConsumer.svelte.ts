@@ -1,6 +1,15 @@
-import { BlocklyWorkspaceData } from '#lib/dataTypes/BlocklyWorkspaceData.ts';
+import { IData } from './IData';
 import { IDataConsumer } from './IDataConsumer.svelte';
 import * as Blockly from 'blockly';
+
+export class BlocklyWorkspaceData extends IData {
+  static ClassName = "Workspace";
+
+  constructor ( name: string, xml: string, uuid?: string ) {
+    super( name, xml, uuid );
+  }
+}
+
 
 class _BlocklyDataConsumer extends IDataConsumer<BlocklyWorkspaceData> {
   static DefaultData =
