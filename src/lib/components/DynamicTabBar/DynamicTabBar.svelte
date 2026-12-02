@@ -5,6 +5,7 @@
 	import * as Tooltip from '#lib/components/ui/tooltip/index.ts';
 	import { Separator } from '#lib/components/ui/separator/index.ts';
 	import { Plus } from '@lucide/svelte';
+	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.ts';
 
 	let items = $state([1]);
 	let snapshot: any[] = [];
@@ -24,6 +25,10 @@
 	function closeTab(id: string | number) {
 		items = items.filter((item) => item !== id);
 	}
+
+	function newTab() {
+		items = [...items, items.length + 1];
+	}
 </script>
 
 <Tooltip.Provider delayDuration={500}>
@@ -41,17 +46,15 @@
 				</div>
 			</DragDropProvider>
 			<Separator orientation="vertical" class="my-1" />
-			<Tooltip.Trigger>
-				<button
-					type="button"
-					class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded text-foreground hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-					onclick={() => {
-						items = [...items, items.length + 1];
-					}}
-				>
-					<Plus class="size-4" />
-				</button>
-			</Tooltip.Trigger>
+			<!-- <Tooltip.Trigger> -->
+			<button
+				type="button"
+				class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded text-foreground hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+				onclick={newTab}
+			>
+				<Plus class="size-4" />
+			</button>
+			<!-- </Tooltip.Trigger> -->
 			<Tooltip.Content>
 				<p>Add tab</p>
 			</Tooltip.Content>
