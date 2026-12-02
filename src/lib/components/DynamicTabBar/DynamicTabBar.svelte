@@ -6,28 +6,40 @@
 	import { Separator } from '#lib/components/ui/separator/index.ts';
 	import { Plus } from '@lucide/svelte';
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.ts';
+	import type { IData } from '#lib/dataTypes/IData.ts';
+	import type { IDataConsumer } from '#lib/dataTypes/IDataConsumer.svelte.ts';
 
-	let items = $state([1]);
+	type DynamicTabBarProps = {
+		consumer: () => IDataConsumer<IData>;
+	};
+
+	let { consumer }: DynamicTabBarProps = $props();
+
 	let snapshot: any[] = [];
 
 	function onDragStart() {
-		snapshot = items.slice();
+		snapshot = consumer()._data.slice();
 	}
 
 	function onDragOver(event: any) {
-		items = move(items, event);
+		console.log('onDragOver', event);
+		consumer()._data = move(consumer()._data, event);
 	}
 
 	function onDragEnd(event: any) {
-		if (event.canceled) items = snapshot;
+		if (event.canceled) consumer()._data = snapshot;
 	}
 
-	function closeTab(id: string | number) {
-		items = items.filter((item) => item !== id);
+	function closeTab(uuid: string) {
+		consumer()._data = consumer()._data.filter((item) => item.uuid !== uuid);
+		console.log(consumer());
 	}
 
 	function newTab() {
-		items = [...items, items.length + 1];
+		console.log('new tab', consumer);
+		console.log(consumer()._data);
+		var n = consumer().create('Workspace');
+		// consumer().activate(n.uuid);
 	}
 </script>
 
@@ -39,8 +51,8 @@
 					class="tab-scroll-container min-w-0 flex-1 overflow-x-scroll overflow-y-hidden scroll-auto"
 				>
 					<div class="flex w-max flex-nowrap gap-2">
-						{#each items as id, index (id)}
-							<DraggableTab {id} {index} onClose={closeTab} />
+						{#each consumer()._data as item, index (item)}
+							<DraggableTab {item} {index} onClose={closeTab} />
 						{/each}
 					</div>
 				</div>

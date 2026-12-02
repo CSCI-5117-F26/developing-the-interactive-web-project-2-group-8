@@ -10,8 +10,6 @@
 	import Separator from './ui/separator/separator.svelte';
 	import DynamicTabBar from './DynamicTabBar/DynamicTabBar.svelte';
 
-	// import { BlocklyEditor, Toolbox } from '#lib/components/blockly';
-
 	type RegexBlockProps = {
 		codeOutput: string;
 		workspace: Blockly.WorkspaceSvg;
@@ -34,31 +32,27 @@
 
 	import { toast } from 'svelte-sonner';
 	import type { ClassValue } from 'svelte/elements';
-
-	let options: Blockly.BlocklyOptions = {
-		trashcan: true,
-		toolbox: Toolbox,
-		plugins: Plugins,
-		theme: TokyoNightTheme,
-		// renderer: 'regex_renderer',
-		grid: {
-			colour: '#55587a',
-			spacing: 15,
-			snap: true,
-			length: 1
-		}
-	};
+	import { BlocklyWorkspaceData } from '#lib/dataTypes/BlocklyWorkspaceData.ts';
+	import { IDataConsumer } from '#lib/dataTypes/IDataConsumer.svelte.ts';
+	import { BlocklyDataConsumer } from '#lib/dataTypes/BlocklyDataConsumer.svelte.ts';
 
 	let copyToClip = async () => {
 		await navigator.clipboard.writeText(codeOutput);
 		toast('Copied to Clipboard!');
 	};
 
-	// let codeOutput = $state('//');
+	onMount(() => {
+		var n = BlocklyDataConsumer.create('Workspace');
+		BlocklyDataConsumer.activate(n.uuid, workspace);
+	});
+
+	let options: Blockly.BlocklyOptions = {
+		toolbox: Toolbox
+	};
 </script>
 
 <div class="flex h-full min-w-0 flex-col flex-nowrap p-3">
-	<DynamicTabBar></DynamicTabBar>
+	<DynamicTabBar consumer={() => BlocklyDataConsumer}></DynamicTabBar>
 	<Separator class="my-1"></Separator>
 
 	<BlocklyEditor {options} bind:codeOutput bind:workspace></BlocklyEditor>

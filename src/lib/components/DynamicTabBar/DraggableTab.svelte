@@ -4,20 +4,25 @@
 	import * as Tooltip from '#lib/components/ui/tooltip/index.ts';
 	import { EllipsisVertical } from '@lucide/svelte';
 	import { Separator } from '#lib/components/ui/separator/index.ts';
+	import type { IData } from '#lib/dataTypes/IData.ts';
 
 	type DraggableTabProps = {
-		id: string | number;
+		item: IData;
 		index: number;
-		onClose: (id: string | number) => void;
+		onClose: (uuid: string) => void;
 	};
-	let { id, index, onClose }: DraggableTabProps = $props();
+	let { item, index, onClose }: DraggableTabProps = $props();
 	const sortable = createSortable({
 		get id() {
-			return id;
+			return item;
 		},
 		get index() {
 			return index;
 		}
+
+		// get group() {
+		// 	return 'TODO';
+		// }
 	});
 
 	function openMenuFromButton(event: MouseEvent) {
@@ -40,15 +45,16 @@
 			<ContextMenu.Trigger>
 				<div
 					role="group"
-					aria-label="Tab {id}"
+					aria-label={item.name}
 					class="flex h-8 w-32 cursor-pointer items-center gap-2 rounded bg-tab px-1 select-none"
 					{@attach sortable.attach}
+					ondblclick={() => {}}
 				>
 					<span
 						class="pointer-events-none ml-1 size-2 shrink-0 rounded-full bg-blue-500"
 						aria-hidden="true"
 					></span>
-					<span class="pointer-events-none min-w-0 flex-1 truncate text-left">Item {id}</span>
+					<span class="pointer-events-none min-w-0 flex-1 truncate text-left">{item.name}</span>
 					<Separator orientation="vertical" class="my-1 " />
 					<button
 						type="button"
@@ -63,10 +69,10 @@
 			</ContextMenu.Trigger>
 		</Tooltip.Trigger>
 		<ContextMenu.Content>
-			<ContextMenu.Item onclick={() => onClose(id)}>Close tab</ContextMenu.Item>
+			<ContextMenu.Item onclick={() => onClose(item.uuid)}>Close tab</ContextMenu.Item>
 		</ContextMenu.Content>
 	</ContextMenu.Root>
 	<Tooltip.Content>
-		<p>eeb</p>
+		<p>{item.name}</p>
 	</Tooltip.Content>
 </Tooltip.Root>
