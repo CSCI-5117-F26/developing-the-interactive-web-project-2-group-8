@@ -2,25 +2,18 @@
 	import { createSortable } from '@dnd-kit/svelte/sortable';
 	import * as ContextMenu from '#lib/components/ui/context-menu/index.ts';
 	import * as Tooltip from '#lib/components/ui/tooltip/index.ts';
-	import {
-		EllipsisVertical,
-		Save,
-		SavePen,
-		SquarePen,
-		Trash,
-		Trash2,
-		Upload,
-		X
-	} from '@lucide/svelte';
+	import { EllipsisVertical, Save, SavePen, SquarePen, Trash, Upload, X } from '@lucide/svelte';
 	import { Separator } from '#lib/components/ui/separator/index.ts';
 	import type { IData } from '#lib/dataTypes/IData.ts';
+	import type { Snippet } from 'svelte';
 
 	type DraggableTabProps = {
 		item: IData;
 		index: number;
+		ContextMenuItems?: Snippet<[{ item: IData }]>;
 		onClose: (uuid: string) => void;
 	};
-	let { item, index, onClose }: DraggableTabProps = $props();
+	let { item, index, ContextMenuItems, onClose }: DraggableTabProps = $props();
 	const sortable = createSortable({
 		get id() {
 			return item;
@@ -80,20 +73,14 @@
 			</ContextMenu.Trigger>
 		</Tooltip.Trigger>
 		<ContextMenu.Content>
-			<ContextMenu.Group>
-				<ContextMenu.Label>{item.name}</ContextMenu.Label>
-				<ContextMenu.Separator />
-				<ContextMenu.Item><SquarePen />Rename</ContextMenu.Item>
-				<ContextMenu.Item onclick={() => onClose(item.uuid)}><X />Close</ContextMenu.Item>
-			</ContextMenu.Group>
-			<ContextMenu.Separator />
-			<ContextMenu.Group>
-				<ContextMenu.Item><Save />Save</ContextMenu.Item>
-				<ContextMenu.Item><SavePen />Save As</ContextMenu.Item>
-				<ContextMenu.Item><Upload />Export</ContextMenu.Item>
-				<ContextMenu.Separator />
-				<ContextMenu.Item variant="destructive"><Trash />Delete</ContextMenu.Item>
-			</ContextMenu.Group>
+			{#if ContextMenuItems}
+				{@render ContextMenuItems({ item })}
+			{:else}
+				<ContextMenu.Item onselect={() => onClose(item.uuid)}>
+					<Trash class="size-4" />
+					<span>Close</span>
+				</ContextMenu.Item>
+			{/if}
 		</ContextMenu.Content>
 	</ContextMenu.Root>
 	<Tooltip.Content>

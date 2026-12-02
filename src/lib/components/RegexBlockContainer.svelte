@@ -9,6 +9,15 @@
 	} from '#lib/components/blockly/index.ts';
 	import Separator from './ui/separator/separator.svelte';
 	import DynamicTabBar from './DynamicTabBar/DynamicTabBar.svelte';
+	import {
+		Content,
+		Group,
+		Label,
+		Separator as ContextMenuSeparator,
+		Item
+	} from '#lib/components/ui/context-menu/index.ts';
+	import type { Snippet } from 'svelte';
+	import { EllipsisVertical, Save, SavePen, SquarePen, Trash, Upload, X } from '@lucide/svelte';
 
 	type RegexBlockProps = {
 		codeOutput: string;
@@ -34,6 +43,7 @@
 	import type { ClassValue } from 'svelte/elements';
 	import { IDataConsumer } from '#lib/dataTypes/IDataConsumer.svelte.ts';
 	import { BlocklyDataConsumer } from '#lib/dataTypes/BlocklyDataConsumer.svelte.ts';
+	import { IData } from '#lib/dataTypes/IData.ts';
 
 	let copyToClip = async () => {
 		await navigator.clipboard.writeText(codeOutput);
@@ -50,8 +60,29 @@
 	};
 </script>
 
+{#snippet ContextMenuItems({ item }: { item: IData })}
+	<!-- <figure>
+		<img src={image.src} alt={image.caption} width={image.width} height={image.height} />
+		<figcaption>{image.caption}</figcaption>
+	</figure> -->
+	<Group>
+		<Label>{item.name}</Label>
+		<Separator />
+		<Item><SquarePen />Rename</Item>
+		<Item onclick={() => onClose(item.uuid)}><X />Close</Item>
+	</Group>
+	<Separator />
+	<Group>
+		<Item><Save />Save</Item>
+		<Item><SavePen />Save As</Item>
+		<Item><Upload />Export</Item>
+		<Separator />
+		<Item variant="destructive"><Trash />Delete</Item>
+	</Group>
+{/snippet}
+
 <div class="flex h-full min-w-0 flex-col flex-nowrap p-3">
-	<DynamicTabBar consumer={() => BlocklyDataConsumer}></DynamicTabBar>
+	<DynamicTabBar consumer={() => BlocklyDataConsumer} {ContextMenuItems}></DynamicTabBar>
 	<Separator class="my-1"></Separator>
 
 	<BlocklyEditor {options} bind:codeOutput bind:workspace></BlocklyEditor>

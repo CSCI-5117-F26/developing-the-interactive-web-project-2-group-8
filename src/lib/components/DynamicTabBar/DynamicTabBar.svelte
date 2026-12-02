@@ -8,12 +8,14 @@
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.ts';
 	import type { IData } from '#lib/dataTypes/IData.ts';
 	import type { IDataConsumer } from '#lib/dataTypes/IDataConsumer.svelte.ts';
+	import type { Snippet } from 'svelte';
 
 	type DynamicTabBarProps = {
 		consumer: () => IDataConsumer<IData>;
+		ContextMenuItems?: Snippet<[{ item: IData }]>;
 	};
 
-	let { consumer }: DynamicTabBarProps = $props();
+	let { consumer, ContextMenuItems }: DynamicTabBarProps = $props();
 
 	let snapshot: any[] = [];
 
@@ -52,7 +54,7 @@
 				>
 					<div class="flex w-max flex-nowrap gap-2">
 						{#each consumer()._data as item, index (item)}
-							<DraggableTab {item} {index} onClose={closeTab} />
+							<DraggableTab {item} {index} {ContextMenuItems} onClose={closeTab} />
 						{/each}
 					</div>
 				</div>
