@@ -12,8 +12,19 @@
 		index: number;
 		ContextMenuItems?: Snippet<[{ item: IData }]>;
 		onClose: (uuid: string) => void;
+		contextMenuOpen: boolean;
+		tooltipsDisabled: boolean;
+		onContextMenuOpenChange: (open: boolean) => void;
 	};
-	let { item, index, ContextMenuItems, onClose }: DraggableTabProps = $props();
+	let {
+		item,
+		index,
+		ContextMenuItems,
+		onClose,
+		contextMenuOpen,
+		tooltipsDisabled,
+		onContextMenuOpenChange
+	}: DraggableTabProps = $props();
 	const sortable = createSortable({
 		get id() {
 			return item;
@@ -41,8 +52,8 @@
 	}
 </script>
 
-<Tooltip.Root>
-	<ContextMenu.Root>
+<Tooltip.Root disabled={tooltipsDisabled}>
+	<ContextMenu.Root open={contextMenuOpen} onOpenChange={onContextMenuOpenChange}>
 		<Tooltip.Trigger>
 			<ContextMenu.Trigger>
 				<div

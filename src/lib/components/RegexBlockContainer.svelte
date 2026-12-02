@@ -3,6 +3,8 @@
 
 	import { BlocklyEditor, Toolbox } from '#lib/components/blockly/index.ts';
 	import Separator from './ui/separator/separator.svelte';
+	import * as ContextMenu from '#lib/components/ui/context-menu/index.ts';
+
 	import DynamicTabBar from './DynamicTabBar/DynamicTabBar.svelte';
 	import {
 		Content,

@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { DragDropProvider } from '@dnd-kit/svelte';
+
 	import { move } from '@dnd-kit/helpers';
 	import DraggableTab from './DraggableTab.svelte';
 	import * as Tooltip from '#lib/components/ui/tooltip/index.ts';
 	import { Separator } from '#lib/components/ui/separator/index.ts';
 	import { Plus } from '@lucide/svelte';
-	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.ts';
 	import type { IData } from '#lib/dataTypes/IData.ts';
 	import type { IDataConsumer } from '#lib/dataTypes/IDataConsumer.svelte.ts';
 	import type { Snippet } from 'svelte';
@@ -18,6 +18,18 @@
 	let { consumer, ContextMenuItems }: DynamicTabBarProps = $props();
 
 	let snapshot: any[] = [];
+	let openContextMenuId = $state<string | null>(null);
+
+	function updateContextMenuOpen(uuid: string, open: boolean) {
+		if (open) openContextMenuId = uuid;
+		else if (openContextMenuId === uuid) openContextMenuId = null;
+	}
+
+	function closeContextMenuOnOutsidePointerDown(event: PointerEvent) {
+		const target = event.target;
+		if (target instanceof Element && target.closest('[data-slot="context-menu-content"]')) return;
+		openContextMenuId = null;
+	}
 
 	function onDragStart() {
 		snapshot = consumer()._data.slice();
@@ -43,8 +55,10 @@
 	}
 </script>
 
+<svelte:window onpointerdown={closeContextMenuOnOutsidePointerDown} />
+
 <Tooltip.Provider delayDuration={500}>
-	<Tooltip.Root>
+	<Tooltip.Root disabled={openContextMenuId !== null}>
 		<div class="sticky top-0 z-10 flex w-full max-w-full min-w-0 items-center gap-2 bg-background">
 			<DragDropProvider {onDragStart} {onDragOver} {onDragEnd}>
 				<div
@@ -52,7 +66,15 @@
 				>
 					<div class="flex w-max flex-nowrap gap-2">
 						{#each consumer()._data as item, index (item)}
-							<DraggableTab {item} {index} {ContextMenuItems} onClose={closeTab} />
+							<DraggableTab
+								{item}
+								{index}
+								{ContextMenuItems}
+								onClose={closeTab}
+								contextMenuOpen={openContextMenuId === item.uuid}
+								tooltipsDisabled={openContextMenuId !== null}
+								onContextMenuOpenChange={(open) => updateContextMenuOpen(item.uuid, open)}
+							/>
 						{/each}
 					</div>
 				</div>
