@@ -15,6 +15,7 @@ class _BlocklyDataConsumer extends IDataConsumer<BlocklyWorkspaceData> {
   static DefaultData =
     '{"blocks":{"languageVersion":0,"blocks":[{"type":"regex_definition","id":"6msleImMeqG;_uDgbQNB","x":10,"y":10,"deletable":false,"movable":false,"inputs":{"flags":{"block":{"type":"flag_global","id":"1iL9T[`E[hzs8[U:XKzV","next":{"block":{"type":"flag_multiline","id":"?Pmmd.*=g%^kl1lf86A7"}}}}}}]}}';
 
+  ClassName = "Workspace";
 
   index: number = 0;
 

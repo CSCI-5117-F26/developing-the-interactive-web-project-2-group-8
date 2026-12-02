@@ -1,12 +1,21 @@
 
 
+
+
+/*
+  This class is for "local" storage. This holds any data that has not been fully sent to the server.
+
+*/
 export class IData {
-  static ClassName: string;
 
   _name: string;
   _uuid: string;
   _data: string;
+
+  // this is purely for the tab bar :/
   index: number = -1;
+
+
 
   constructor ( name: string, data: string, uuid?: string ) {
     this._name = name;

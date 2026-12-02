@@ -38,9 +38,7 @@
 	}
 
 	function newTab() {
-		console.log('new tab', consumer);
-		console.log(consumer()._data);
-		var n = consumer().create('Workspace');
+		var n = consumer().create(consumer().ClassName);
 		// consumer().activate(n.uuid);
 	}
 </script>

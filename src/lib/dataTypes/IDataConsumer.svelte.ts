@@ -3,6 +3,7 @@ import type { IData } from "./IData";
 
 
 export class IDataConsumer<T extends IData> {
+  ClassName: string = "";
 
   _data: T[] = $state( [] );
   activeUUID: string | null = null;

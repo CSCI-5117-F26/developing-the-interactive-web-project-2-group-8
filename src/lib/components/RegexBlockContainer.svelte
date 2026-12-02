@@ -1,12 +1,7 @@
 <script lang="ts">
 	import * as Blockly from 'blockly/core';
 
-	import {
-		TokyoNightTheme,
-		BlocklyEditor,
-		Toolbox,
-		Plugins
-	} from '#lib/components/blockly/index.ts';
+	import { BlocklyEditor, Toolbox } from '#lib/components/blockly/index.ts';
 	import Separator from './ui/separator/separator.svelte';
 	import DynamicTabBar from './DynamicTabBar/DynamicTabBar.svelte';
 	import {
@@ -17,7 +12,7 @@
 		Item
 	} from '#lib/components/ui/context-menu/index.ts';
 	import type { Snippet } from 'svelte';
-	import { EllipsisVertical, Save, SavePen, SquarePen, Trash, Upload, X } from '@lucide/svelte';
+	import { Save, SavePen, SquarePen, Trash, Upload, X } from '@lucide/svelte';
 
 	type RegexBlockProps = {
 		codeOutput: string;
@@ -32,16 +27,12 @@
 
 	import { onMount } from 'svelte';
 	import Input from './ui/input/input.svelte';
-	import Field from './ui/field/field.svelte';
 	import { Button } from './ui/button';
 	import { ClipboardCopy } from '@lucide/svelte';
 	import ButtonGroup from './ui/button-group/button-group.svelte';
-	import TooltipTrigger from './ui/tooltip/tooltip-trigger.svelte';
-	import TooltipContent from './ui/tooltip/tooltip-content.svelte';
 
 	import { toast } from 'svelte-sonner';
 	import type { ClassValue } from 'svelte/elements';
-	import { IDataConsumer } from '#lib/dataTypes/IDataConsumer.svelte.ts';
 	import { BlocklyDataConsumer } from '#lib/dataTypes/BlocklyDataConsumer.svelte.ts';
 	import { IData } from '#lib/dataTypes/IData.ts';
 
@@ -51,8 +42,10 @@
 	};
 
 	onMount(() => {
-		var n = BlocklyDataConsumer.create('Workspace');
-		BlocklyDataConsumer.activate(n.uuid, workspace);
+		if (BlocklyDataConsumer._data.length === 0) {
+			var n = BlocklyDataConsumer.create('Workspace');
+			BlocklyDataConsumer.activate(n.uuid, workspace);
+		}
 	});
 
 	let options: Blockly.BlocklyOptions = {
