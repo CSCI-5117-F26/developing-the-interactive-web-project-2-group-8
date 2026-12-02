@@ -22,17 +22,17 @@
 
 <!-- {@render children()} -->
 <Toaster />
-<Tooltip.Provider>
-	<Sidebar.Provider open={false}>
-		<AppSidebar />
-		<main>
-			{@render children?.()}
-		</main>
-	</Sidebar.Provider>
-</Tooltip.Provider>
+<Sidebar.Provider open={false}>
+	<AppSidebar />
+	<main>
+		{@render children?.()}
+	</main>
+</Sidebar.Provider>
 
 <style>
 	main {
 		flex-grow: 1;
+		min-width: 0;
+		overflow-x: clip;
 	}
 </style>

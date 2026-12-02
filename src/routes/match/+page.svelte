@@ -32,7 +32,7 @@
 </script>
 
 <Resizable.PaneGroup direction="horizontal">
-	<Resizable.Pane onResize={r} defaultSize={50}>
+	<Resizable.Pane class="min-w-0" onResize={r} defaultSize={50}>
 		<RegexBlockContainer bind:workspace bind:codeOutput></RegexBlockContainer>
 	</Resizable.Pane>
 	<Resizable.Handle />

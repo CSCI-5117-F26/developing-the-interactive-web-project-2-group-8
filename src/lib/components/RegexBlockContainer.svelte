@@ -1,7 +1,12 @@
 <script lang="ts">
 	import * as Blockly from 'blockly/core';
 
-	import { TokyoNightTheme, BlocklyEditor, Toolbox, Plugins } from '#lib/components/blockly';
+	import {
+		TokyoNightTheme,
+		BlocklyEditor,
+		Toolbox,
+		Plugins
+	} from '#lib/components/blockly/index.ts';
 	import Separator from './ui/separator/separator.svelte';
 	import DynamicTabBar from './DynamicTabBar/DynamicTabBar.svelte';
 
@@ -52,7 +57,7 @@
 	// let codeOutput = $state('//');
 </script>
 
-<div class="flex h-full flex-col flex-nowrap p-3">
+<div class="flex h-full min-w-0 flex-col flex-nowrap p-3">
 	<DynamicTabBar></DynamicTabBar>
 	<Separator class="my-1"></Separator>
 
