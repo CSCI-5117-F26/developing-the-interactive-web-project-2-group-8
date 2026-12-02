@@ -3,6 +3,7 @@
 
 	import { TokyoNightTheme, BlocklyEditor, Toolbox, Plugins } from '#lib/components/blockly';
 	import Separator from './ui/separator/separator.svelte';
+	import DynamicTabBar from './DynamicTabBar/DynamicTabBar.svelte';
 
 	// import { BlocklyEditor, Toolbox } from '#lib/components/blockly';
 
@@ -52,7 +53,7 @@
 </script>
 
 <div class="flex h-full flex-col flex-nowrap p-3">
-	<p>tab bar ting</p>
+	<DynamicTabBar></DynamicTabBar>
 	<Separator class="my-1"></Separator>
 
 	<BlocklyEditor {options} bind:codeOutput bind:workspace></BlocklyEditor>

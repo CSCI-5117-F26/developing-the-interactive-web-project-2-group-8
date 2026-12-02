@@ -8,7 +8,7 @@
 	import { onMount } from 'svelte';
 	import { Toaster } from '../lib/components/ui/sonner';
 
-	// import * as Tooltip from '#lib/components/ui/tooltip/index.ts';
+	import * as Tooltip from '#lib/components/ui/tooltip/index.ts';
 
 	let { children }: LayoutProps = $props();
 
@@ -22,12 +22,14 @@
 
 <!-- {@render children()} -->
 <Toaster />
-<Sidebar.Provider open={false}>
-	<AppSidebar />
-	<main>
-		{@render children?.()}
-	</main>
-</Sidebar.Provider>
+<Tooltip.Provider>
+	<Sidebar.Provider open={false}>
+		<AppSidebar />
+		<main>
+			{@render children?.()}
+		</main>
+	</Sidebar.Provider>
+</Tooltip.Provider>
 
 <style>
 	main {
