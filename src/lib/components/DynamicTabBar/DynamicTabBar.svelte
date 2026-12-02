@@ -36,7 +36,7 @@
 	}
 
 	function onDragOver(event: any) {
-		console.log('onDragOver', event);
+		// console.log('onDragOver', event);
 		consumer()._data = move(consumer()._data, event);
 	}
 
@@ -46,7 +46,7 @@
 
 	function closeTab(uuid: string) {
 		consumer()._data = consumer()._data.filter((item) => item.uuid !== uuid);
-		console.log(consumer());
+		// console.log(consumer());
 	}
 
 	function newTab() {

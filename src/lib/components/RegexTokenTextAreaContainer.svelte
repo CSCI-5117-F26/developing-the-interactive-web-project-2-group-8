@@ -26,7 +26,11 @@
 		if (TestStringDataConsumer._data.length === 0) {
 			var n = TestStringDataConsumer.create('Input');
 			TestStringDataConsumer.activate(n.uuid, '');
+		} else {
+			TestStringDataConsumer.reactivate();
 		}
+
+		// TestStringDataConsumer.reactivate();
 	});
 </script>
 

@@ -10,7 +10,7 @@ export class TextStringData extends IData {
 }
 
 
-class _TestStringDataConsumer extends IDataConsumer<TextStringData> {
+class _TestStringDataConsumer extends IDataConsumer<TextStringData, Element> {
   static DefaultData =
     '{"blocks":{"languageVersion":0,"blocks":[{"type":"regex_definition","id":"6msleImMeqG;_uDgbQNB","x":10,"y":10,"deletable":false,"movable":false,"inputs":{"flags":{"block":{"type":"flag_global","id":"1iL9T[`E[hzs8[U:XKzV","next":{"block":{"type":"flag_multiline","id":"?Pmmd.*=g%^kl1lf86A7"}}}}}}]}}';
 
@@ -38,7 +38,7 @@ class _TestStringDataConsumer extends IDataConsumer<TextStringData> {
     return workspaceData;
   }
 
-  override activate ( uuid: string, workspace: any ): TextStringData {
+  override activate ( uuid: string, workspace: Element ): TextStringData {
     var r = super.activate( uuid, workspace );
     // Blockly.serialization.workspaces.load( JSON.parse( r.data ), workspace );
 

@@ -47,6 +47,8 @@
 		if (BlocklyDataConsumer._data.length === 0) {
 			var n = BlocklyDataConsumer.create('Workspace');
 			BlocklyDataConsumer.activate(n.uuid, workspace);
+		} else {
+			BlocklyDataConsumer.reactivate(workspace);
 		}
 	});
 

@@ -11,7 +11,7 @@ export class BlocklyWorkspaceData extends IData {
 }
 
 
-class _BlocklyDataConsumer extends IDataConsumer<BlocklyWorkspaceData> {
+class _BlocklyDataConsumer extends IDataConsumer<BlocklyWorkspaceData, Blockly.WorkspaceSvg> {
   static DefaultData =
     '{"blocks":{"languageVersion":0,"blocks":[{"type":"regex_definition","id":"6msleImMeqG;_uDgbQNB","x":10,"y":10,"deletable":false,"movable":false,"inputs":{"flags":{"block":{"type":"flag_global","id":"1iL9T[`E[hzs8[U:XKzV","next":{"block":{"type":"flag_multiline","id":"?Pmmd.*=g%^kl1lf86A7"}}}}}}]}}';
 
@@ -39,7 +39,7 @@ class _BlocklyDataConsumer extends IDataConsumer<BlocklyWorkspaceData> {
     return workspaceData;
   }
 
-  override activate ( uuid: string, workspace: Blockly.Workspace ): BlocklyWorkspaceData {
+  override activate ( uuid: string, workspace: Blockly.WorkspaceSvg ): BlocklyWorkspaceData {
     var r = super.activate( uuid, workspace );
     Blockly.serialization.workspaces.load( JSON.parse( r.data ), workspace );
 
@@ -50,6 +50,8 @@ class _BlocklyDataConsumer extends IDataConsumer<BlocklyWorkspaceData> {
   UniqueNameChecker ( name: string ): boolean {
     return !this._data.some( ( item ) => item.name === name );
   }
+
+
 }
 
 const BlocklyDataConsumer = new _BlocklyDataConsumer();

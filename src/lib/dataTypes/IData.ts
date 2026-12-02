@@ -33,8 +33,6 @@ export class IData {
     return this._data;
   }
 
-
-
   // static open (): void {
   //   throw new Error( "Method not implemented." );
   // }
