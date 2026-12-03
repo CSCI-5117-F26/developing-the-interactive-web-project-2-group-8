@@ -22,12 +22,14 @@
 	};
 	let { regexInput = $bindable(new RegExp('')), ...props }: TokenViewerProps = $props();
 
+	var x = $state('eef freef');
+
 	onMount(() => {
 		if (TestStringDataConsumer._data.length === 0) {
 			var n = TestStringDataConsumer.create();
-			TestStringDataConsumer.activate(n.uuid, '');
+			TestStringDataConsumer.activate(n.uuid);
 		} else {
-			TestStringDataConsumer.reactivate();
+			// TestStringDataConsumer.reactivate();
 		}
 
 		// TestStringDataConsumer.reactivate();
@@ -61,7 +63,8 @@
 <div class="flex h-screen flex-col flex-nowrap p-3">
 	<DynamicTabBar consumer={() => TestStringDataConsumer} {ContextMenuItems}></DynamicTabBar>
 	<Separator class="my-1"></Separator>
-	<CodeMirrorEditor bind:regexInput></CodeMirrorEditor>
+	<CodeMirrorEditor bind:this={TestStringDataConsumer.workspace} bind:value bind:regexInput
+	></CodeMirrorEditor>
 </div>
 
 <style>

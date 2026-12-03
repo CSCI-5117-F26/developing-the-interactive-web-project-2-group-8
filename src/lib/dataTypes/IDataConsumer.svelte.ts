@@ -10,6 +10,16 @@ export class IDataConsumer<T extends IData, U = any> {
 
   static DefaultData: string = "";
 
+  protected _workspace: U | null = null
+
+  set workspace ( v: U ) {
+    // TODO: There needs to be logic here for local saving
+    this._workspace = v;
+  }
+
+
+
+
   open ( uuid: string ): void {
     throw new Error( "Method not implemented." );
   }
@@ -18,7 +28,7 @@ export class IDataConsumer<T extends IData, U = any> {
     throw new Error( "Method not implemented." );
   }
 
-  activate ( uuid: string, workspace: U ): T {
+  activate ( uuid: string ): T {
     var item = this.getDataByUUID( uuid );
     if ( !item ) {
       throw new Error( `No item with uuid ${ uuid } found.` );
@@ -33,7 +43,7 @@ export class IDataConsumer<T extends IData, U = any> {
       if ( !item ) {
         throw new Error( `No item with uuid ${ this.activeUUID } found.` );
       }
-      this.activate( this.activeUUID, workspace )
+      this.activate( this.activeUUID )
       return item;
     }
     return null;

@@ -40,9 +40,12 @@ class _BlocklyDataConsumer extends IDataConsumer<BlocklyWorkspaceData, Blockly.W
     return workspaceData;
   }
 
-  override activate ( uuid: string, workspace: Blockly.WorkspaceSvg ): BlocklyWorkspaceData {
-    var r = super.activate( uuid, workspace );
-    Blockly.serialization.workspaces.load( JSON.parse( r.data ), workspace );
+  override activate ( uuid: string ): BlocklyWorkspaceData {
+
+    var r = super.activate( uuid );
+    // if ( this._workspace == null ) r;
+
+    Blockly.serialization.workspaces.load( JSON.parse( r.data ), this._workspace! );
 
     return r;
   }

@@ -57,6 +57,7 @@
 					<div class="flex w-max flex-nowrap gap-2">
 						{#each consumer()._data as item, index (item)}
 							<DraggableTab
+								{consumer}
 								{item}
 								{index}
 								{ContextMenuItems}

@@ -11,6 +11,8 @@
 	type DraggableTabProps = {
 		item: IData;
 		index: number;
+		consumer: () => IDataConsumer<IData>;
+
 		ContextMenuItems?: Snippet<[{ item: IData }]>;
 		contextMenuOpen: boolean;
 		tooltipsDisabled: boolean;
@@ -19,6 +21,7 @@
 	let {
 		item,
 		index,
+		consumer,
 		ContextMenuItems,
 		contextMenuOpen,
 		tooltipsDisabled,
@@ -51,16 +54,22 @@
 	}
 </script>
 
+<!-- // ondblclick={() => {}}
+					// onclick={() => {
+					// 	consumer().activate(item.uuid);
+					// }} -->
 <Tooltip.Root disabled={tooltipsDisabled}>
 	<ContextMenu.Root open={contextMenuOpen} onOpenChange={onContextMenuOpenChange}>
 		<Tooltip.Trigger>
 			<ContextMenu.Trigger>
+				<!-- svelte-ignore a11y_click_events_have_key_events -->
+				<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 				<div
 					role="group"
 					aria-label={item.name}
 					class="flex h-8 w-38 cursor-pointer items-center gap-2 rounded bg-tab px-1 select-none"
+					onclick={() => consumer().activate(item.uuid)}
 					{@attach sortable.attach}
-					ondblclick={() => {}}
 				>
 					<span
 						class="pointer-events-none ml-1 size-2 shrink-0 rounded-full bg-blue-500"
