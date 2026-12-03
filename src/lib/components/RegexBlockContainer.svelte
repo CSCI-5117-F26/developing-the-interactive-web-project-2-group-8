@@ -13,13 +13,13 @@
 		Separator as ContextMenuSeparator,
 		Item
 	} from '#lib/components/ui/context-menu/index.ts';
-	import type { Snippet } from 'svelte';
 	import { Save, SavePen, SquarePen, Trash, Upload, X } from '@lucide/svelte';
+	import AuthGate from '#lib/components/Login/AuthGate.svelte';
+
 
 	type RegexBlockProps = {
 		codeOutput: string;
 		workspace: Blockly.WorkspaceSvg;
-		intercept: () => void;
 		class?: ClassValue;
 		// Tab Bar actions
 		actions?: Snippet;
@@ -41,6 +41,7 @@
 	import type { ClassValue } from 'svelte/elements';
 	import { BlocklyDataConsumer } from '#lib/dataTypes/BlocklyDataConsumer.svelte.ts';
 	import { IData } from '#lib/dataTypes/IData.ts';
+	import { IDataConsumer } from '#lib/dataTypes/IDataConsumer.svelte.ts';
 
 	let copyToClip = async () => {
 		await navigator.clipboard.writeText(codeOutput);
@@ -48,9 +49,11 @@
 	};
 
 	onMount(() => {
+		BlocklyDataConsumer.workspace = workspace;
+
 		if (BlocklyDataConsumer._data.length === 0) {
 			var n = BlocklyDataConsumer.create('Workspace');
-			BlocklyDataConsumer.activate(n.uuid, workspace);
+			BlocklyDataConsumer.activate(n.uuid);
 		} else {
 			BlocklyDataConsumer.reactivate(workspace);
 		}
@@ -59,26 +62,58 @@
 	let options: Blockly.BlocklyOptions = {
 		toolbox: Toolbox
 	};
+
+	let consumer = () => BlocklyDataConsumer;
+
+	let saving = $state(false);
+
+	async function save() {
+		saving = true;
+		try {
+			const response = await fetch('/match', {
+				method: 'PATCH',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ expression: codeOutput })
+			});
+			if (!response.ok) {
+				const { message } = await response.json().catch(() => ({}));
+				toast.error(message ?? 'Could not save your regex.');
+				return;
+			}
+			toast.success('Regex saved!');
+		} catch {
+			toast.error('Could not reach the server.');
+		} finally {
+			saving = false;
+		}
+	}
+
+	let gate: AuthGate;
 </script>
 
-{#snippet ContextMenuItems({ item }: { item: IData })}
-	<!-- <figure>
-		<img src={image.src} alt={image.caption} width={image.width} height={image.height} />
-		<figcaption>{image.caption}</figcaption>
-	</figure> -->
+<AuthGate bind:this={gate} />
+
+{#snippet ContextMenuItems({
+	// consumer,
+	item
+}: {
+	// consumer: () => typeof IDataConsumer<IData,any>;
+	item: IData;
+})}
 	<Group>
 		<Label>{item.name}</Label>
 		<Separator />
-		<Item><SquarePen />Rename</Item>
-		<Item onclick={() => onClose(item.uuid)}><X />Close</Item>
+		<Item onclick={() => gate.run(() =>consumer().rename(item.uuid))}><SquarePen />Rename</Item>
+		<Item onclick={() => consumer().close(item.uuid)}><X />Close</Item>
 	</Group>
 	<Separator />
 	<Group>
-		<Item><Save />Save</Item>
-		<Item><SavePen />Save As</Item>
-		<Item><Upload />Export</Item>
+		<Item onclick={() => gate.run(() => consumer().save(item.uuid))}><Save />Save</Item>
+		<Item onclick={() => gate.run(() => consumer().saveAs(item.uuid))}><SavePen />Save As</Item>
+		<Item onclick={() => gate.run(() => consumer().export(item.uuid))}><Upload />Export</Item>
 		<Separator />
-		<Item variant="destructive"><Trash />Delete</Item>
+		<!-- TODO: Only make this appear when the item is saved on the backend -->
+		<Item onclick={() => gate.run(() => consumer().delete(item.uuid))} variant="destructive"><Trash />Delete</Item>
 	</Group>
 {/snippet}
 

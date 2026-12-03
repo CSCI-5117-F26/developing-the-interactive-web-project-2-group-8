@@ -45,6 +45,8 @@
 	async function signOut() {
     const response = await fetch('/api/login', { method: 'DELETE' });
     if (response.ok) {
+      // Logout happened server-side, so tell the client session store to reload.
+      await $session.refetch();
       goto(resolve('/'));
     } else {
       const { message } = await response.json();
@@ -92,8 +94,8 @@
 	<Sidebar.Footer>
 		<Sidebar.Menu>
 			<Sidebar.MenuItem>
-				<Sidebar.MenuButton>
-					<User /> {$session?.data?.user?.name}
+				<Sidebar.MenuButton onclick={() => $session?.data?.user ? null : goto(resolve('/')) }>
+					<User /> {$session?.data?.user?.name || 'Login'}
 				</Sidebar.MenuButton>
 				{#if $session?.data?.user}
 					<Sidebar.MenuButton>

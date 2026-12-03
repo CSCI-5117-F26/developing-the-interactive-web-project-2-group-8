@@ -22,16 +22,20 @@
 	};
 	let { regexInput = $bindable(new RegExp('')), ...props }: TokenViewerProps = $props();
 
+	var value = $state('eef freef');
+
 	onMount(() => {
 		if (TestStringDataConsumer._data.length === 0) {
-			var n = TestStringDataConsumer.create('Input');
-			TestStringDataConsumer.activate(n.uuid, '');
+			var n = TestStringDataConsumer.create();
+			TestStringDataConsumer.activate(n.uuid);
 		} else {
-			TestStringDataConsumer.reactivate();
+			// TestStringDataConsumer.reactivate();
 		}
 
 		// TestStringDataConsumer.reactivate();
 	});
+
+	let consumer = () => TestStringDataConsumer;
 </script>
 
 {#snippet ContextMenuItems({ item }: { item: IData })}
@@ -42,23 +46,25 @@
 	<Group>
 		<Label>{item.name}</Label>
 		<Separator />
-		<Item><SquarePen />Rename</Item>
-		<Item onclick={() => onClose(item.uuid)}><X />Close</Item>
+		<Item onclick={() => consumer().rename(item.uuid)}><SquarePen />Rename</Item>
+		<Item onclick={() => consumer().close(item.uuid)}><X />Close</Item>
 	</Group>
 	<Separator />
 	<Group>
-		<Item><Save />Save</Item>
-		<Item><SavePen />Save As</Item>
-		<Item><Upload />Export</Item>
+		<Item onclick={() => consumer().save(item.uuid)}><Save />Save</Item>
+		<Item onclick={() => consumer().saveAs(item.uuid)}><SavePen />Save As</Item>
+		<Item onclick={() => consumer().export(item.uuid)}><Upload />Export</Item>
 		<Separator />
-		<Item variant="destructive"><Trash />Delete</Item>
+		<!-- TODO: Only make this appear when the item is saved on the backend -->
+		<Item onclick={() => consumer().delete(item.uuid)} variant="destructive"><Trash />Delete</Item>
 	</Group>
 {/snippet}
 
 <div class="flex h-screen flex-col flex-nowrap p-3">
 	<DynamicTabBar consumer={() => TestStringDataConsumer} {ContextMenuItems}></DynamicTabBar>
 	<Separator class="my-1"></Separator>
-	<CodeMirrorEditor bind:regexInput></CodeMirrorEditor>
+	<CodeMirrorEditor bind:this={TestStringDataConsumer.workspace} bind:value bind:regexInput
+	></CodeMirrorEditor>
 </div>
 
 <style>

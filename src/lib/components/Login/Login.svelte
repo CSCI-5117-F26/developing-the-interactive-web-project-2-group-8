@@ -59,7 +59,7 @@
 <div class={cn(className)}>
   <Card.Root class="w-full max-w-md">
     <Card.Header class="text-center">
-      <Card.Title class="text-primary text-3xl font-bold">RegExtra</Card.Title>
+      <Card.Title class="text-3xl font-bold">RegExtra</Card.Title>
       <Card.Description>
         A web application allowing users to create and manage regular expressions. Please log in or create an account to save your work.
       </Card.Description>

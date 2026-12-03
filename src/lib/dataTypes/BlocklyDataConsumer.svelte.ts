@@ -24,10 +24,11 @@ class _BlocklyDataConsumer extends IDataConsumer<BlocklyWorkspaceData, Blockly.W
   constructor () {
     super();
   }
+
   open ( uuid: string ) { }
 
   override create (
-    name: string,
+    name: string = "Workspace",
     data: string = _BlocklyDataConsumer.DefaultData
   ): BlocklyWorkspaceData {
     if ( !this.UniqueNameChecker( name ) ) {
@@ -39,9 +40,12 @@ class _BlocklyDataConsumer extends IDataConsumer<BlocklyWorkspaceData, Blockly.W
     return workspaceData;
   }
 
-  override activate ( uuid: string, workspace: Blockly.WorkspaceSvg ): BlocklyWorkspaceData {
-    var r = super.activate( uuid, workspace );
-    Blockly.serialization.workspaces.load( JSON.parse( r.data ), workspace );
+  override activate ( uuid: string ): BlocklyWorkspaceData {
+
+    var r = super.activate( uuid );
+    // if ( this._workspace == null ) r;
+
+    Blockly.serialization.workspaces.load( JSON.parse( r.data ), this._workspace! );
 
     return r;
   }

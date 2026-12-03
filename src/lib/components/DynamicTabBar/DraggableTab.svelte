@@ -6,13 +6,14 @@
 	import { Separator } from '#lib/components/ui/separator/index.ts';
 	import type { IData } from '#lib/dataTypes/IData.ts';
 	import type { Snippet } from 'svelte';
-	import AuthGate from '#lib/components/Login/AuthGate.svelte';
+	import type { IDataConsumer } from '#lib/dataTypes/IDataConsumer.svelte.ts';
 
 	type DraggableTabProps = {
 		item: IData;
 		index: number;
+		consumer: () => IDataConsumer<IData>;
+
 		ContextMenuItems?: Snippet<[{ item: IData }]>;
-		onClose: (uuid: string) => void;
 		contextMenuOpen: boolean;
 		tooltipsDisabled: boolean;
 		onContextMenuOpenChange: (open: boolean) => void;
@@ -20,8 +21,8 @@
 	let {
 		item,
 		index,
+		consumer,
 		ContextMenuItems,
-		onClose,
 		contextMenuOpen,
 		tooltipsDisabled,
 		onContextMenuOpenChange
@@ -51,22 +52,24 @@
 			})
 		);
 	}
-
-	let gate: AuthGate;
 </script>
 
-<AuthGate bind:this={gate} />
-
+<!-- // ondblclick={() => {}}
+					// onclick={() => {
+					// 	consumer().activate(item.uuid);
+					// }} -->
 <Tooltip.Root disabled={tooltipsDisabled}>
 	<ContextMenu.Root open={contextMenuOpen} onOpenChange={onContextMenuOpenChange}>
 		<Tooltip.Trigger>
 			<ContextMenu.Trigger>
+				<!-- svelte-ignore a11y_click_events_have_key_events -->
+				<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 				<div
 					role="group"
 					aria-label={item.name}
 					class="flex h-8 w-38 cursor-pointer items-center gap-2 rounded bg-tab px-1 select-none"
+					onclick={() => consumer().activate(item.uuid)}
 					{@attach sortable.attach}
-					ondblclick={() => {}}
 				>
 					<span
 						class="pointer-events-none ml-1 size-2 shrink-0 rounded-full bg-blue-500"
@@ -92,10 +95,10 @@
 			{#if ContextMenuItems}
 				{@render ContextMenuItems({ item })}
 			{:else}
-				<ContextMenu.Item onselect={() => onClose(item.uuid)}>
+				<!-- <ContextMenu.Item onselect={() => consumer().close(item.uuid)}>
 					<Trash class="size-4" />
 					<span>Close</span>
-				</ContextMenu.Item>
+				</ContextMenu.Item> -->
 			{/if}
 		</ContextMenu.Content>
 	</ContextMenu.Root>
