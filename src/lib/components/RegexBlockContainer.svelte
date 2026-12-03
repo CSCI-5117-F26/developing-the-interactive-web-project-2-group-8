@@ -46,12 +46,11 @@
 	onMount(() => {
 		BlocklyDataConsumer.workspace = workspace;
 
-		if (BlocklyDataConsumer._data.length === 0) {
-			var n = BlocklyDataConsumer.create('Workspace');
-			BlocklyDataConsumer.activate(n.uuid);
-		} else {
-			// BlocklyDataConsumer.reactivate(workspace);
+		var n = BlocklyDataConsumer.activeUUID;
+		if (BlocklyDataConsumer.isEmpty()) {
+			n = BlocklyDataConsumer.create().uuid;
 		}
+		BlocklyDataConsumer.activate(n);
 	});
 
 	let options: Blockly.BlocklyOptions = {

@@ -22,7 +22,7 @@
 	type TokenViewerProps = {
 		regexInput: RegExp;
 		class?: ClassValue;
-		value: string;
+		value?: string;
 	};
 	let {
 		value = $bindable(''),
@@ -33,13 +33,11 @@
 	onMount(() => {
 		TestStringDataConsumer.workspace = codeMirrorEditor;
 
+		var n = TestStringDataConsumer.activeUUID;
 		if (TestStringDataConsumer.isEmpty()) {
-			var n = TestStringDataConsumer.create();
-
-			// TestStringDataConsumer.activate(n.uuid);
-		} else {
-			// TestStringDataConsumer.reactivate();
+			n = TestStringDataConsumer.create().uuid;
 		}
+		TestStringDataConsumer.activate(n);
 	});
 
 	let consumer = () => TestStringDataConsumer;

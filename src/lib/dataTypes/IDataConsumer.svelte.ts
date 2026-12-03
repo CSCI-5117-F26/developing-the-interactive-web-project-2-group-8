@@ -89,7 +89,6 @@ export class IDataConsumer<T extends IData, U = any> {
   protected writeData ( uuid: string, data: Partial<T> ) {
     var i = this._data.indexOf( this.getDataByUUID( uuid )! );
     if ( i == -1 ) { return false }
-    console.log( this._data[ i ] )
     if ( data.data ) this._data[ i ].data = data.data;
     if ( data.name ) this._data[ i ].name = data.name;
 

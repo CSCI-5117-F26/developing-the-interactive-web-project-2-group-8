@@ -26,7 +26,7 @@
 		let workspaceInstance: Blockly.WorkspaceSvg | undefined;
 
 		let defaultOptions: Blockly.BlocklyOptions = {
-			trashcan: true,
+			trashcan: false,
 			plugins: Plugins,
 			theme: TokyoNightTheme,
 			renderer: 'regex_renderer',
