@@ -8,7 +8,7 @@
 	import { onMount } from 'svelte';
 	import { Toaster } from '../lib/components/ui/sonner';
 
-	// import * as Tooltip from '#lib/components/ui/tooltip/index.ts';
+	import * as Tooltip from '#lib/components/ui/tooltip/index.ts';
 
 	let { children }: LayoutProps = $props();
 
@@ -32,5 +32,7 @@
 <style>
 	main {
 		flex-grow: 1;
+		min-width: 0;
+		overflow-x: clip;
 	}
 </style>

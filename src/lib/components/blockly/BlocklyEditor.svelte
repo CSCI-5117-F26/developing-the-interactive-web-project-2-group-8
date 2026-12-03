@@ -6,6 +6,7 @@
 	import type { ClassValue } from 'svelte/elements';
 	import { regularExpressionGenerator } from './BlockGenerator';
 	import { BlocklyRegexRenderer } from './plugins/CustomRenderer';
+	import { Plugins, TokyoNightTheme } from '.';
 
 	type BlocklyProps = {
 		options: Blockly.BlocklyOptions;
@@ -23,6 +24,19 @@
 	onMount(() => {
 		let mounted = true;
 		let workspaceInstance: Blockly.WorkspaceSvg | undefined;
+
+		let defaultOptions: Blockly.BlocklyOptions = {
+			trashcan: true,
+			plugins: Plugins,
+			theme: TokyoNightTheme,
+			renderer: 'regex_renderer',
+			grid: {
+				colour: '#55587a',
+				spacing: 15,
+				snap: true,
+				length: 1
+			}
+		};
 
 		const resizeWorkspace = () => {
 			if (workspaceInstance) {
@@ -45,6 +59,7 @@
 
 			// registerContinuousToolbox();
 			workspace = Blockly.inject('blockly-editor', {
+				...defaultOptions,
 				...options
 			});
 			workspaceInstance = workspace;
@@ -61,34 +76,6 @@
 				}
 				runCode();
 			});
-
-			const startBlocks = {
-				blocks: {
-					blocks: [
-						{
-							kind: 'block',
-							type: 'regex_definition',
-							x: 10,
-							y: 10,
-							inputs: {
-								flags: {
-									block: {
-										type: 'flag_global',
-										next: {
-											block: {
-												type: 'flag_multiline'
-											}
-										}
-									}
-								}
-							}
-						}
-					]
-				}
-			};
-
-			Blockly.serialization.workspaces.load(startBlocks, workspace!);
-			// document.getElementById('blockly-editor')!.addEventListener('resize', resizeWorkspace);
 		})();
 
 		return () => {

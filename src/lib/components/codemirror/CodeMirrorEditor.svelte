@@ -77,7 +77,7 @@
 </script>
 
 <CodeMirror
-	class="min-h-0 flex-1 rounded-2xl bg-accent p-2"
+	class="min-h-0 flex-1 rounded-2xl bg-primary p-2"
 	{extensions}
 	{keybindings}
 	tabSize={4}
