@@ -1,19 +1,12 @@
-import type { SvelteComponent } from 'svelte';
-import { IData } from './IData';
-import { IDataConsumer } from './IDataConsumer.svelte';
-
-export class TextStringData extends IData {
-  static ClassName = "Workspace";
-
-  constructor ( name: string, xml: string, uuid?: string ) {
-    super( name, xml, uuid );
-  }
-}
+import { IData, IDataConsumer } from './IDataConsumer.svelte';
+import CodeMirrorEditor from '#lib/components/codemirror/CodeMirrorEditor.svelte';
 
 
-class _TestStringDataConsumer extends IDataConsumer<TextStringData, SvelteComponent> {
-  static DefaultData =
-    'AAAAAAAAAAAAAAAAAAAAAAAAAAAAa';
+
+class TextStringData extends IData { }
+
+class _TestStringDataConsumer extends IDataConsumer<TextStringData, CodeMirrorEditor> {
+  static DefaultData = '';
 
   ClassName = "Input";
 
@@ -40,10 +33,15 @@ class _TestStringDataConsumer extends IDataConsumer<TextStringData, SvelteCompon
   }
 
   override activate ( uuid: string ): TextStringData {
-    var r = super.activate( uuid );
 
-    console.log( this._workspace )
-    // this._workspace!.innerHTML = r._data;
+    if ( this.isDirty() ) {
+      this.writeData( this.activeUUID, { data: this._workspace?.getValue() } )
+    }
+
+    var r = super.activate( uuid );
+    this._workspace?.setValue( r.data );
+    console.log( this._workspace?.getValue() )
+
 
     return r;
   }
@@ -51,6 +49,10 @@ class _TestStringDataConsumer extends IDataConsumer<TextStringData, SvelteCompon
 
   UniqueNameChecker ( name: string ): boolean {
     return !this._data.some( ( item ) => item.name === name );
+  }
+
+  override isDirty () {
+    return this.getDataByUUID( this.activeUUID )?.data != this._workspace?.getValue()
   }
 }
 

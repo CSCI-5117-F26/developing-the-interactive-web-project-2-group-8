@@ -1,15 +1,10 @@
-import { IData } from './IData';
-import { IDataConsumer } from './IDataConsumer.svelte';
+import { IData, IDataConsumer } from './IDataConsumer.svelte';
 import * as Blockly from 'blockly';
 
-export class BlocklyWorkspaceData extends IData {
-  static ClassName = "Workspace";
 
-  constructor ( name: string, xml: string, uuid?: string ) {
-    super( name, xml, uuid );
-  }
-}
 
+
+class BlocklyWorkspaceData extends IData { }
 
 class _BlocklyDataConsumer extends IDataConsumer<BlocklyWorkspaceData, Blockly.WorkspaceSvg> {
   static DefaultData =
@@ -41,9 +36,14 @@ class _BlocklyDataConsumer extends IDataConsumer<BlocklyWorkspaceData, Blockly.W
   }
 
   override activate ( uuid: string ): BlocklyWorkspaceData {
+    Blockly.serialization.workspaces.save( this._workspace! );
+
+
+    if ( this.isDirty() ) {
+      this.writeData( this.activeUUID, { data: JSON.stringify( Blockly.serialization.workspaces.save( this._workspace! ) ) } )
+    }
 
     var r = super.activate( uuid );
-    // if ( this._workspace == null ) r;
 
     Blockly.serialization.workspaces.load( JSON.parse( r.data ), this._workspace! );
 

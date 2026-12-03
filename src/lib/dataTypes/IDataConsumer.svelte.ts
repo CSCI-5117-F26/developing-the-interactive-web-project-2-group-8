@@ -1,12 +1,45 @@
-import type { IData } from "./IData";
+export class IData {
+
+  protected _name: string;
+  protected _uuid: string;
+  protected _data: string;
+
+  // this is purely for the tab bar :/
+  index = -1;
+
+  constructor ( name: string, data: string, uuid?: string ) {
+    this._name = name;
+    this._data = data;
+    this._uuid = uuid || crypto.randomUUID();
+  }
+
+  get name (): string {
+    return this._name;
+  }
+  get uuid (): string {
+    return this._uuid;
+  }
+  get data (): string {
+    return this._data;
+  }
 
 
+  set name ( n: string ) {
+    this._name = n;
+  }
+  set data ( d: string ) {
+    this._data = d;
+  }
+
+
+
+}
 
 export class IDataConsumer<T extends IData, U = any> {
   ClassName: string = "";
 
   _data: T[] = $state( [] );
-  activeUUID: string | null = null;
+  activeUUID: string = "";
 
   static DefaultData: string = "";
 
@@ -53,6 +86,16 @@ export class IDataConsumer<T extends IData, U = any> {
     return this._data.find( ( item ) => item.uuid === uuid )
   }
 
+  protected writeData ( uuid: string, data: Partial<T> ) {
+    var i = this._data.indexOf( this.getDataByUUID( uuid )! );
+    if ( i == -1 ) { return false }
+    console.log( this._data[ i ] )
+    if ( data.data ) this._data[ i ].data = data.data;
+    if ( data.name ) this._data[ i ].name = data.name;
+
+    return true;
+  }
+
 
   rename ( uuid: string ) {
 
@@ -76,5 +119,14 @@ export class IDataConsumer<T extends IData, U = any> {
 
   delete ( uuid: string ) {
 
+  }
+
+
+  isEmpty () {
+    return this._data.length == 0;
+  }
+
+  isDirty (): boolean {
+    return true;
   }
 }

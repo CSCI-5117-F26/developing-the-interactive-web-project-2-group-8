@@ -36,8 +36,7 @@
 	import { toast } from 'svelte-sonner';
 	import type { ClassValue } from 'svelte/elements';
 	import { BlocklyDataConsumer } from '#lib/dataTypes/BlocklyDataConsumer.svelte.ts';
-	import { IData } from '#lib/dataTypes/IData.ts';
-	import { IDataConsumer } from '#lib/dataTypes/IDataConsumer.svelte.ts';
+	import { IData, IDataConsumer } from '#lib/dataTypes/IDataConsumer.svelte.ts';
 
 	let copyToClip = async () => {
 		await navigator.clipboard.writeText(codeOutput);
@@ -51,7 +50,7 @@
 			var n = BlocklyDataConsumer.create('Workspace');
 			BlocklyDataConsumer.activate(n.uuid);
 		} else {
-			BlocklyDataConsumer.reactivate(workspace);
+			// BlocklyDataConsumer.reactivate(workspace);
 		}
 	});
 
@@ -66,7 +65,6 @@
 	// consumer,
 	item
 }: {
-	// consumer: () => typeof IDataConsumer<IData,any>;
 	item: IData;
 })}
 	<Group>

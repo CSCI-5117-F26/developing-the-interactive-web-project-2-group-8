@@ -4,9 +4,8 @@
 	import * as Tooltip from '#lib/components/ui/tooltip/index.ts';
 	import { EllipsisVertical, Save, SavePen, SquarePen, Trash, Upload, X } from '@lucide/svelte';
 	import { Separator } from '#lib/components/ui/separator/index.ts';
-	import type { IData } from '#lib/dataTypes/IData.ts';
 	import type { Snippet } from 'svelte';
-	import type { IDataConsumer } from '#lib/dataTypes/IDataConsumer.svelte.ts';
+	import type { IData, IDataConsumer } from '#lib/dataTypes/IDataConsumer.svelte.ts';
 
 	type DraggableTabProps = {
 		item: IData;
@@ -34,10 +33,6 @@
 		get index() {
 			return index;
 		}
-
-		// get group() {
-		// 	return 'TODO';
-		// }
 	});
 
 	function openMenuFromButton(event: MouseEvent) {
