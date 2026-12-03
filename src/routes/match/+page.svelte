@@ -3,9 +3,6 @@
 	import * as Blockly from 'blockly';
 	import * as Resizable from '#lib/components/ui/resizable/index.ts';
 	import RegexTokenTextAreaContainer from '#lib/components/RegexTokenTextAreaContainer.svelte';
-	import { Button } from '#lib/components/ui/button/index.ts';
-	import { Save } from '@lucide/svelte';
-	import { toast } from 'svelte-sonner';
 
 	let { paneSize }: { paneSize: number } = $props();
 
