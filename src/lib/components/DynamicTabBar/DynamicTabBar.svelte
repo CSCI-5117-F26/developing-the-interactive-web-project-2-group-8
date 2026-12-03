@@ -43,16 +43,6 @@
 	function onDragEnd(event: any) {
 		if (event.canceled) consumer()._data = snapshot;
 	}
-
-	function closeTab(uuid: string) {
-		consumer()._data = consumer()._data.filter((item) => item.uuid !== uuid);
-		// console.log(consumer());
-	}
-
-	function newTab() {
-		var n = consumer().create(consumer().ClassName);
-		// consumer().activate(n.uuid);
-	}
 </script>
 
 <svelte:window onpointerdown={closeContextMenuOnOutsidePointerDown} />
@@ -70,7 +60,6 @@
 								{item}
 								{index}
 								{ContextMenuItems}
-								onClose={closeTab}
 								contextMenuOpen={openContextMenuId === item.uuid}
 								tooltipsDisabled={openContextMenuId !== null}
 								onContextMenuOpenChange={(open) => updateContextMenuOpen(item.uuid, open)}
@@ -84,7 +73,7 @@
 			<button
 				type="button"
 				class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded text-foreground hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-				onclick={newTab}
+				onclick={() => consumer().create()}
 			>
 				<Plus class="size-4" />
 			</button>

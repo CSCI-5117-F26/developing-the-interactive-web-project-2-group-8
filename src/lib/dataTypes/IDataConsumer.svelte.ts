@@ -14,12 +14,12 @@ export class IDataConsumer<T extends IData, U = any> {
     throw new Error( "Method not implemented." );
   }
 
-  create ( name: string, data: string = IDataConsumer.DefaultData ): T {
+  create ( name: string = "", data: string = IDataConsumer.DefaultData ): T {
     throw new Error( "Method not implemented." );
   }
 
   activate ( uuid: string, workspace: U ): T {
-    var item = this._data.find( ( item ) => item.uuid === uuid );
+    var item = this.getDataByUUID( uuid );
     if ( !item ) {
       throw new Error( `No item with uuid ${ uuid } found.` );
     }
@@ -29,7 +29,7 @@ export class IDataConsumer<T extends IData, U = any> {
 
   reactivate ( workspace: U ): T | null {
     if ( this.activeUUID ) {
-      var item = this._data.find( ( item ) => item.uuid === this.activeUUID );
+      var item = this.getDataByUUID( this.activeUUID );
       if ( !item ) {
         throw new Error( `No item with uuid ${ this.activeUUID } found.` );
       }
@@ -37,5 +37,34 @@ export class IDataConsumer<T extends IData, U = any> {
       return item;
     }
     return null;
+  }
+
+  protected getDataByUUID ( uuid: string ) {
+    return this._data.find( ( item ) => item.uuid === uuid )
+  }
+
+
+  rename ( uuid: string ) {
+
+  }
+
+  close ( uuid: string ) {
+    this._data = this._data.filter( ( item ) => item.uuid !== uuid );
+  }
+
+  save ( uuid: string ) {
+
+  }
+
+  saveAs ( uuid: string ) {
+
+  }
+
+  export ( uuid: string ) {
+
+  }
+
+  delete ( uuid: string ) {
+
   }
 }

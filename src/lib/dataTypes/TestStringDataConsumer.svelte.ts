@@ -26,7 +26,7 @@ class _TestStringDataConsumer extends IDataConsumer<TextStringData, Element> {
   open ( uuid: string ) { }
 
   override create (
-    name: string,
+    name: string = "Input",
     data: string = _TestStringDataConsumer.DefaultData
   ): TextStringData {
     if ( !this.UniqueNameChecker( name ) ) {

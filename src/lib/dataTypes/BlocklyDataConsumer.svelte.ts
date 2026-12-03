@@ -24,10 +24,11 @@ class _BlocklyDataConsumer extends IDataConsumer<BlocklyWorkspaceData, Blockly.W
   constructor () {
     super();
   }
+
   open ( uuid: string ) { }
 
   override create (
-    name: string,
+    name: string = "Workspace",
     data: string = _BlocklyDataConsumer.DefaultData
   ): BlocklyWorkspaceData {
     if ( !this.UniqueNameChecker( name ) ) {

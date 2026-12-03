@@ -6,12 +6,12 @@
 	import { Separator } from '#lib/components/ui/separator/index.ts';
 	import type { IData } from '#lib/dataTypes/IData.ts';
 	import type { Snippet } from 'svelte';
+	import type { IDataConsumer } from '#lib/dataTypes/IDataConsumer.svelte.ts';
 
 	type DraggableTabProps = {
 		item: IData;
 		index: number;
 		ContextMenuItems?: Snippet<[{ item: IData }]>;
-		onClose: (uuid: string) => void;
 		contextMenuOpen: boolean;
 		tooltipsDisabled: boolean;
 		onContextMenuOpenChange: (open: boolean) => void;
@@ -20,7 +20,6 @@
 		item,
 		index,
 		ContextMenuItems,
-		onClose,
 		contextMenuOpen,
 		tooltipsDisabled,
 		onContextMenuOpenChange
@@ -87,10 +86,10 @@
 			{#if ContextMenuItems}
 				{@render ContextMenuItems({ item })}
 			{:else}
-				<ContextMenu.Item onselect={() => onClose(item.uuid)}>
+				<!-- <ContextMenu.Item onselect={() => consumer().close(item.uuid)}>
 					<Trash class="size-4" />
 					<span>Close</span>
-				</ContextMenu.Item>
+				</ContextMenu.Item> -->
 			{/if}
 		</ContextMenu.Content>
 	</ContextMenu.Root>
