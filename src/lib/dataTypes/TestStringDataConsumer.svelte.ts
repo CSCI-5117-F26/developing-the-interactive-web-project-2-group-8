@@ -1,3 +1,4 @@
+import type { SvelteComponent } from 'svelte';
 import { IData } from './IData';
 import { IDataConsumer } from './IDataConsumer.svelte';
 
@@ -10,9 +11,9 @@ export class TextStringData extends IData {
 }
 
 
-class _TestStringDataConsumer extends IDataConsumer<TextStringData, Element> {
+class _TestStringDataConsumer extends IDataConsumer<TextStringData, SvelteComponent> {
   static DefaultData =
-    '{"blocks":{"languageVersion":0,"blocks":[{"type":"regex_definition","id":"6msleImMeqG;_uDgbQNB","x":10,"y":10,"deletable":false,"movable":false,"inputs":{"flags":{"block":{"type":"flag_global","id":"1iL9T[`E[hzs8[U:XKzV","next":{"block":{"type":"flag_multiline","id":"?Pmmd.*=g%^kl1lf86A7"}}}}}}]}}';
+    'AAAAAAAAAAAAAAAAAAAAAAAAAAAAa';
 
   ClassName = "Input";
 
@@ -26,7 +27,7 @@ class _TestStringDataConsumer extends IDataConsumer<TextStringData, Element> {
   open ( uuid: string ) { }
 
   override create (
-    name: string,
+    name: string = "Input",
     data: string = _TestStringDataConsumer.DefaultData
   ): TextStringData {
     if ( !this.UniqueNameChecker( name ) ) {
@@ -38,9 +39,11 @@ class _TestStringDataConsumer extends IDataConsumer<TextStringData, Element> {
     return workspaceData;
   }
 
-  override activate ( uuid: string, workspace: Element ): TextStringData {
-    var r = super.activate( uuid, workspace );
-    // Blockly.serialization.workspaces.load( JSON.parse( r.data ), workspace );
+  override activate ( uuid: string ): TextStringData {
+    var r = super.activate( uuid );
+
+    console.log( this._workspace )
+    // this._workspace!.innerHTML = r._data;
 
     return r;
   }

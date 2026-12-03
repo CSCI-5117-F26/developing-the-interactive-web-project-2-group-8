@@ -37,6 +37,7 @@
 	import type { ClassValue } from 'svelte/elements';
 	import { BlocklyDataConsumer } from '#lib/dataTypes/BlocklyDataConsumer.svelte.ts';
 	import { IData } from '#lib/dataTypes/IData.ts';
+	import { IDataConsumer } from '#lib/dataTypes/IDataConsumer.svelte.ts';
 
 	let copyToClip = async () => {
 		await navigator.clipboard.writeText(codeOutput);
@@ -44,9 +45,11 @@
 	};
 
 	onMount(() => {
+		BlocklyDataConsumer.workspace = workspace;
+
 		if (BlocklyDataConsumer._data.length === 0) {
 			var n = BlocklyDataConsumer.create('Workspace');
-			BlocklyDataConsumer.activate(n.uuid, workspace);
+			BlocklyDataConsumer.activate(n.uuid);
 		} else {
 			BlocklyDataConsumer.reactivate(workspace);
 		}
@@ -55,26 +58,31 @@
 	let options: Blockly.BlocklyOptions = {
 		toolbox: Toolbox
 	};
+
+	let consumer = () => BlocklyDataConsumer;
 </script>
 
-{#snippet ContextMenuItems({ item }: { item: IData })}
-	<!-- <figure>
-		<img src={image.src} alt={image.caption} width={image.width} height={image.height} />
-		<figcaption>{image.caption}</figcaption>
-	</figure> -->
+{#snippet ContextMenuItems({
+	// consumer,
+	item
+}: {
+	// consumer: () => typeof IDataConsumer<IData,any>;
+	item: IData;
+})}
 	<Group>
 		<Label>{item.name}</Label>
 		<Separator />
-		<Item><SquarePen />Rename</Item>
-		<Item onclick={() => onClose(item.uuid)}><X />Close</Item>
+		<Item onclick={() => consumer().rename(item.uuid)}><SquarePen />Rename</Item>
+		<Item onclick={() => consumer().close(item.uuid)}><X />Close</Item>
 	</Group>
 	<Separator />
 	<Group>
-		<Item><Save />Save</Item>
-		<Item><SavePen />Save As</Item>
-		<Item><Upload />Export</Item>
+		<Item onclick={() => consumer().save(item.uuid)}><Save />Save</Item>
+		<Item onclick={() => consumer().saveAs(item.uuid)}><SavePen />Save As</Item>
+		<Item onclick={() => consumer().export(item.uuid)}><Upload />Export</Item>
 		<Separator />
-		<Item variant="destructive"><Trash />Delete</Item>
+		<!-- TODO: Only make this appear when the item is saved on the backend -->
+		<Item onclick={() => consumer().delete(item.uuid)} variant="destructive"><Trash />Delete</Item>
 	</Group>
 {/snippet}
 

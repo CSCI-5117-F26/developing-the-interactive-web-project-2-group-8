@@ -12,9 +12,14 @@
 
 	type RichRegexTokenViewer = {
 		regexInput?: RegExp;
+		value?: string;
 		class?: ClassValue;
 	};
-	let { regexInput = $bindable(new RegExp('')), ...props }: RichRegexTokenViewer = $props();
+	let {
+		value = $bindable(),
+		regexInput = $bindable(new RegExp('')),
+		...props
+	}: RichRegexTokenViewer = $props();
 
 	let searchExtension: Extension = search();
 	const keybindings: KeyBinding[] = [
@@ -93,7 +98,7 @@
 	indentOnInput={false}
 	bracketMatching={false}
 	autocompletion={false}
-	value={testString}
+	bind:value
 />
 
 {#if tokenHighlight.error}
