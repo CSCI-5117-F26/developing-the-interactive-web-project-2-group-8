@@ -22,7 +22,7 @@
 	};
 	let { regexInput = $bindable(new RegExp('')), ...props }: TokenViewerProps = $props();
 
-	var x = $state('eef freef');
+	var value = $state('eef freef');
 
 	onMount(() => {
 		if (TestStringDataConsumer._data.length === 0) {
