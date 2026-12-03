@@ -9,6 +9,7 @@
 	import { lineColPanel } from './LineColPanel';
 	import { regexTokenHighlighter } from './RegexTokenHighlighter';
 	import { showWhitespace } from './WhitespaceWidget';
+	import type { SvelteComponent } from 'svelte';
 
 	type RichRegexTokenViewer = {
 		regexInput?: RegExp;
@@ -16,10 +17,22 @@
 		class?: ClassValue;
 	};
 	let {
-		value = $bindable(),
+		// value = $bindable('asd'),
 		regexInput = $bindable(new RegExp('')),
 		...props
 	}: RichRegexTokenViewer = $props();
+
+	export var codeMirror: SvelteComponent;
+
+	var value = $state('');
+
+	export function getValue() {
+		return value;
+	}
+
+	export function setValue(s: string) {
+		value = s;
+	}
 
 	let searchExtension: Extension = search();
 	const keybindings: KeyBinding[] = [
@@ -78,7 +91,6 @@
 		lineColPanel,
 		tokenHighlight.extension
 	]);
-	let testString = '1 2 3 4 5 6 7 8 9 \n'.repeat(5);
 </script>
 
 <CodeMirror
@@ -98,6 +110,7 @@
 	indentOnInput={false}
 	bracketMatching={false}
 	autocompletion={false}
+	bind:this={codeMirror}
 	bind:value
 />
 

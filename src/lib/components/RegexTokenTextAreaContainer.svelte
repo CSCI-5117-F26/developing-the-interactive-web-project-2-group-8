@@ -3,7 +3,6 @@
 	import CodeMirrorEditor from './codemirror/CodeMirrorEditor.svelte';
 	import Separator from './ui/separator/separator.svelte';
 	import DynamicTabBar from './DynamicTabBar/DynamicTabBar.svelte';
-	import { IData } from '#lib/dataTypes/IData.ts';
 
 	import {
 		Content,
@@ -14,35 +13,39 @@
 	} from '#lib/components/ui/context-menu/index.ts';
 	import { Save, SavePen, SquarePen, Trash, Upload, X } from '@lucide/svelte';
 	import { TestStringDataConsumer } from '#lib/dataTypes/TestStringDataConsumer.svelte.ts';
-	import { onMount } from 'svelte';
+	import { onMount, type SvelteComponent } from 'svelte';
+	import type { EditorView } from '@codemirror/view';
+	import { IData } from '#lib/dataTypes/IDataConsumer.svelte.ts';
+
+	var codeMirrorEditor: CodeMirrorEditor;
 
 	type TokenViewerProps = {
 		regexInput: RegExp;
 		class?: ClassValue;
+		value: string;
 	};
-	let { regexInput = $bindable(new RegExp('')), ...props }: TokenViewerProps = $props();
-
-	var value = $state('eef freef');
+	let {
+		value = $bindable(''),
+		regexInput = $bindable(new RegExp('')),
+		...props
+	}: TokenViewerProps = $props();
 
 	onMount(() => {
-		if (TestStringDataConsumer._data.length === 0) {
+		TestStringDataConsumer.workspace = codeMirrorEditor;
+
+		if (TestStringDataConsumer.isEmpty()) {
 			var n = TestStringDataConsumer.create();
-			TestStringDataConsumer.activate(n.uuid);
+
+			// TestStringDataConsumer.activate(n.uuid);
 		} else {
 			// TestStringDataConsumer.reactivate();
 		}
-
-		// TestStringDataConsumer.reactivate();
 	});
 
 	let consumer = () => TestStringDataConsumer;
 </script>
 
 {#snippet ContextMenuItems({ item }: { item: IData })}
-	<!-- <figure>
-		<img src={image.src} alt={image.caption} width={image.width} height={image.height} />
-		<figcaption>{image.caption}</figcaption>
-	</figure> -->
 	<Group>
 		<Label>{item.name}</Label>
 		<Separator />
@@ -63,8 +66,7 @@
 <div class="flex h-screen flex-col flex-nowrap p-3">
 	<DynamicTabBar consumer={() => TestStringDataConsumer} {ContextMenuItems}></DynamicTabBar>
 	<Separator class="my-1"></Separator>
-	<CodeMirrorEditor bind:this={TestStringDataConsumer.workspace} bind:value bind:regexInput
-	></CodeMirrorEditor>
+	<CodeMirrorEditor bind:this={codeMirrorEditor} bind:regexInput></CodeMirrorEditor>
 </div>
 
 <style>

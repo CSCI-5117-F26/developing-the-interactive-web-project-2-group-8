@@ -6,8 +6,7 @@
 	import * as Tooltip from '#lib/components/ui/tooltip/index.ts';
 	import { Separator } from '#lib/components/ui/separator/index.ts';
 	import { Plus } from '@lucide/svelte';
-	import type { IData } from '#lib/dataTypes/IData.ts';
-	import type { IDataConsumer } from '#lib/dataTypes/IDataConsumer.svelte.ts';
+	import type { IData, IDataConsumer } from '#lib/dataTypes/IDataConsumer.svelte.ts';
 	import type { Snippet } from 'svelte';
 
 	type DynamicTabBarProps = {
