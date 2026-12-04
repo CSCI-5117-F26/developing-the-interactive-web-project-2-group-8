@@ -13,21 +13,25 @@
 		Separator as ContextMenuSeparator,
 		Item
 	} from '#lib/components/ui/context-menu/index.ts';
-	import type { Snippet } from 'svelte';
 	import { Save, SavePen, SquarePen, Trash, Upload, X } from '@lucide/svelte';
+	import AuthGate from '#lib/components/Login/AuthGate.svelte';
+
 
 	type RegexBlockProps = {
 		codeOutput: string;
 		workspace: Blockly.WorkspaceSvg;
 		class?: ClassValue;
+		// Tab Bar actions
+		actions?: Snippet;
 	};
 	let {
 		codeOutput = $bindable('//'),
 		workspace = $bindable(),
+		actions,
 		...props
 	}: RegexBlockProps = $props();
 
-	import { onMount } from 'svelte';
+	import { onMount, type Snippet } from 'svelte';
 	import Input from './ui/input/input.svelte';
 	import { Button } from './ui/button';
 	import { ClipboardCopy } from '@lucide/svelte';
@@ -59,7 +63,34 @@
 	};
 
 	let consumer = () => BlocklyDataConsumer;
+
+	let saving = $state(false);
+
+	async function save() {
+		saving = true;
+		try {
+			const response = await fetch('/match', {
+				method: 'PATCH',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ expression: codeOutput })
+			});
+			if (!response.ok) {
+				const { message } = await response.json().catch(() => ({}));
+				toast.error(message ?? 'Could not save your regex.');
+				return;
+			}
+			toast.success('Regex saved!');
+		} catch {
+			toast.error('Could not reach the server.');
+		} finally {
+			saving = false;
+		}
+	}
+
+	let gate: AuthGate;
 </script>
+
+<AuthGate bind:this={gate} />
 
 {#snippet ContextMenuItems({
 	// consumer,
@@ -70,17 +101,17 @@
 	<Group>
 		<Label>{item.name}</Label>
 		<Separator />
-		<Item onclick={() => consumer().rename(item.uuid)}><SquarePen />Rename</Item>
+		<Item onclick={() => gate.run(() =>consumer().rename(item.uuid))}><SquarePen />Rename</Item>
 		<Item onclick={() => consumer().close(item.uuid)}><X />Close</Item>
 	</Group>
 	<Separator />
 	<Group>
-		<Item onclick={() => consumer().save(item.uuid)}><Save />Save</Item>
-		<Item onclick={() => consumer().saveAs(item.uuid)}><SavePen />Save As</Item>
-		<Item onclick={() => consumer().export(item.uuid)}><Upload />Export</Item>
+		<Item onclick={() => gate.run(() => consumer().save(item.uuid))}><Save />Save</Item>
+		<Item onclick={() => gate.run(() => consumer().saveAs(item.uuid))}><SavePen />Save As</Item>
+		<Item onclick={() => gate.run(() => consumer().export(item.uuid))}><Upload />Export</Item>
 		<Separator />
 		<!-- TODO: Only make this appear when the item is saved on the backend -->
-		<Item onclick={() => consumer().delete(item.uuid)} variant="destructive"><Trash />Delete</Item>
+		<Item onclick={() => gate.run(() => consumer().delete(item.uuid))} variant="destructive"><Trash />Delete</Item>
 	</Group>
 {/snippet}
 

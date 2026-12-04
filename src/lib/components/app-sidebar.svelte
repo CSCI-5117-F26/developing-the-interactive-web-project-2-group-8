@@ -18,6 +18,12 @@
 	import SidebarGroup from './ui/sidebar/sidebar-group.svelte';
 	import { Header } from './ui/sheet';
 	import type { SidebarMenuButtonVariant } from './ui/sidebar/sidebar-menu-button.svelte';
+	import { authClient } from '#lib/auth.client.ts';
+	import { Button } from './ui/button';
+	import { resolve } from '$app/paths';
+	import { goto } from '$app/navigation';
+
+	const session = authClient.useSession();
 
 	type ITool = {
 		name: string;
@@ -36,6 +42,18 @@
 		{ name: 'My Library', url: 'library', icon: Library, color: 'magenta' }
 	];
 
+	async function signOut() {
+    const response = await fetch('/api/login', { method: 'DELETE' });
+    if (response.ok) {
+      // Logout happened server-side, so tell the client session store to reload.
+      await $session.refetch();
+      goto(resolve('/'));
+    } else {
+      const { message } = await response.json();
+      alert(message);
+    }
+  }
+
 	// let currentUrl = window.location.pathname;
 </script>
 
@@ -46,7 +64,7 @@
 		<Sidebar.Group>
 			<!-- <Sidebar.GroupLabel>Application</Sidebar.GroupLabel> -->
 			<Sidebar.Menu>
-				{#each tools as tool}
+				{#each tools as tool (tool.name)}
 					{#if tool == 'seperator'}
 						<Sidebar.Separator></Sidebar.Separator>
 					{:else}
@@ -76,9 +94,14 @@
 	<Sidebar.Footer>
 		<Sidebar.Menu>
 			<Sidebar.MenuItem>
-				<Sidebar.MenuButton>
-					<User /> Username
+				<Sidebar.MenuButton onclick={() => $session?.data?.user ? null : goto(resolve('/')) }>
+					<User /> {$session?.data?.user?.name || 'Login'}
 				</Sidebar.MenuButton>
+				{#if $session?.data?.user}
+					<Sidebar.MenuButton>
+						<Button onclick={signOut}> Logout </Button>
+					</Sidebar.MenuButton>
+				{/if}
 			</Sidebar.MenuItem>
 		</Sidebar.Menu>
 	</Sidebar.Footer>
