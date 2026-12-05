@@ -36,19 +36,6 @@
 		let mounted = true;
 		let workspaceInstance: Blockly.WorkspaceSvg | undefined;
 
-		let defaultOptions: Blockly.BlocklyOptions = {
-			trashcan: true,
-			plugins: Plugins,
-			theme: TokyoNightTheme,
-			renderer: 'regex_renderer',
-			grid: {
-				colour: '#55587a',
-				spacing: 15,
-				snap: true,
-				length: 1
-			}
-		};
-
 		const resizeWorkspace = () => {
 			if (workspaceInstance) {
 				Blockly.svgResize(workspaceInstance);

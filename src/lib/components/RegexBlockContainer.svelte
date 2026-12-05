@@ -41,10 +41,6 @@
 	import { BlocklyDataConsumer } from '#lib/dataTypes/BlocklyDataConsumer.svelte.ts';
 	import { IData, IDataConsumer } from '#lib/dataTypes/IDataConsumer.svelte.ts';
 
-	let options: Blockly.BlocklyOptions = {
-		toolbox: Toolbox
-	};
-
 	let copyToClip = async () => {
 		await navigator.clipboard.writeText(codeOutput);
 		toast('Copied to Clipboard!');
