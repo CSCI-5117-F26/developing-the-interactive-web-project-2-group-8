@@ -17,6 +17,15 @@ class _TestStringDataConsumer extends IDataConsumer<TextStringData, CodeMirrorEd
   constructor () {
     super();
   }
+
+  override set workspace ( v: CodeMirrorEditor ) {
+
+    super.workspace = v;
+    if ( this.activeUUID )
+      this.activate( this.activeUUID )
+
+  }
+
   open ( uuid: string ) { }
 
   override create (
@@ -40,7 +49,7 @@ class _TestStringDataConsumer extends IDataConsumer<TextStringData, CodeMirrorEd
 
     var r = super.activate( uuid );
     this._workspace?.setValue( r.data );
-    console.log( this._workspace?.getValue() )
+    console.log( "workspace value", this._workspace?.getValue() )
 
 
     return r;

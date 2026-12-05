@@ -20,6 +20,15 @@ class _BlocklyDataConsumer extends IDataConsumer<BlocklyWorkspaceData, Blockly.W
     super();
   }
 
+
+  override set workspace ( v: Blockly.WorkspaceSvg ) {
+
+    super.workspace = v;
+    if ( this.activeUUID )
+      Blockly.serialization.workspaces.load( JSON.parse( this.getDataByUUID( this.activeUUID )!.data ), this._workspace! );
+
+  }
+
   open ( uuid: string ) { }
 
   override create (
@@ -37,12 +46,12 @@ class _BlocklyDataConsumer extends IDataConsumer<BlocklyWorkspaceData, Blockly.W
 
   override activate ( uuid: string ): BlocklyWorkspaceData {
 
-
     if ( this.isDirty() && this._workspace ) {
       this.writeData( this.activeUUID, { data: JSON.stringify( Blockly.serialization.workspaces.save( this._workspace ) ) } )
     }
 
     var r = super.activate( uuid );
+
     // console.log( this._workspace! )
     Blockly.serialization.workspaces.load( JSON.parse( r.data ), this._workspace! );
 

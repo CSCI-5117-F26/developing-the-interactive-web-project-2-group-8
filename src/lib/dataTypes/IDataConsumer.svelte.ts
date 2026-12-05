@@ -4,7 +4,10 @@ export class IData {
   protected _uuid: string;
   protected _data: string;
 
-  // this is purely for the tab bar :/
+  // `true` if this has been saved to the server in the current state
+  isSaved: boolean = false;
+
+  // tab bar index
   index = -1;
 
   constructor ( name: string, data: string, uuid?: string ) {
