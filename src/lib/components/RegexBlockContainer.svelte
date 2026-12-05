@@ -1,7 +1,7 @@
 <script lang="ts">
 	import * as Blockly from 'blockly/core';
 
-	import { BlocklyEditor, Toolbox } from '#lib/components/blockly/index.ts';
+	import { BlocklyEditor, Toolbox } from '#lib/components/blockly';
 	import Separator from './ui/separator/separator.svelte';
 	import * as ContextMenu from '#lib/components/ui/context-menu/index.ts';
 
@@ -15,7 +15,6 @@
 	} from '#lib/components/ui/context-menu/index.ts';
 	import { Save, SavePen, SquarePen, Trash, Upload, X } from '@lucide/svelte';
 	import AuthGate from '#lib/components/Login/AuthGate.svelte';
-
 
 	type RegexBlockProps = {
 		codeOutput: string;
@@ -41,6 +40,10 @@
 	import type { ClassValue } from 'svelte/elements';
 	import { BlocklyDataConsumer } from '#lib/dataTypes/BlocklyDataConsumer.svelte.ts';
 	import { IData, IDataConsumer } from '#lib/dataTypes/IDataConsumer.svelte.ts';
+
+	let options: Blockly.BlocklyOptions = {
+		toolbox: Toolbox
+	};
 
 	let copyToClip = async () => {
 		await navigator.clipboard.writeText(codeOutput);
@@ -101,7 +104,7 @@
 	<Group>
 		<Label>{item.name}</Label>
 		<Separator />
-		<Item onclick={() => gate.run(() =>consumer().rename(item.uuid))}><SquarePen />Rename</Item>
+		<Item onclick={() => gate.run(() => consumer().rename(item.uuid))}><SquarePen />Rename</Item>
 		<Item onclick={() => consumer().close(item.uuid)}><X />Close</Item>
 	</Group>
 	<Separator />
@@ -111,7 +114,9 @@
 		<Item onclick={() => gate.run(() => consumer().export(item.uuid))}><Upload />Export</Item>
 		<Separator />
 		<!-- TODO: Only make this appear when the item is saved on the backend -->
-		<Item onclick={() => gate.run(() => consumer().delete(item.uuid))} variant="destructive"><Trash />Delete</Item>
+		<Item onclick={() => gate.run(() => consumer().delete(item.uuid))} variant="destructive"
+			><Trash />Delete</Item
+		>
 	</Group>
 {/snippet}
 

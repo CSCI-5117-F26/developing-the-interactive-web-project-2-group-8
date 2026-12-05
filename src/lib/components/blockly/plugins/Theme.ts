@@ -1,8 +1,8 @@
 import * as Blockly from "blockly"
-const assertion = [ "#f7768e", "#f7768e", "#ffabbb" ];
-const flags = [ "#7aa2f7", '#afc6fa', '#afc6fa' ]
-const character = [ "#9ece6a", '#9ece6a', '#b2dc85' ]
-const atom = [ "#73daca", '#73daca', '#73daca' ]
+const assertion = [ "#f7768e", "#db7d8f", "#ffb7c5" ];
+const flags = [ "#7aa2f7", '#7e9ddc', '#afc6fa' ]
+const character = [ "#9ece6a", '#7a8e63', '#d2ff9f' ]
+const atom = [ "#73daca", '#7bc3b7', '#b8fff3' ]
 
 
 
@@ -57,9 +57,9 @@ const thm = {
     // blackBackground: '#333',
 
 
-    markerColour: "#3d59a1",
-    selectedGlowColour: "#3d59a1",
-    selectedGlowOpacity: 0.8,
+    // markerColour: "#3d59a1",
+    // selectedGlowColour: "#3d59a1",
+    // selectedGlowOpacity: 0.8,
   },
   fontStyle: {
     family: "Noto Sans",

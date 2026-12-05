@@ -6,7 +6,7 @@ export function registerWrapBlock () {
     displayText: 'Wrap in Capture',
     scopeType: Blockly.ContextMenuRegistry.ScopeType.BLOCK,
     preconditionFn: function ( scope: Blockly.ContextMenuRegistry.Scope ) {
-      if ( scope.block && ![ "regex_def", "flag" ].includes( scope.block.getStyleName() ) ) {
+      if ( scope.block && ![ "regex_def", "flag" ].includes( scope.block.getStyleName() ) && scope.block.outputConnection == null ) {
         return 'enabled';
       }
       else return 'hidden';
