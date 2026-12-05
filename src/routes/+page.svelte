@@ -7,6 +7,7 @@
 	// import { ToolPanel, ToolIcon, ToolTypes } from '#lib/components/toolBar';
 
 	import { Button } from '#lib/components/ui/button/index.js';
+	import Login from '#lib/components/Login/Login.svelte';
 
 	// let options = {
 	// 	trashcan: true,
@@ -39,6 +40,7 @@
 	// });
 </script>
 
+<Login callback='/match'/>
 <!-- <ToolPanel>
 	<ToolIcon ctx={ToolTypes.Match}>
 		<Iconmtch></Iconmtch>
