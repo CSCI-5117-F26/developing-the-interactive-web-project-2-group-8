@@ -1,7 +1,7 @@
 <script lang="ts">
 	import * as Blockly from 'blockly/core';
 
-	import { BlocklyEditor, Toolbox } from '#lib/components/blockly';
+	import { BlocklyEditor, Toolbox } from '#lib/components/blockly/index.ts';
 	import Separator from './ui/separator/separator.svelte';
 	import * as ContextMenu from '#lib/components/ui/context-menu/index.ts';
 
@@ -97,7 +97,7 @@
 	<Group>
 		<Label>{item.name}</Label>
 		<Separator />
-		<Item onclick={() => gate.run(() => consumer().rename(item.uuid))}><SquarePen />Rename</Item>
+		<Item onclick={() => consumer().rename(item.uuid)}><SquarePen />Rename</Item>
 		<Item onclick={() => consumer().close(item.uuid)}><X />Close</Item>
 	</Group>
 	<Separator />

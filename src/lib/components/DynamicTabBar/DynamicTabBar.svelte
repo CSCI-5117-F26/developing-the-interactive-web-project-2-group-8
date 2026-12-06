@@ -8,6 +8,7 @@
 	import { Plus } from '@lucide/svelte';
 	import type { IData, IDataConsumer } from '#lib/dataTypes/IDataConsumer.svelte.ts';
 	import type { Snippet } from 'svelte';
+	import RenamePopup from '../RenamePopup.svelte';
 
 	type DynamicTabBarProps = {
 		consumer: () => IDataConsumer<IData>;
@@ -52,12 +53,14 @@
 
 <svelte:window onpointerdown={closeContextMenuOnOutsidePointerDown} />
 
+<RenamePopup {consumer} />
+
 <Tooltip.Provider delayDuration={500}>
 	<Tooltip.Root disabled={openContextMenuId !== null}>
 		<div class="sticky top-0 z-10 flex w-full max-w-full min-w-0 items-center gap-2 bg-background">
 			<DragDropProvider {onDragStart} {onDragOver} {onDragEnd}>
 				<div
-					class="tab-scroll-container min-w-0 flex-1 overflow-x-scroll overflow-y-hidden scroll-auto"
+					class="tab-scroll-container min-w-0 flex-1 scroll-fade-x overflow-x-scroll overflow-y-hidden scroll-auto"
 				>
 					<div class="flex w-max flex-nowrap gap-2">
 						{#each consumer()._data as item, index (item)}

@@ -22,13 +22,8 @@
 	type TokenViewerProps = {
 		regexInput: RegExp;
 		class?: ClassValue;
-		// value: string;
 	};
-	let {
-		// value = $bindable(''),
-		regexInput = $bindable(new RegExp('')),
-		...props
-	}: TokenViewerProps = $props();
+	let { regexInput = $bindable(new RegExp('')), ...props }: TokenViewerProps = $props();
 
 	onMount(() => {
 		TestStringDataConsumer.initializeWorkspace(codeMirrorEditor);
