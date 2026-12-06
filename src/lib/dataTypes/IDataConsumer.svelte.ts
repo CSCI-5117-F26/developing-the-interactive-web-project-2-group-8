@@ -132,6 +132,16 @@ export class IDataConsumer<T extends IData, U = any> {
   }
 
   /**
+   * Detach from the editor before destroyed (nav away) => copy contents into
+   * the active item so unsaved edits survive, then drop reference.
+   * open() and activate() only update data, reactivate() loads the active item into the next editor.
+   */
+  detach () {
+    if (this.activeUUID) this.flushWorkspace(this.activeUUID);
+    this._workspace = null;
+  }
+
+  /**
    * Reattach to a new mounted editor and load the active item into it.
    * activeUUID is cleared first so activate() doesn't flush the empty editor over the item's data.
    */

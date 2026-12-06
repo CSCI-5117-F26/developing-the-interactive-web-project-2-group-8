@@ -2,9 +2,25 @@
 	import * as Item from '#lib/components/ui/item/index.ts';
 	import { ChevronRight, Regex } from '@lucide/svelte';
 	import { resolve } from '$app/paths';
+	import { goto } from '$app/navigation';
+	import { BlocklyDataConsumer } from '#lib/dataTypes/BlocklyDataConsumer.svelte.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
+
+	let opening = $state<string | null>(null);
+
+	// Load the regex into the shared tab list as the active tab, then show it in Match.
+	async function openRegex(id: string) {
+		if (opening) return;
+		opening = id;
+		try {
+			// open() reports its own errors; stay on the library if it failed.
+			if (await BlocklyDataConsumer.open(id)) await goto(resolve('/match'));
+		} finally {
+			opening = null;
+		}
+	}
 </script>
 
 <div class="mx-auto flex h-full w-full max-w-2xl flex-col gap-4 overflow-y-auto p-6">
@@ -19,7 +35,14 @@
 			{#each data.regexes as regex (regex.id)}
 				<Item.Root variant="outline">
 					{#snippet child({ props })}
-						<a href={resolve(`/match?open=${regex.id}`)} {...props}>
+						<button
+							type="button"
+							{...props}
+							class="{props.class} w-full text-left disabled:opacity-60"
+							disabled={opening !== null}
+							aria-busy={opening === regex.id}
+							onclick={() => openRegex(regex.id)}
+						>
 							<Item.Media variant="icon"><Regex /></Item.Media>
 							<Item.Content>
 								<Item.Title>{regex.name}</Item.Title>
@@ -33,7 +56,7 @@
 								{/if}
 							</Item.Content>
 							<Item.Actions><ChevronRight class="size-4" /></Item.Actions>
-						</a>
+						</button>
 					{/snippet}
 				</Item.Root>
 			{/each}
