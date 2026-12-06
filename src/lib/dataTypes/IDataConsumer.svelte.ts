@@ -17,6 +17,7 @@ class ApiError extends Error {
 }
 
 const isNotFound = ( e: unknown ) => e instanceof ApiError && e.status === 404;
+const isUnauthorized = ( e: unknown ) => e instanceof ApiError && e.status === 401;
 
 //Error handler on failure.
 async function apiRequest ( method: string, url: string, body?: unknown ): Promise<Response> {
@@ -342,7 +343,7 @@ export class IDataConsumer<T extends IData, U = any> {
     return `${ ITEM_ROUTES[ this.itemType ] }/${ uuid }`;
   }
 
-  // Rename local object, and on server if the item exists there.
+  // Rename local object, and on server if logged in and the item exists there.
   async rename ( uuid: string, name?: string ): Promise<boolean> {
     const item = this.getDataByUUID( uuid );
     if ( !item ) return false;
@@ -353,8 +354,8 @@ export class IDataConsumer<T extends IData, U = any> {
     try {
       await apiRequest( 'PATCH', this.itemUrl( uuid ), { name: newName } );
     } catch ( e ) {
-      // 404 => never saved, so locally rename
-      if ( !isNotFound( e ) ) {
+      // 404 => never saved, 401 => not logged in, so only rename locally.
+      if ( !isNotFound( e ) && !isUnauthorized( e ) ) {
         reportError( 'rename', e );
         return false;
       }
