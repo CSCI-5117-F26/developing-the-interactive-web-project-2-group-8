@@ -24,12 +24,13 @@ class _BlocklyDataConsumer extends IDataConsumer<BlocklyWorkspaceData, Blockly.W
 
   override create (
     name: string = "Workspace",
-    data: string = _BlocklyDataConsumer.DefaultData
+    data: string = _BlocklyDataConsumer.DefaultData,
+    uuid?: string
   ): BlocklyWorkspaceData {
     if ( !this.UniqueNameChecker( name ) ) {
       name = `${ name } (${ this._data.length + 1 })`;
     }
-    var workspaceData = new BlocklyWorkspaceData( name, data );
+    var workspaceData = new BlocklyWorkspaceData( name, data, uuid );
     workspaceData.index = this._data.length;
     this._data.push( workspaceData );
     return workspaceData;

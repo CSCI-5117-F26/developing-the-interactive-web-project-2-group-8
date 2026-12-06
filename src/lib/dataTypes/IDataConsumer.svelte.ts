@@ -10,11 +10,11 @@ export class IData {
 	// this is purely for the tab bar :/
 	index = -1;
 
-	constructor ( name: string, data: string, uuid?: string, saved = false ) {
+	constructor ( name: string, data: string, uuid?: string, saved?: boolean ) {
 		this._name = name;
 		this._data = data;
 		this._uuid = uuid || crypto.randomUUID();
-		this._savedOnServer = saved;
+		this._savedOnServer = saved || uuid != undefined;
 	}
 
 	get name (): string {
@@ -109,7 +109,7 @@ export class IDataConsumer<T extends IData, U = any> {
 		throw new Error( 'Method not implemented.' );
 	}
 
-	create ( name: string = '', data: string = IDataConsumer.DefaultData ): T {
+	create ( name: string = '', data: string = IDataConsumer.DefaultData, uuid?: string ): T {
 		throw new Error( 'Method not implemented.' );
 	}
 
@@ -126,6 +126,7 @@ export class IDataConsumer<T extends IData, U = any> {
 		return this._data.find( ( item ) => item.uuid === uuid );
 	}
 
+	// write data to 
 	protected writeData ( uuid: string, data: Partial<IData> ) {
 		var i = this._data.indexOf( this.getDataByUUID( uuid )! );
 		if ( i == -1 ) {
