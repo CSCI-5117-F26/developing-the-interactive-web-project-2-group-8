@@ -11,6 +11,11 @@ class _BlocklyDataConsumer extends IDataConsumer<BlocklyWorkspaceData, Blockly.W
     '{"blocks":{"languageVersion":0,"blocks":[{"type":"regex_definition","id":"6msleImMeqG;_uDgbQNB","x":10,"y":10,"deletable":false,"movable":false,"inputs":{"flags":{"block":{"type":"flag_global","id":"1iL9T[`E[hzs8[U:XKzV","next":{"block":{"type":"flag_multiline","id":"?Pmmd.*=g%^kl1lf86A7"}}}}}}]}}';
 
   ClassName = "Workspace";
+  protected override itemType = 'regex' as const;
+
+  protected override captureWorkspace () {
+    return this._workspace ? JSON.stringify( Blockly.serialization.workspaces.save( this._workspace ) ) : undefined;
+  }
 
   index: number = 0;
 
@@ -20,7 +25,6 @@ class _BlocklyDataConsumer extends IDataConsumer<BlocklyWorkspaceData, Blockly.W
     super();
   }
 
-  open ( uuid: string ) { }
 
   override create (
     name: string = "Workspace",
