@@ -105,14 +105,17 @@ export class IDataConsumer<T extends IData, U = any> {
 		throw new Error( 'Method not implemented.' );
 	}
 
+	// open up a saved UUID from either your library, or a public one.
 	open ( uuid: string ): void {
 		throw new Error( 'Method not implemented.' );
 	}
 
+	// create an instance of data on the client-side
 	create ( name: string = '', data: string = IDataConsumer.DefaultData, uuid?: string ): T {
 		throw new Error( 'Method not implemented.' );
 	}
 
+	// set the workspace associated with the DataConsumer to display data
 	activate ( uuid: string ): T {
 		var item = this.getDataByUUID( uuid );
 		if ( !item ) {
@@ -126,7 +129,7 @@ export class IDataConsumer<T extends IData, U = any> {
 		return this._data.find( ( item ) => item.uuid === uuid );
 	}
 
-	// write data to 
+	// write data to the client
 	protected writeData ( uuid: string, data: Partial<IData> ) {
 		var i = this._data.indexOf( this.getDataByUUID( uuid )! );
 		if ( i == -1 ) {
@@ -196,5 +199,9 @@ export class IDataConsumer<T extends IData, U = any> {
 
 	isDirty (): boolean {
 		return true;
+	}
+
+	UniqueNameChecker ( name: string ): boolean {
+		return !this._data.some( ( item ) => item.name === name );
 	}
 }

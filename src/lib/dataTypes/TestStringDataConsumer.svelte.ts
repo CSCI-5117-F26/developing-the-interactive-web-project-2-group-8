@@ -57,9 +57,7 @@ class _TestStringDataConsumer extends IDataConsumer<TextStringData, CodeMirrorEd
   }
 
 
-  UniqueNameChecker ( name: string ): boolean {
-    return !this._data.some( ( item ) => item.name === name );
-  }
+
 
   override isDirty () {
     return this.getDataByUUID( this.activeUUID )?.data != this._workspace?.getValue()
