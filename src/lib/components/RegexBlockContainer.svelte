@@ -31,6 +31,7 @@
 	}: RegexBlockProps = $props();
 
 	import { onMount, type Snippet } from 'svelte';
+	import { page } from '$app/state';
 	import Input from './ui/input/input.svelte';
 	import { Button } from './ui/button';
 	import { ClipboardCopy } from '@lucide/svelte';
@@ -46,14 +47,23 @@
 		toast('Copied to Clipboard!');
 	};
 
-	onMount(() => {
-		BlocklyDataConsumer.workspace = workspace;
+	const openDefaultTab = () => {
+		var n = BlocklyDataConsumer.create('Workspace');
+		BlocklyDataConsumer.activate(n.uuid);
+	};
 
-		if (BlocklyDataConsumer._data.length === 0) {
-			var n = BlocklyDataConsumer.create('Workspace');
-			BlocklyDataConsumer.activate(n.uuid);
-		} else {
-			// BlocklyDataConsumer.reactivate(workspace);
+	onMount(() => {
+		// Tabs need to endure client-side navigation, so load active tab into this new workspace.
+		BlocklyDataConsumer.reactivate(workspace);
+
+		// ?open=<id> opens a saved regex as a tab.
+		const openId = page.url.searchParams.get('open');
+		if (openId) {
+			BlocklyDataConsumer.open(openId).then((item) => {
+				if (!item && BlocklyDataConsumer.isEmpty()) openDefaultTab();
+			});
+		} else if (BlocklyDataConsumer.isEmpty()) {
+			openDefaultTab();
 		}
 	});
 
@@ -62,29 +72,6 @@
 	};
 
 	let consumer = () => BlocklyDataConsumer;
-
-	let saving = $state(false);
-
-	async function save() {
-		saving = true;
-		try {
-			const response = await fetch('/match', {
-				method: 'PATCH',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ expression: codeOutput })
-			});
-			if (!response.ok) {
-				const { message } = await response.json().catch(() => ({}));
-				toast.error(message ?? 'Could not save your regex.');
-				return;
-			}
-			toast.success('Regex saved!');
-		} catch {
-			toast.error('Could not reach the server.');
-		} finally {
-			saving = false;
-		}
-	}
 
 	let gate: AuthGate;
 </script>

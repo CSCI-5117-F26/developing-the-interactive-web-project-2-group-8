@@ -9,6 +9,11 @@ class _TestStringDataConsumer extends IDataConsumer<TextStringData, CodeMirrorEd
   static DefaultData = '';
 
   ClassName = "Input";
+  protected override itemType = 'test_string' as const;
+
+  protected override captureWorkspace () {
+    return this._workspace?.getValue();
+  }
 
   index: number = 0;
 
@@ -17,16 +22,16 @@ class _TestStringDataConsumer extends IDataConsumer<TextStringData, CodeMirrorEd
   constructor () {
     super();
   }
-  open ( uuid: string ) { }
 
   override create (
     name: string = "Input",
-    data: string = _TestStringDataConsumer.DefaultData
+    data: string = _TestStringDataConsumer.DefaultData,
+    uuid?: string
   ): TextStringData {
     if ( !this.UniqueNameChecker( name ) ) {
       name = `${ name } (${ this._data.length + 1 })`;
     }
-    var workspaceData = new TextStringData( name, data );
+    var workspaceData = new TextStringData(name, data, uuid);
     workspaceData.index = this._data.length;
     this._data.push( workspaceData );
     return workspaceData;
