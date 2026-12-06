@@ -50,6 +50,40 @@ export class IDataConsumer<T extends IData, U = any> {
     this._workspace = v;
   }
 
+  initializeWorkspace ( workspace: U ): T {
+    if ( this.isEmpty() ) {
+      this.create();
+    }
+
+    const activeItem = this.getDataByUUID( this.activeUUID ) ?? this._data[ 0 ];
+    this.saveActiveWorkspace();
+
+    this._workspace = workspace;
+    this.activeUUID = activeItem.uuid;
+    this.restoreWorkspace( activeItem.data );
+    return activeItem;
+  }
+
+  saveActiveWorkspace (): void {
+    const previousActiveItem = this.getDataByUUID( this.activeUUID );
+    if ( this._workspace && previousActiveItem && this.isDirty() ) {
+      this.writeData( previousActiveItem.uuid, { data: this.serializeWorkspace() } );
+    }
+  }
+
+  detachWorkspace (): void {
+    this.saveActiveWorkspace();
+    this._workspace = null;
+  }
+
+  protected serializeWorkspace (): string {
+    throw new Error( "Method not implemented." );
+  }
+
+  protected restoreWorkspace ( data: string ): void {
+    throw new Error( "Method not implemented." );
+  }
+
 
 
 
@@ -70,27 +104,15 @@ export class IDataConsumer<T extends IData, U = any> {
     return item;
   }
 
-  reactivate ( workspace: U ): T | null {
-    if ( this.activeUUID ) {
-      var item = this.getDataByUUID( this.activeUUID );
-      if ( !item ) {
-        throw new Error( `No item with uuid ${ this.activeUUID } found.` );
-      }
-      this.activate( this.activeUUID )
-      return item;
-    }
-    return null;
-  }
-
   protected getDataByUUID ( uuid: string ) {
     return this._data.find( ( item ) => item.uuid === uuid )
   }
 
-  protected writeData ( uuid: string, data: Partial<T> ) {
+  protected writeData ( uuid: string, data: Partial<IData> ) {
     var i = this._data.indexOf( this.getDataByUUID( uuid )! );
     if ( i == -1 ) { return false }
     console.log( this._data[ i ] )
-    if ( data.data ) this._data[ i ].data = data.data;
+    if ( data.data !== undefined ) this._data[ i ].data = data.data;
     if ( data.name ) this._data[ i ].name = data.name;
 
     return true;

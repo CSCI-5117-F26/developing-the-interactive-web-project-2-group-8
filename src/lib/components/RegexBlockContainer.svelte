@@ -30,7 +30,7 @@
 		...props
 	}: RegexBlockProps = $props();
 
-	import { onMount, type Snippet } from 'svelte';
+	import { onDestroy, onMount, type Snippet } from 'svelte';
 	import Input from './ui/input/input.svelte';
 	import { Button } from './ui/button';
 	import { ClipboardCopy } from '@lucide/svelte';
@@ -47,14 +47,11 @@
 	};
 
 	onMount(() => {
-		BlocklyDataConsumer.workspace = workspace;
+		BlocklyDataConsumer.initializeWorkspace(workspace);
+	});
 
-		if (BlocklyDataConsumer._data.length === 0) {
-			var n = BlocklyDataConsumer.create('Workspace');
-			BlocklyDataConsumer.activate(n.uuid);
-		} else {
-			// BlocklyDataConsumer.reactivate(workspace);
-		}
+	onDestroy(() => {
+		BlocklyDataConsumer.detachWorkspace();
 	});
 
 	let options: Blockly.BlocklyOptions = {

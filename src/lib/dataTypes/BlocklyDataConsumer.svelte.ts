@@ -35,17 +35,22 @@ class _BlocklyDataConsumer extends IDataConsumer<BlocklyWorkspaceData, Blockly.W
     return workspaceData;
   }
 
+  protected override serializeWorkspace (): string {
+    return JSON.stringify( Blockly.serialization.workspaces.save( this._workspace! ) );
+  }
+
+  protected override restoreWorkspace ( data: string ): void {
+    this._workspace!.clear();
+    Blockly.serialization.workspaces.load( JSON.parse( data ), this._workspace! );
+  }
+
   override activate ( uuid: string ): BlocklyWorkspaceData {
-    Blockly.serialization.workspaces.save( this._workspace! );
-
-
     if ( this.isDirty() ) {
-      this.writeData( this.activeUUID, { data: JSON.stringify( Blockly.serialization.workspaces.save( this._workspace! ) ) } )
+      this.writeData( this.activeUUID, { data: this.serializeWorkspace() } )
     }
 
     var r = super.activate( uuid );
-
-    Blockly.serialization.workspaces.load( JSON.parse( r.data ), this._workspace! );
+    this.restoreWorkspace( r.data );
 
     return r;
   }
@@ -55,7 +60,9 @@ class _BlocklyDataConsumer extends IDataConsumer<BlocklyWorkspaceData, Blockly.W
     return !this._data.some( ( item ) => item.name === name );
   }
 
-
+  // override isDirty () {
+  //   return this.getDataByUUID( this.activeUUID )?.data != this._workspace?.getValue()
+  // }
 }
 
 const BlocklyDataConsumer = new _BlocklyDataConsumer();

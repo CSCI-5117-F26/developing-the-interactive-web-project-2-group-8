@@ -42,6 +42,12 @@
 	function onDragEnd(event: any) {
 		if (event.canceled) consumer()._data = snapshot;
 	}
+
+	function addTab() {
+		const dataConsumer = consumer();
+		const item = dataConsumer.create();
+		dataConsumer.activate(item.uuid);
+	}
 </script>
 
 <svelte:window onpointerdown={closeContextMenuOnOutsidePointerDown} />
@@ -73,7 +79,7 @@
 			<button
 				type="button"
 				class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded text-foreground hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-				onclick={() => consumer().create()}
+				onclick={addTab}
 			>
 				<Plus class="size-4" />
 			</button>
