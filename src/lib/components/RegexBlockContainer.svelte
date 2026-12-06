@@ -87,7 +87,7 @@
 	<Group>
 		<Label>{item.name}</Label>
 		<Separator />
-		<Item onclick={() => gate.run(() => consumer().rename(item.uuid))}><SquarePen />Rename</Item>
+		<Item onclick={() => consumer().rename(item.uuid)}><SquarePen />Rename</Item>
 		<Item onclick={() => consumer().close(item.uuid)}><X />Close</Item>
 	</Group>
 	<Separator />
