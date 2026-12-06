@@ -24,38 +24,41 @@ class _BlocklyDataConsumer extends IDataConsumer<BlocklyWorkspaceData, Blockly.W
 
   override create (
     name: string = "Workspace",
-    data: string = _BlocklyDataConsumer.DefaultData
+    data: string = _BlocklyDataConsumer.DefaultData,
+    uuid?: string
   ): BlocklyWorkspaceData {
     if ( !this.UniqueNameChecker( name ) ) {
       name = `${ name } (${ this._data.length + 1 })`;
     }
-    var workspaceData = new BlocklyWorkspaceData( name, data );
+    var workspaceData = new BlocklyWorkspaceData( name, data, uuid );
     workspaceData.index = this._data.length;
     this._data.push( workspaceData );
     return workspaceData;
   }
 
+  protected override serializeWorkspace (): string {
+    return JSON.stringify( Blockly.serialization.workspaces.save( this._workspace! ) );
+  }
+
+  protected override restoreWorkspace ( data: string ): void {
+    this._workspace!.clear();
+    Blockly.serialization.workspaces.load( JSON.parse( data ), this._workspace! );
+  }
+
   override activate ( uuid: string ): BlocklyWorkspaceData {
-    Blockly.serialization.workspaces.save( this._workspace! );
-
-
     if ( this.isDirty() ) {
-      this.writeData( this.activeUUID, { data: JSON.stringify( Blockly.serialization.workspaces.save( this._workspace! ) ) } )
+      this.writeData( this.activeUUID, { data: this.serializeWorkspace() } )
     }
 
     var r = super.activate( uuid );
-
-    Blockly.serialization.workspaces.load( JSON.parse( r.data ), this._workspace! );
+    this.restoreWorkspace( r.data );
 
     return r;
   }
 
-
-  UniqueNameChecker ( name: string ): boolean {
-    return !this._data.some( ( item ) => item.name === name );
-  }
-
-
+  // override isDirty () {
+  //   return this.getDataByUUID( this.activeUUID )?.data != this._workspace?.getValue()
+  // }
 }
 
 const BlocklyDataConsumer = new _BlocklyDataConsumer();

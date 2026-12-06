@@ -19,14 +19,23 @@ class _TestStringDataConsumer extends IDataConsumer<TextStringData, CodeMirrorEd
   }
   open ( uuid: string ) { }
 
+  protected override serializeWorkspace (): string {
+    return this._workspace?.getValue() ?? '';
+  }
+
+  protected override restoreWorkspace ( data: string ): void {
+    this._workspace?.setValue( data );
+  }
+
   override create (
     name: string = "Input",
-    data: string = _TestStringDataConsumer.DefaultData
+    data: string = _TestStringDataConsumer.DefaultData,
+    uuid?: string
   ): TextStringData {
     if ( !this.UniqueNameChecker( name ) ) {
       name = `${ name } (${ this._data.length + 1 })`;
     }
-    var workspaceData = new TextStringData( name, data );
+    var workspaceData = new TextStringData( name, data, uuid );
     workspaceData.index = this._data.length;
     this._data.push( workspaceData );
     return workspaceData;
@@ -35,11 +44,12 @@ class _TestStringDataConsumer extends IDataConsumer<TextStringData, CodeMirrorEd
   override activate ( uuid: string ): TextStringData {
 
     if ( this.isDirty() ) {
-      this.writeData( this.activeUUID, { data: this._workspace?.getValue() } )
+      console.log( "dirty" )
+      this.writeData( this.activeUUID, { data: this.serializeWorkspace() } )
     }
 
     var r = super.activate( uuid );
-    this._workspace?.setValue( r.data );
+    this.restoreWorkspace( r.data );
     console.log( this._workspace?.getValue() )
 
 
@@ -47,9 +57,7 @@ class _TestStringDataConsumer extends IDataConsumer<TextStringData, CodeMirrorEd
   }
 
 
-  UniqueNameChecker ( name: string ): boolean {
-    return !this._data.some( ( item ) => item.name === name );
-  }
+
 
   override isDirty () {
     return this.getDataByUUID( this.activeUUID )?.data != this._workspace?.getValue()

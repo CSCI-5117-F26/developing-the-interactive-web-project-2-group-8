@@ -1,7 +1,7 @@
 <script lang="ts">
 	import * as Blockly from 'blockly/core';
 
-	import { BlocklyEditor, Toolbox } from '#lib/components/blockly';
+	import { BlocklyEditor, Toolbox } from '#lib/components/blockly/index.ts';
 	import Separator from './ui/separator/separator.svelte';
 	import * as ContextMenu from '#lib/components/ui/context-menu/index.ts';
 
@@ -30,7 +30,7 @@
 		...props
 	}: RegexBlockProps = $props();
 
-	import { onMount, type Snippet } from 'svelte';
+	import { onDestroy, onMount, type Snippet } from 'svelte';
 	import Input from './ui/input/input.svelte';
 	import { Button } from './ui/button';
 	import { ClipboardCopy } from '@lucide/svelte';
@@ -47,14 +47,11 @@
 	};
 
 	onMount(() => {
-		BlocklyDataConsumer.workspace = workspace;
+		BlocklyDataConsumer.initializeWorkspace(workspace);
+	});
 
-		if (BlocklyDataConsumer._data.length === 0) {
-			var n = BlocklyDataConsumer.create('Workspace');
-			BlocklyDataConsumer.activate(n.uuid);
-		} else {
-			// BlocklyDataConsumer.reactivate(workspace);
-		}
+	onDestroy(() => {
+		BlocklyDataConsumer.detachWorkspace();
 	});
 
 	let options: Blockly.BlocklyOptions = {
@@ -100,7 +97,7 @@
 	<Group>
 		<Label>{item.name}</Label>
 		<Separator />
-		<Item onclick={() => gate.run(() => consumer().rename(item.uuid))}><SquarePen />Rename</Item>
+		<Item onclick={() => consumer().rename(item.uuid)}><SquarePen />Rename</Item>
 		<Item onclick={() => consumer().close(item.uuid)}><X />Close</Item>
 	</Group>
 	<Separator />

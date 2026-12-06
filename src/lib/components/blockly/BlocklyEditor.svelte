@@ -1,6 +1,7 @@
 <script lang="ts">
 	import * as Blockly from 'blockly';
 	import { onMount } from 'svelte';
+	import { BlocklyDataConsumer } from '#lib/dataTypes/BlocklyDataConsumer.svelte.ts';
 
 	import './Blocks';
 	import type { ClassValue } from 'svelte/elements';
@@ -110,6 +111,7 @@
 		return () => {
 			mounted = false;
 			window.removeEventListener('resize', resizeWorkspace);
+			BlocklyDataConsumer.detachWorkspace();
 			workspaceInstance?.dispose();
 		};
 	});
