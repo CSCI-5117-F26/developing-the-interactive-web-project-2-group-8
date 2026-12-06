@@ -50,12 +50,13 @@ class _BlocklyDataConsumer extends IDataConsumer<BlocklyWorkspaceData, Blockly.W
   }
 
   override activate ( uuid: string ): BlocklyWorkspaceData {
-    if ( this.isDirty() ) {
-      this.writeData( this.activeUUID, { data: this.serializeWorkspace() } )
-    }
+    // If no editor attached (detached opened from the library), only track the active
+    // item. reactivate() loads it once the editor mounts.
+    if ( this._workspace && this.isDirty() ) this.flushWorkspace( this.activeUUID );
 
     var r = super.activate( uuid );
-    this.restoreWorkspace( r.data );
+
+    if ( this._workspace ) Blockly.serialization.workspaces.load( JSON.parse( r.data ), this._workspace );
 
     return r;
   }

@@ -31,7 +31,7 @@
 	}: RegexBlockProps = $props();
 
 	import { onMount, type Snippet } from 'svelte';
-	import { page } from '$app/state';
+	import { onNavigate } from '$app/navigation';
 	import Input from './ui/input/input.svelte';
 	import { Button } from './ui/button';
 	import { ClipboardCopy } from '@lucide/svelte';
@@ -53,18 +53,15 @@
 	};
 
 	onMount(() => {
-		// Tabs need to endure client-side navigation, so load active tab into this new workspace.
+		// Tabs live in BlocklyDataConsumer and survive navigation,
+		// so load the active tab into this new workspace.
 		BlocklyDataConsumer.reactivate(workspace);
+		if (BlocklyDataConsumer.isEmpty()) openDefaultTab();
+	});
 
-		// ?open=<id> opens a saved regex as a tab.
-		const openId = page.url.searchParams.get('open');
-		if (openId) {
-			BlocklyDataConsumer.open(openId).then((item) => {
-				if (!item && BlocklyDataConsumer.isEmpty()) openDefaultTab();
-			});
-		} else if (BlocklyDataConsumer.isEmpty()) {
-			openDefaultTab();
-		}
+	// Runs while the editor still exists, so the active tab keeps any unsaved edits.
+	onNavigate((navigation) => {
+		if (navigation.to?.route.id !== navigation.from?.route.id) BlocklyDataConsumer.detach();
 	});
 
 	let options: Blockly.BlocklyOptions = {
