@@ -30,6 +30,24 @@ regularExpressionGenerator.forBlock[ 'regex_definition' ] = function ( block: Bl
   return returnValue;
 }
 
+
+regularExpressionGenerator.forBlock[ 'regex_stub_def' ] = function ( block: Blockly.Block, generator: Blockly.CodeGenerator ) { return "" }
+
+regularExpressionGenerator.forBlock[ 'regex_stub_call' ] = function ( block: Blockly.Block, generator: Blockly.CodeGenerator ) {
+  const procedureId = ( block as Blockly.Block & { model?: { getId(): string } } ).model?.getId();
+  if ( !procedureId ) return "";
+
+  const definition = block.workspace.getAllBlocks( false ).find( ( candidate ) => {
+    const procedureBlock = candidate as Blockly.Block & { isProcedureDef?: () => boolean; getProcedureModel?: () => { getId(): string } | undefined };
+    return procedureBlock.isProcedureDef?.() &&
+      procedureBlock.getProcedureModel?.()?.getId() === procedureId;
+  } );
+  if ( !definition ) return "";
+
+  return generator.statementToCode( definition, 'capture' );
+}
+
+
 /* ----- Atoms ----- */
 regularExpressionGenerator.forBlock[ 'atom_character' ] = function ( block: Blockly.Block, generator: Blockly.CodeGenerator ) {
   var r = '';

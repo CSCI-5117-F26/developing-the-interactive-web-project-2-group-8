@@ -8,6 +8,7 @@
 	import { regularExpressionGenerator } from './BlockGenerator';
 	import { BlocklyRegexRenderer } from './plugins/CustomRenderer';
 	import { BlockDynamicConnection, GetPlugins, TokyoNightTheme } from '.';
+	import { proceduresFlyoutCallback } from './plugins/RegexProcedureToolbox';
 
 	let defaultOptions = {
 		grid: {
@@ -63,6 +64,8 @@
 				...{ ...defaultOptions, ...plugins, ...options }
 			});
 			workspaceInstance = workspace;
+
+			workspace.registerToolboxCategoryCallback('REGEX_PROCEDURE', proceduresFlyoutCallback);
 
 			const runCode = () => {
 				const code = regularExpressionGenerator.workspaceToCode(workspace);
