@@ -12,6 +12,7 @@ import { registerNegateBlocks as registerNegateBlocks } from "./plugins/NegateCo
 import { registerWrapBlock } from "./plugins/WrapBlockContextMenu";
 import * as BlockDynamicConnection from '@blockly/block-dynamic-connection';
 import { registerMakeCharacterAtom } from "./plugins/MakeCharacterAtom";
+import { BlocklyRegexRenderer } from "./plugins/CustomRenderer";
 
 // import '@blockly/continuous-toolbox';
 // import { ContinuousFlyout, ContinuousMetrics, ContinuousToolbox, registerContinuousToolbox } from '@blockly/continuous-toolbox';
@@ -21,15 +22,20 @@ import { registerMakeCharacterAtom } from "./plugins/MakeCharacterAtom";
 
 // registerContinuousToolbox();
 
-if ( Blockly.ContextMenuRegistry ) {
-  if ( !( Blockly.ContextMenuRegistry.registry.getItem( "negate" ) ) ) registerNegateBlocks();
-  if ( !( Blockly.ContextMenuRegistry.registry.getItem( "wrap" ) ) ) registerWrapBlock();
-  if ( !( Blockly.ContextMenuRegistry.registry.getItem( "makeAtom" ) ) ) registerMakeCharacterAtom();
-
-  Blockly.ContextMenuItems.registerCommentOptions();
-}
 
 export function GetPlugins () {
+
+  if ( Blockly.ContextMenuRegistry ) {
+    if ( !( Blockly.ContextMenuRegistry.registry.getItem( "negate" ) ) ) registerNegateBlocks();
+    if ( !( Blockly.ContextMenuRegistry.registry.getItem( "wrap" ) ) ) registerWrapBlock();
+    if ( !( Blockly.ContextMenuRegistry.registry.getItem( "makeAtom" ) ) ) registerMakeCharacterAtom();
+
+    Blockly.ContextMenuItems.registerCommentOptions();
+  }
+  if ( !Blockly.registry.hasItem( Blockly.registry.Type.RENDERER, 'regex_renderer' ) ) {
+    Blockly.blockRendering.register( 'regex_renderer', BlocklyRegexRenderer );
+  }
+
   return {
     connectionPreviewer:
       BlockDynamicConnection.decoratePreviewer(
@@ -37,6 +43,7 @@ export function GetPlugins () {
         // the default one.
         Blockly.InsertionMarkerPreviewer,
       ),
+    renderer: "regex_renderer",
     // ...FlagConnectionChecker,
     // flyoutsVerticalToolbox: 'ContinuousFlyout',
     // metricsManager: 'ContinuousMetrics',
