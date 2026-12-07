@@ -13,7 +13,7 @@
 	} from '#lib/components/ui/context-menu/index.ts';
 	import { Save, SavePen, SquarePen, Trash, Upload, X } from '@lucide/svelte';
 	import { TestStringDataConsumer } from '#lib/dataTypes/TestStringDataConsumer.svelte.ts';
-	import { onMount, type SvelteComponent } from 'svelte';
+	import { onDestroy, onMount, type SvelteComponent } from 'svelte';
 	import type { EditorView } from '@codemirror/view';
 	import { IData } from '#lib/dataTypes/IDataConsumer.svelte.ts';
 
@@ -22,24 +22,15 @@
 	type TokenViewerProps = {
 		regexInput: RegExp;
 		class?: ClassValue;
-		value: string;
 	};
-	let {
-		value = $bindable(''),
-		regexInput = $bindable(new RegExp('')),
-		...props
-	}: TokenViewerProps = $props();
+	let { regexInput = $bindable(new RegExp('')), ...props }: TokenViewerProps = $props();
 
 	onMount(() => {
-		TestStringDataConsumer.workspace = codeMirrorEditor;
+		TestStringDataConsumer.initializeWorkspace(codeMirrorEditor);
+	});
 
-		if (TestStringDataConsumer.isEmpty()) {
-			var n = TestStringDataConsumer.create();
-
-			// TestStringDataConsumer.activate(n.uuid);
-		} else {
-			// TestStringDataConsumer.reactivate();
-		}
+	onDestroy(() => {
+		TestStringDataConsumer.detachWorkspace();
 	});
 
 	let consumer = () => TestStringDataConsumer;

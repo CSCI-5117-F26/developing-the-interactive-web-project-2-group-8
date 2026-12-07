@@ -8,6 +8,7 @@
 	import { Plus } from '@lucide/svelte';
 	import type { IData, IDataConsumer } from '#lib/dataTypes/IDataConsumer.svelte.ts';
 	import type { Snippet } from 'svelte';
+	import RenamePopup from '../RenamePopup.svelte';
 
 	type DynamicTabBarProps = {
 		consumer: () => IDataConsumer<IData>;
@@ -42,16 +43,24 @@
 	function onDragEnd(event: any) {
 		if (event.canceled) consumer()._data = snapshot;
 	}
+
+	function addTab() {
+		const dataConsumer = consumer();
+		const item = dataConsumer.create();
+		dataConsumer.activate(item.uuid);
+	}
 </script>
 
 <svelte:window onpointerdown={closeContextMenuOnOutsidePointerDown} />
+
+<RenamePopup {consumer} />
 
 <Tooltip.Provider delayDuration={500}>
 	<Tooltip.Root disabled={openContextMenuId !== null}>
 		<div class="sticky top-0 z-10 flex w-full max-w-full min-w-0 items-center gap-2 bg-background">
 			<DragDropProvider {onDragStart} {onDragOver} {onDragEnd}>
 				<div
-					class="tab-scroll-container min-w-0 flex-1 overflow-x-scroll overflow-y-hidden scroll-auto"
+					class="tab-scroll-container min-w-0 flex-1 scroll-fade-x overflow-x-scroll overflow-y-hidden scroll-auto"
 				>
 					<div class="flex w-max flex-nowrap gap-2">
 						{#each consumer()._data as item, index (item)}
@@ -73,7 +82,7 @@
 			<button
 				type="button"
 				class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded text-foreground hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-				onclick={() => consumer().create()}
+				onclick={addTab}
 			>
 				<Plus class="size-4" />
 			</button>

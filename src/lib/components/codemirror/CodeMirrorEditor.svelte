@@ -25,13 +25,28 @@
 	export var codeMirror: SvelteComponent;
 
 	var value = $state('');
+	let editorView: EditorView | undefined;
 
 	export function getValue() {
-		return value;
+		return editorView?.state.doc.toString() ?? value;
 	}
 
 	export function setValue(s: string) {
 		value = s;
+
+		if (!editorView) return;
+
+		const currentValue = editorView.state.doc.toString();
+		if (currentValue !== s) {
+			editorView.dispatch({
+				changes: { from: 0, to: editorView.state.doc.length, insert: s }
+			});
+		}
+	}
+
+	function onEditorReady(view: EditorView) {
+		editorView = view;
+		setValue(value);
 	}
 
 	let searchExtension: Extension = search();
@@ -110,6 +125,7 @@
 	indentOnInput={false}
 	bracketMatching={false}
 	autocompletion={false}
+	onready={onEditorReady}
 	bind:this={codeMirror}
 	bind:value
 />

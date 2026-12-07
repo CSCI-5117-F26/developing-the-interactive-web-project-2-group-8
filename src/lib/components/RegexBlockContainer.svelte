@@ -1,7 +1,7 @@
 <script lang="ts">
 	import * as Blockly from 'blockly/core';
 
-	import { BlocklyEditor, Toolbox } from '#lib/components/blockly';
+	import { BlocklyEditor, Toolbox } from '#lib/components/blockly/index.ts';
 	import Separator from './ui/separator/separator.svelte';
 	import * as ContextMenu from '#lib/components/ui/context-menu/index.ts';
 
@@ -30,8 +30,7 @@
 		...props
 	}: RegexBlockProps = $props();
 
-	import { onMount, type Snippet } from 'svelte';
-	import { onNavigate } from '$app/navigation';
+	import { onDestroy, onMount, type Snippet } from 'svelte';
 	import Input from './ui/input/input.svelte';
 	import { Button } from './ui/button';
 	import { ClipboardCopy } from '@lucide/svelte';
@@ -47,21 +46,14 @@
 		toast('Copied to Clipboard!');
 	};
 
-	const openDefaultTab = () => {
-		var n = BlocklyDataConsumer.create('Workspace');
-		BlocklyDataConsumer.activate(n.uuid);
-	};
-
+	// Loads the active tab (possibly one the library just opened) into this editor.
 	onMount(() => {
-		// Tabs live in BlocklyDataConsumer and survive navigation,
-		// so load the active tab into this new workspace.
-		BlocklyDataConsumer.reactivate(workspace);
-		if (BlocklyDataConsumer.isEmpty()) openDefaultTab();
+		BlocklyDataConsumer.initializeWorkspace(workspace);
 	});
 
-	// Runs while the editor still exists, so the active tab keeps any unsaved edits.
-	onNavigate((navigation) => {
-		if (navigation.to?.route.id !== navigation.from?.route.id) BlocklyDataConsumer.detach();
+	// BlocklyEditor already detaches before disposing the workspace; this is a harmless no-op then.
+	onDestroy(() => {
+		BlocklyDataConsumer.detachWorkspace();
 	});
 
 	let options: Blockly.BlocklyOptions = {

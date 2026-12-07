@@ -13,10 +13,6 @@ class _BlocklyDataConsumer extends IDataConsumer<BlocklyWorkspaceData, Blockly.W
   ClassName = "Workspace";
   protected override itemType = 'regex' as const;
 
-  protected override captureWorkspace () {
-    return this._workspace ? JSON.stringify(Blockly.serialization.workspaces.save(this._workspace)) : undefined;
-  }
-
   index: number = 0;
 
 
@@ -34,30 +30,25 @@ class _BlocklyDataConsumer extends IDataConsumer<BlocklyWorkspaceData, Blockly.W
     if ( !this.UniqueNameChecker( name ) ) {
       name = `${ name } (${ this._data.length + 1 })`;
     }
-    var workspaceData = new BlocklyWorkspaceData(name, data, uuid);
+    var workspaceData = new BlocklyWorkspaceData( name, data, uuid );
     workspaceData.index = this._data.length;
     this._data.push( workspaceData );
     return workspaceData;
   }
 
-  override activate ( uuid: string ): BlocklyWorkspaceData {
-    // If no editor attached (detached opened from the library), only track the active
-    // item. reactivate() loads it once the editor mounts.
-    if (this._workspace && this.isDirty()) this.flushWorkspace(this.activeUUID);
-
-    var r = super.activate( uuid );
-
-    if (this._workspace) Blockly.serialization.workspaces.load(JSON.parse(r.data), this._workspace);
-
-    return r;
+  // Only called with an editor attached (see IDataConsumer.activate / saveActiveWorkspace).
+  protected override serializeWorkspace (): string {
+    return JSON.stringify( Blockly.serialization.workspaces.save( this._workspace! ) );
   }
 
-
-  UniqueNameChecker ( name: string ): boolean {
-    return !this._data.some( ( item ) => item.name === name );
+  protected override restoreWorkspace ( data: string ): void {
+    this._workspace!.clear();
+    Blockly.serialization.workspaces.load( JSON.parse( data ), this._workspace! );
   }
 
-
+  // override isDirty () {
+  //   return this.getDataByUUID( this.activeUUID )?.data != this._workspace?.getValue()
+  // }
 }
 
 const BlocklyDataConsumer = new _BlocklyDataConsumer();
