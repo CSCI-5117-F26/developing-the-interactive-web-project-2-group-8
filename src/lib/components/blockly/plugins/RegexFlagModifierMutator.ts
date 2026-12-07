@@ -7,7 +7,7 @@ const flagOptions: [ string, string ][] = [
   [ 'Multiline', 'm' ],
   [ 'Wildcard All', 's' ],
 ];
-const flagLabels: Record<RegexFlagModifierRow['flag'], string> = {
+const flagLabels: Record<RegexFlagModifierRow[ 'flag' ], string> = {
   i: 'Case-Insensitive',
   m: 'Multiline',
   s: 'Wildcard All',
@@ -63,6 +63,7 @@ Blockly.Blocks[ 'regex_flag_modifier_mutator_container' ] = {
     this.appendStatementInput( 'STACK' ).setCheck( MUTATOR_ITEM_CHECK );
     this.setColour( 225 );
     this.contextMenu = false;
+    this.setStyle( 'regex_def' )
   },
 };
 
@@ -75,6 +76,7 @@ Blockly.Blocks[ 'regex_flag_modifier_mutator_row' ] = {
     this.setNextStatement( true, MUTATOR_ITEM_CHECK );
     this.setColour( 225 );
     this.contextMenu = false;
+    this.setStyle( 'regex_def' )
   },
 };
 
