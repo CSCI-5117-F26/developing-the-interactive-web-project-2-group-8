@@ -1,6 +1,7 @@
 import * as Blockly from 'blockly';
 import { SingleAlphaFieldInput } from './plugins/SingleAlphaFieldInput';
 import { HexFieldInput } from './plugins/HexFieldInput';
+import * as BlocklySharedProcedures from '@blockly/block-shareable-procedures';
 
 /* TODO
   - character class.
@@ -36,6 +37,155 @@ Blockly.Blocks[ "regex_definition" ] = {
   }
 };
 
+
+type RegexProcedureBlock = Blockly.Block & {
+  model?: BlocklySharedProcedures.ObservableProcedureModel;
+  pendingProcedureId?: string;
+  doProcedureUpdate(): void;
+};
+
+Blockly.Blocks[ 'regex_stub_def' ] = {
+  init: function ( this: RegexProcedureBlock ) {
+    const name = Blockly.Procedures.findLegalName( 'stub', this );
+    this.model = new BlocklySharedProcedures.ObservableProcedureModel( this.workspace, name );
+    Blockly.Events.disable();
+    this.workspace.getProcedureMap().add( this.model );
+    Blockly.Events.enable();
+    this.appendDummyInput( 'label' )
+      .appendField( 'Stub', 'label' )
+      .appendField( new Blockly.FieldTextInput( name, function ( this: Blockly.FieldTextInput, newName: string ) {
+        const block = this.getSourceBlock() as RegexProcedureBlock | null;
+        if ( !block?.model ) return newName;
+        const legalName = Blockly.Procedures.findLegalName( newName.trim() || 'stub', block );
+        block.model.setName( legalName );
+        return legalName;
+      } ), 'NAME' )
+    this.appendStatementInput( 'capture' )
+      .setCheck( 'Atom' );
+    this.setStyle( "stub" )
+
+  },
+
+
+  destroy: function ( this: RegexProcedureBlock ) {
+    if ( this.isInsertionMarker() ) return;
+    if ( this.model ) {
+      this.workspace.getProcedureMap().delete( this.model.getId() );
+    }
+  },
+
+  doProcedureUpdate ( this: RegexProcedureBlock ) {
+    if ( this.model ) this.setFieldValue( this.model.getName(), 'NAME' );
+  },
+  getProcedureModel ( this: RegexProcedureBlock ) {
+    return this.model;
+  },
+
+  isProcedureDef () {
+    return true;
+  },
+
+  getVarModels () {
+    // If your procedure references variables
+    // then you should return those models here.
+    return [];
+  },
+
+
+  // When doFullSerialization is true, we should serialize the full state of
+  // the model.
+  saveExtraState ( this: RegexProcedureBlock, doFullSerialization: boolean ) {
+    const state = Object.create( null );
+    state[ 'procedureId' ] = this.model?.getId() ?? "";
+
+    if ( doFullSerialization ) {
+      state[ 'name' ] = this.model?.getName() ?? this.getFieldValue( 'NAME' );
+      state[ 'createNewModel' ] = true;
+    }
+
+    return state;
+  },
+
+  loadExtraState ( this: RegexProcedureBlock, state: { procedureId?: string; name?: string; createNewModel?: boolean } ) {
+    const id = state[ 'procedureId' ]
+    const map = this.workspace.getProcedureMap();
+
+    if ( id && map.has( id ) && !state[ 'createNewModel' ] ) {
+      if ( this.model ) map.delete( this.model.getId() );
+      this.model = map.get( id ) as BlocklySharedProcedures.ObservableProcedureModel;
+      this.doProcedureUpdate();
+      return;
+    }
+
+    if ( this.model && state[ 'name' ] ) {
+      this.model.setName( Blockly.Procedures.findLegalName( state[ 'name' ], this ) );
+    }
+    this.doProcedureUpdate();
+  },
+}
+
+Blockly.Blocks[ 'regex_stub_call' ] = {
+  init: function ( this: RegexProcedureBlock ) {
+    this.appendDummyInput( 'label' )
+      .appendField( 'Stub', 'label' )
+      .appendField( new Blockly.FieldTextInput( 'stub' ), 'NAME' )
+
+    this.setPreviousStatement( true, 'Atom' );
+    this.setNextStatement( true, 'Atom' );
+    this.setStyle( "stub" )
+
+  },
+  getProcedureModel ( this: RegexProcedureBlock ) {
+    return this.model;
+  },
+
+  doProcedureUpdate ( this: RegexProcedureBlock ) {
+    if ( this.model ) this.setFieldValue( this.model.getName(), 'NAME' );
+  },
+
+  isProcedureDef () {
+    return false;
+  },
+
+  getVarModels () {
+    // If your procedure references variables
+    // then you should return those models here.
+    return [];
+  },
+
+
+  saveExtraState ( this: RegexProcedureBlock ) {
+    return {
+      'procedureId': this.model?.getId() ?? this.pendingProcedureId ?? "",
+    };
+  },
+
+  loadExtraState ( this: RegexProcedureBlock, state: { procedureId?: string } ) {
+    this.pendingProcedureId = state[ 'procedureId' ] ?? "";
+    this.model = this.workspace.getProcedureMap()
+      .get( this.pendingProcedureId ) as BlocklySharedProcedures.ObservableProcedureModel | undefined;
+    this.doProcedureUpdate();
+  },
+
+  onchange ( this: RegexProcedureBlock, event: Blockly.Events.Abstract ) {
+    const procedureId = this.model?.getId() ?? this.pendingProcedureId;
+    if ( procedureId && this.workspace.getProcedureMap().has( procedureId ) ) {
+      this.model = this.workspace.getProcedureMap().get( procedureId ) as BlocklySharedProcedures.ObservableProcedureModel;
+      this.doProcedureUpdate();
+      return;
+    }
+    if ( procedureId && event.type === Blockly.Events.BLOCK_DELETE ) {
+      const deleteEvent = event as Blockly.Events.BlockDelete;
+      const deletedJson = deleteEvent.oldJson as
+        | { type?: string; extraState?: { procedureId?: string } }
+        | undefined;
+      if ( deletedJson?.type === 'regex_stub_def' &&
+        deletedJson.extraState?.procedureId === procedureId ) {
+        this.dispose();
+      }
+    }
+  }
+};
 
 /* ----- Atoms ----- */
 // Atoms are the most basic units of a regular expression. Each atom consumes zero 

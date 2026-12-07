@@ -45,4 +45,6 @@
 		<block type="flag_modern_unicode"></block>
 		<block type="flag_sticky"></block>
 	</category>
+
+	<category name="Stubs" custom="REGEX_PROCEDURE" categorystyle="stubs_category"></category>
 </xml>
