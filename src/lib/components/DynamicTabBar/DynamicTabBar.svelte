@@ -9,6 +9,8 @@
 	import type { IData, IDataConsumer } from '#lib/dataTypes/IDataConsumer.svelte.ts';
 	import type { Snippet } from 'svelte';
 	import RenamePopup from '../RenamePopup.svelte';
+	import SaveAsPopup from '../SaveAsPopup.svelte';
+	import DeletePopup from '../DeletePopup.svelte';
 
 	type DynamicTabBarProps = {
 		consumer: () => IDataConsumer<IData>;
@@ -54,6 +56,8 @@
 <svelte:window onpointerdown={closeContextMenuOnOutsidePointerDown} />
 
 <RenamePopup {consumer} />
+<SaveAsPopup {consumer} />
+<DeletePopup {consumer} />
 
 <Tooltip.Provider delayDuration={500}>
 	<Tooltip.Root disabled={openContextMenuId !== null}>

@@ -94,7 +94,8 @@ export class IDataConsumer<T extends IData, U = any> {
 	ClassName: string = '';
 
 	_data: T[] = $state( [] );
-	activeUUID: string = '';
+	// $state so the tab bar can highlight the active tab.
+	activeUUID: string = $state( '' );
 
 	popupState = $state<{
 		rename: boolean;
@@ -215,13 +216,7 @@ export class IDataConsumer<T extends IData, U = any> {
 
 	// Open the rename popup for a tab; the popup calls saveRename().
 	rename ( uuid: string ): void {
-		const item = this.getDataByUUID( uuid );
-		if ( !item ) {
-			throw new Error( `No item with uuid ${ uuid } found.` );
-		}
-
-		this.popupTarget = { uuid: item.uuid, name: item.name };
-		this.popupState.rename = true;
+		this.openPopup( 'rename', uuid );
 	}
 
 	// Rename the popup's target locally, and on the server if it exists there and we're logged in.
@@ -260,6 +255,26 @@ export class IDataConsumer<T extends IData, U = any> {
 		return true;
 	}
 
+	// Show one popup (rename / saveAs / delete) targeting a tab.
+	protected openPopup ( popup: keyof typeof this.popupState, uuid: string ): void {
+		const item = this.getDataByUUID( uuid );
+		if ( !item ) {
+			throw new Error( `No item with uuid ${ uuid } found.` );
+		}
+
+		this.closeAllPopups();
+		this.popupTarget = { uuid: item.uuid, name: item.name };
+		this.popupState[ popup ] = true;
+	}
+
+	// Resolve popup target tab and close the popup. Call before await.
+  // Closing dialog also clears popupTarget.
+	protected takePopupTarget (): T | undefined {
+		const item = this.popupTarget ? this.getDataByUUID( this.popupTarget.uuid ) : undefined;
+		this.closeAllPopups();
+		return item;
+	}
+
 	closeAllPopups (): void {
 		for ( const key of Object.keys( this.popupState ) as ( keyof typeof this.popupState )[] ) {
 			this.popupState[ key ] = false;
@@ -267,8 +282,24 @@ export class IDataConsumer<T extends IData, U = any> {
 		this.popupTarget = null;
 	}
 
+	// Close tab. If it was being viewed, switch to tab before (or after if first.
+  //  _data order is the on-screen order, since the tab bar reorders _data directly.
 	close ( uuid: string ) {
+		const index = this._data.findIndex( ( item ) => item.uuid === uuid );
+		if ( index === -1 ) return;
+
 		this._data = this._data.filter( ( item ) => item.uuid !== uuid );
+		if ( uuid !== this.activeUUID ) return;
+
+		// Clear first so activate() doesn't write the editor's contents into the closed tab.
+		this.activeUUID = '';
+		const next = this._data[ index - 1 ] ?? this._data[ index ];
+		if ( next ) {
+			this.activate( next.uuid );
+		} else if ( this._workspace ) {
+			// Last tab closed: give the open editor a fresh tab (initializeWorkspace does this on mount).
+			this.activate( this.create().uuid );
+		}
 	}
 
 	// Save onto the server: update the saved item, or create it on first save.
@@ -295,15 +326,18 @@ export class IDataConsumer<T extends IData, U = any> {
 	}
 
 	// Save a copy onto the server under a new id and name, open it in a new tab, and switch to it
-	// if the source was active.
-	// TODO: swap prompt() for a popup via popupState.saveAs, like rename.
-	async saveAs ( uuid: string, name?: string ): Promise<T | null> {
-		const item = this.getDataByUUID( uuid );
-		if ( !item ) return null;
-		if ( uuid === this.activeUUID ) this.saveActiveWorkspace();
+	// if the source was active. saveAs() opens SaveAsPopup, which calls confirmSaveAs().
+	saveAs ( uuid: string ): void {
+		this.openPopup( 'saveAs', uuid );
+	}
 
-		const newName = ( name ?? prompt( 'Save copy as:', `${ item.name } (copy)` ) )?.trim();
-		if ( !newName ) return null;
+	// Called by SaveAsPopup with the chosen name.
+	async confirmSaveAs ( name: string ): Promise<T | null> {
+		const item = this.takePopupTarget();
+		const newName = name.trim().slice( 0, 120 );
+		if ( !item || !newName ) return null;
+		if ( item.uuid === this.activeUUID ) this.saveActiveWorkspace();
+		const uuid = item.uuid;
 
 		const copy = this.create( newName, item.data );
 		try {
@@ -322,11 +356,16 @@ export class IDataConsumer<T extends IData, U = any> {
 	export ( uuid: string ) { }
 
 	// Delete the file from the server (if it exists there) and close its tab.
-	// TODO: swap confirm() for a popup via popupState.delete, like rename.
-	async delete ( uuid: string ): Promise<boolean> {
-		const item = this.getDataByUUID( uuid );
+	// delete() opens DeletePopup, which calls confirmDelete().
+	delete ( uuid: string ): void {
+		this.openPopup( 'delete', uuid );
+	}
+
+	// Called by DeletePopup once the user confirms.
+	async confirmDelete (): Promise<boolean> {
+		const item = this.takePopupTarget();
 		if ( !item ) return false;
-		if ( !confirm( `Delete "${ item.name }"? This cannot be undone.` ) ) return false;
+		const uuid = item.uuid;
 
 		try {
 			await apiRequest( 'DELETE', this.itemUrl( uuid ) );

@@ -26,6 +26,8 @@
 		tooltipsDisabled,
 		onContextMenuOpenChange
 	}: DraggableTabProps = $props();
+
+	let active = $derived(consumer().activeUUID === item.uuid);
 	const sortable = createSortable({
 		get id() {
 			return item;
@@ -62,7 +64,11 @@
 				<div
 					role="group"
 					aria-label={item.name}
-					class="flex h-8 w-38 cursor-pointer items-center gap-2 rounded bg-tab px-1 select-none"
+					aria-current={active ? 'page' : undefined}
+					class={[
+						'flex h-8 w-38 cursor-pointer items-center gap-2 rounded px-1 transition-colors select-none',
+						active ? 'bg-tab-active ring-1 ring-ring ring-inset' : 'bg-tab'
+					]}
 					onclick={() => consumer().activate(item.uuid)}
 					{@attach sortable.attach}
 				>
