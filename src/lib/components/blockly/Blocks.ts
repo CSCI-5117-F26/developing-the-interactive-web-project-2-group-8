@@ -1,6 +1,12 @@
 import * as Blockly from 'blockly';
 import { SingleAlphaFieldInput } from './plugins/SingleAlphaFieldInput';
 import { HexFieldInput } from './plugins/HexFieldInput';
+import {
+  isValidUnicodePropertyValue,
+  syncUnicodePropertyValueInput,
+  UnicodePropertyFieldInput,
+  UnicodePropertyValueFieldInput
+} from './plugins/UnicodeProperties';
 import * as BlocklySharedProcedures from '@blockly/block-shareable-procedures';
 
 /* TODO
@@ -41,7 +47,7 @@ Blockly.Blocks[ "regex_definition" ] = {
 type RegexProcedureBlock = Blockly.Block & {
   model?: BlocklySharedProcedures.ObservableProcedureModel;
   pendingProcedureId?: string;
-  doProcedureUpdate(): void;
+  doProcedureUpdate (): void;
 };
 
 Blockly.Blocks[ 'regex_stub_def' ] = {
@@ -1033,6 +1039,37 @@ Blockly.Blocks[ 'character_unicode' ] = {
   }
 }
 
+Blockly.Blocks[ 'character_unicode_property' ] = {
+  init: function () {
+    this.appendDummyInput( 'label' )
+      .appendField( 'Unicode Property', 'label' )
+      .appendField( new UnicodePropertyFieldInput( 'Alphabetic' ), 'property' );
+    this.appendDummyInput( 'value_input' )
+      .appendField( '=' )
+      .appendField( new UnicodePropertyValueFieldInput( 'Letter' ), 'property_value' )
+      .setVisible( false );
+    this.appendDummyInput( 'negate' )
+      .appendField( new Blockly.FieldCheckbox( false, this.validate.bind( this ) ), 'negate' )
+      .setVisible( false );
+    this.setInputsInline( true );
+    this.setOutput( true, 'Character' );
+    this.setTooltip( 'Enter a binary property or a General_Category, Script, or Script_Extensions property. Non-binary properties need a value.' );
+    this.setHelpUrl( '' );
+    this.setColour( 225 );
+    this.setStyle( "character" );
+  },
+  onchange: function ( this: Blockly.Block ) {
+    const property = this.getFieldValue( 'property' );
+    const showValueInput = syncUnicodePropertyValueInput( this );
+    const valueIsInvalid =
+      showValueInput && !isValidUnicodePropertyValue( property, this.getFieldValue( 'property_value' ) );
+    this.setWarningText( valueIsInvalid ? 'Enter a valid value for this Unicode property.' : null, 'unicode-property' );
+  },
+  validate: function ( this: Blockly.Block, newValue: string ) {
+    var n = newValue == "TRUE" ? "Not " : ""
+    this.getField( 'label' )!.setValue( `${ n }Unicode Property`, true )
+  }
+}
 
 
 export default Blockly.Blocks;

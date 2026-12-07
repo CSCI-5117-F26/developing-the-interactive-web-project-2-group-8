@@ -3,7 +3,7 @@ const assertion = [ "#f7768e", "#db7d8f", "#ffb7c5" ];
 const flags = [ "#7aa2f7", '#7e9ddc', '#afc6fa' ]
 const character = [ "#9ece6a", '#7a8e63', '#d2ff9f' ]
 const atom = [ "#73daca", '#7bc3b7', '#b8fff3' ]
-const stub = [ "#c49a5a", '#c49a5a', '#c49a5a' ]
+const stub = [ "#e4b369", '#d6a44e', '#ffdca0' ]
 
 
 
