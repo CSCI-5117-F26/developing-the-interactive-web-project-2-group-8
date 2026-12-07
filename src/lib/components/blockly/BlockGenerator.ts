@@ -1,10 +1,32 @@
 import * as Blockly from 'blockly';
+import {
+  isNonBinaryUnicodeProperty,
+  isValidUnicodePropertyName,
+  isValidUnicodePropertyValue
+} from './plugins/UnicodeProperties';
 
 export const regularExpressionGenerator = new Blockly.Generator( 'RegEx' );
 regularExpressionGenerator.INDENT = '';
 const Order = {
   ATOMIC: 0,
 };
+
+export function workspaceToRegexCode( workspace: Blockly.Workspace ) {
+  regularExpressionGenerator.init( workspace );
+  const code: string[] = [];
+
+  for ( const block of workspace.getTopBlocks( true ) ) {
+    if ( block.type !== 'regex_definition' ) continue;
+    const generated = regularExpressionGenerator.blockToCode( block );
+    const line = Array.isArray( generated ) ? generated[ 0 ] : generated;
+    if ( line ) code.push( line );
+  }
+
+  let result = regularExpressionGenerator.finish( code.join( '\n' ) );
+  result = result.replace( /^\s+\n/, '' );
+  result = result.replace( /\n\s+$/, '\n' );
+  return result.replace( /[ \t]+\n/g, '\n' );
+}
 
 regularExpressionGenerator.scrub_ = function ( block, code, thisOnly ) {
   const nextBlock = block.nextConnection && block.nextConnection.targetBlock();
@@ -34,11 +56,11 @@ regularExpressionGenerator.forBlock[ 'regex_definition' ] = function ( block: Bl
 regularExpressionGenerator.forBlock[ 'regex_stub_def' ] = function ( block: Blockly.Block, generator: Blockly.CodeGenerator ) { return "" }
 
 regularExpressionGenerator.forBlock[ 'regex_stub_call' ] = function ( block: Blockly.Block, generator: Blockly.CodeGenerator ) {
-  const procedureId = ( block as Blockly.Block & { model?: { getId(): string } } ).model?.getId();
+  const procedureId = ( block as Blockly.Block & { model?: { getId (): string } } ).model?.getId();
   if ( !procedureId ) return "";
 
   const definition = block.workspace.getAllBlocks( false ).find( ( candidate ) => {
-    const procedureBlock = candidate as Blockly.Block & { isProcedureDef?: () => boolean; getProcedureModel?: () => { getId(): string } | undefined };
+    const procedureBlock = candidate as Blockly.Block & { isProcedureDef?: () => boolean; getProcedureModel?: () => { getId (): string } | undefined };
     return procedureBlock.isProcedureDef?.() &&
       procedureBlock.getProcedureModel?.()?.getId() === procedureId;
   } );
@@ -184,5 +206,17 @@ regularExpressionGenerator.forBlock[ 'character_null' ] = ( block: Blockly.Block
 regularExpressionGenerator.forBlock[ 'character_control' ] = ( block: Blockly.Block ) => [ `\\c${ block.getFieldValue( 'cc' ) }`, Order.ATOMIC ];
 regularExpressionGenerator.forBlock[ 'character_hex' ] = ( block: Blockly.Block ) => [ `\\x${ block.getFieldValue( 'h' ) }`, Order.ATOMIC ];
 regularExpressionGenerator.forBlock[ 'character_unicode' ] = ( block: Blockly.Block ) => [ `\\u${ block.getFieldValue( 'u' ) }`, Order.ATOMIC ];
+regularExpressionGenerator.forBlock[ 'character_unicode_property' ] = ( block: Blockly.Block ) => {
+  const propertyName = block.getFieldValue( 'property' )?.trim();
+  if ( !propertyName || !isValidUnicodePropertyName( propertyName ) ) return [ '', Order.ATOMIC ];
 
+  let property = propertyName;
+  if ( isNonBinaryUnicodeProperty( propertyName ) ) {
+    const value = block.getFieldValue( 'property_value' )?.trim();
+    if ( !isValidUnicodePropertyValue( propertyName, value ) ) return [ '', Order.ATOMIC ];
+    property = `${ propertyName }=${ value }`;
+  }
+
+  return [ `\\${ ( block.getFieldValue( 'negate' ) == "FALSE" ) ? "p" : "P" }{${ property }}`, Order.ATOMIC ];
+}
 export default regularExpressionGenerator;

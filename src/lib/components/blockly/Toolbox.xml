@@ -31,6 +31,7 @@
 		<block type="character_control"></block>
 		<block type="character_hex"></block>
 		<block type="character_unicode"></block>
+		<block type="character_unicode_property"></block>
 
 	</category>
 	<sep gap="8"></sep>
