@@ -123,7 +123,8 @@ export class IDataConsumer<T extends IData, U = any> {
   ClassName: string = '';
 
   _data: T[] = $state( [] );
-  activeUUID: string = '';
+  // $state so the tab bar can highlight the active tab.
+  activeUUID: string = $state( '' );
 
   popupState = $state<{
     rename: boolean;
@@ -229,85 +230,120 @@ export class IDataConsumer<T extends IData, U = any> {
     this.popupState.rename = true;
   }
 
-  saveRename ( name: string ): void {
-    const item = this.popupTarget
-      ? this.getDataByUUID( this.popupTarget.uuid )
-      : undefined;
-    if ( !item ) {
-      throw new Error( 'Cannot rename a tab that no longer exists.' );
-    }
-
-    const trimmedName = name.trim().slice( 0, 120 );
-    if ( !trimmedName ) {
-      throw new Error( 'A tab name cannot be empty.' );
-    }
+  // Open the rename popup for a tab; the popup calls saveRename().
+  rename ( uuid: string ): void {
+    this.openPopup( 'rename', uuid );
+  }
 
     item.name = trimmedName;
     this._data = [ ...this._data ];
-    this.closeAllPopups();
+this.closeAllPopups();
   }
 
-  closeAllPopups (): void {
-    for ( const key of Object.keys( this.popupState ) as ( keyof typeof this.popupState )[] ) {
-      this.popupState[ key ] = false;
-    }
-    this.popupTarget = null;
+closeAllPopups(): void {
+  for ( const key of Object.keys( this.popupState ) as ( keyof typeof this.popupState )[] ) {
+  this.popupState[ key ] = false;
+}
+this.popupTarget = null;
   }
 
-  close ( uuid: string ) {
-    this._data = this._data.filter( ( item ) => item.uuid !== uuid );
+close( uuid: string ) {
+  this._data = this._data.filter( ( item ) => item.uuid !== uuid );
+}
+
+// Save onto the server
+save( uuid: string ) { }
+
+	// Show one popup (rename / saveAs / delete) targeting a tab.
+	protected openPopup( popup: keyof typeof this.popupState, uuid: string ): void {
+  const item = this.getDataByUUID( uuid );
+  if ( !item ) {
+    throw new Error( `No item with uuid ${ uuid } found.` );
   }
 
-  // Save onto the server
-  save ( uuid: string ) { }
+		this.closeAllPopups();
+  this.popupTarget = { uuid: item.uuid, name: item.name };
+  this.popupState[ popup ] = true;
+}
 
-  // save onto the server under a different name
-  saveAs ( uuid: string ) { }
+	// Resolve popup target tab and close the popup. Call before await.
+  // Closing dialog also clears popupTarget.
+	protected takePopupTarget(): T | undefined {
+  const item = this.popupTarget ? this.getDataByUUID( this.popupTarget.uuid ) : undefined;
+  this.closeAllPopups();
+  return item;
+}
 
+closeAllPopups(): void {
+  for ( const key of Object.keys( this.popupState ) as ( keyof typeof this.popupState )[] ) {
+  this.popupState[ key ] = false;
+}
+this.popupTarget = null;
+	}
+
+// Close tab. If it was being viewed, switch to tab before (or after if first.
+//  _data order is the on-screen order, since the tab bar reorders _data directly.
+close( uuid: string ) {
+  const index = this._data.findIndex( ( item ) => item.uuid === uuid );
+  if ( index === -1 ) return;
+
+  this._data = this._data.filter( ( item ) => item.uuid !== uuid );
+  if ( uuid !== this.activeUUID ) return;
+
+  // Clear first so activate() doesn't write the editor's contents into the closed tab.
+  this.activeUUID = '';
+  const next = this._data[ index - 1 ] ?? this._data[ index ];
+  if ( next ) {
+    this.activate( next.uuid );
+  } else if ( this._workspace ) {
+    // Last tab closed: give the open editor a fresh tab (initializeWorkspace does this on mount).
+    this.activate( this.create().uuid );
+  }
+}
 
   export ( uuid: string ) { }
 
-  // delete the file from the server.
-  delete ( uuid: string ) { }
+// delete the file from the server.
+delete ( uuid: string ) { }
 
-  // Load saved item from server into tab (same uuid, so later saves PATCH it) and activates it.
-  async open ( uuid: string ): Promise<T | null> {
-    if ( this.getDataByUUID( uuid ) ) return this.activate( uuid );
+// Save a copy onto the server under a new id and name, open it in a new tab, and switch to it
+// if the source was active. saveAs() opens SaveAsPopup, which calls confirmSaveAs().
+saveAs( uuid: string ): void {
+  this.openPopup( 'saveAs', uuid );
+}
 
-    try {
-      const res = await apiRequest( 'GET', this.itemUrl( uuid ) );
-      const saved: { id: string; name?: string; data?: string } = await res.json();
-      // undefined name/data fall back to the subclass's create() defaults.
-      const item = this.create( saved.name, saved.data, saved.id );
-      return this.activate( item.uuid );
-    } catch ( e ) {
-      reportError( 'open', e );
-      return null;
-    }
+	// Called by SaveAsPopup with the chosen name.
+	async confirmSaveAs( name: string ): Promise < T | null > {
+  const item = this.takePopupTarget();
+  const newName = name.trim().slice( 0, 120 );
+  if ( !item || !newName ) return null;
+if ( item.uuid === this.activeUUID ) this.saveActiveWorkspace();
+const uuid = item.uuid;
+
+create( name: string = "", data: string = IDataConsumer.DefaultData, uuid ?: string ): T {
+  throw new Error( "Method not implemented." );
+}
+
+activate( uuid: string ): T {
+  var item = this.getDataByUUID( uuid );
+  if ( !item ) {
+    throw new Error( `No item with uuid ${ uuid } found.` );
   }
+  this.activeUUID = uuid;
+  return item;
+}
 
-  create ( name: string = "", data: string = IDataConsumer.DefaultData, uuid?: string ): T {
-    throw new Error( "Method not implemented." );
-  }
+// Delete the file from the server (if it exists there) and close its tab.
+// delete() opens DeletePopup, which calls confirmDelete().
+delete ( uuid: string ): void {
+  this.openPopup( 'delete', uuid );
+}
 
-  activate ( uuid: string ): T {
-    var item = this.getDataByUUID( uuid );
-    if ( !item ) {
-      throw new Error( `No item with uuid ${ uuid } found.` );
-    }
-    this.activeUUID = uuid;
-    return item;
-  }
-
-  /**
-   * Detach from the editor before destroyed (nav away) => copy contents into
-   * the active item so unsaved edits survive, then drop reference.
-   * open() and activate() only update data, reactivate() loads the active item into the next editor.
-   */
-  detach () {
-    if (this.activeUUID) this.flushWorkspace(this.activeUUID);
-    this._workspace = null;
-  }
+	// Called by DeletePopup once the user confirms.
+	async confirmDelete(): Promise < boolean > {
+  const item = this.takePopupTarget();
+  if ( !item ) return false;
+  const uuid = item.uuid;
 
   /**
    * Reattach to a new mounted editor and load the active item into it.
