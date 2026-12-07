@@ -3,6 +3,7 @@
 		<block type="atom_character"></block>
 		<block type="atom_wildcard"></block>
 		<block type="atom_capturing_group"></block>
+		<block type="atom_flag_modifier"></block>
 		<block type="atom_named_capturing_group"></block>
 		<block type="atom_backreference"></block>
 		<block type="atom_named_backreference"></block>

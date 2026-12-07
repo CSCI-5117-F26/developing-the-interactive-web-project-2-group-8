@@ -7,6 +7,10 @@ import {
   UnicodePropertyFieldInput,
   UnicodePropertyValueFieldInput
 } from './plugins/UnicodeProperties';
+import {
+  applyRegexFlagModifierMutator,
+  getRegexFlagModifierRows
+} from './plugins/RegexFlagModifierMutator';
 import * as BlocklySharedProcedures from '@blockly/block-shareable-procedures';
 
 /* TODO
@@ -444,6 +448,34 @@ Blockly.Blocks[ "atom_capturing_group" ] = {
       this.setTooltip( 'Groups a subpattern, allowing you to apply a quantifier to the entire group or use disjunctions within it. It memorizes information about the subpattern match, so that you can refer back to it later with a backreference, or access the information through the match results' );
     }
   }
+};
+
+Blockly.Blocks[ 'atom_flag_modifier' ] = {
+  init: function () {
+    this.appendDummyInput( 'label' )
+      .appendField( 'Modifier' );
+    this.appendStatementInput( 'capture' )
+      .setCheck( 'Atom' )
+      .appendField( 'Pattern' );
+    this.setPreviousStatement( true, 'Atom' );
+    this.setNextStatement( true, 'Atom' );
+    this.setTooltip( 'Enable or disable i, m, and s flags for this pattern only.' );
+    this.setHelpUrl( '' );
+    this.setColour( 225 );
+    this.setStyle( 'atom' );
+    applyRegexFlagModifierMutator( this );
+  },
+  onchange: function ( this: Blockly.Block ) {
+    const rows = getRegexFlagModifierRows( this );
+    const flags = rows.map( ( row ) => row.flag );
+    const hasDuplicates = new Set( flags ).size !== flags.length;
+    const warning = rows.length === 0
+      ? 'Add at least one flag to enable or disable.'
+      : hasDuplicates
+        ? 'Each modifier flag can only appear once.'
+        : null;
+    this.setWarningText( warning, 'regex-flag-modifier' );
+  },
 };
 
 

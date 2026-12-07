@@ -4,6 +4,7 @@ import {
   isValidUnicodePropertyName,
   isValidUnicodePropertyValue
 } from './plugins/UnicodeProperties';
+import { getRegexFlagModifierRows } from './plugins/RegexFlagModifierMutator';
 
 export const regularExpressionGenerator = new Blockly.Generator( 'RegEx' );
 regularExpressionGenerator.INDENT = '';
@@ -11,7 +12,7 @@ const Order = {
   ATOMIC: 0,
 };
 
-export function workspaceToRegexCode( workspace: Blockly.Workspace ) {
+export function workspaceToRegexCode ( workspace: Blockly.Workspace ) {
   regularExpressionGenerator.init( workspace );
   const code: string[] = [];
 
@@ -138,6 +139,16 @@ regularExpressionGenerator.forBlock[ 'atom_character_class' ] = function ( block
 regularExpressionGenerator.forBlock[ 'atom_capturing_group' ] = function ( block: Blockly.Block, generator: Blockly.CodeGenerator ) {
   const capture = generator.statementToCode( block, 'capture' );
   return `(${ ( block.getFieldValue( 'negate' ) == "FALSE" ) ? "" : "?:" }${ capture })`;
+}
+
+regularExpressionGenerator.forBlock[ 'atom_flag_modifier' ] = function ( block: Blockly.Block, generator: Blockly.CodeGenerator ) {
+  const rows = getRegexFlagModifierRows( block );
+  const enabled = rows.filter( ( row ) => row.mode === 'enable' ).map( ( row ) => row.flag ).join( '' );
+  const disabled = rows.filter( ( row ) => row.mode === 'disable' ).map( ( row ) => row.flag ).join( '' );
+  const capture = generator.statementToCode( block, 'capture' );
+  const flags = `${ enabled }${ disabled }`;
+  if ( !flags || new Set( flags ).size !== flags.length ) return `(?:${ capture })`;
+  return `(?${ enabled }${ disabled ? `-${ disabled }` : '' }:${ capture })`;
 }
 
 regularExpressionGenerator.forBlock[ 'atom_named_capturing_group' ] = function ( block: Blockly.Block, generator: Blockly.CodeGenerator ) {

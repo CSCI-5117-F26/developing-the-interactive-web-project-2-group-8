@@ -11,10 +11,37 @@ const nonBinaryPropertyValues = new Map( [
   [ 'Script_Extensions', unicodeProperties.Script_Extensions ],
   [ 'scx', unicodeProperties.Script_Extensions ],
 ] );
+const propertyAbbreviations = [
+  'AHex', 'Alpha', 'Bidi_C', 'Bidi_M', 'CI', 'CWCF', 'CWCM', 'CWKCF', 'CWL', 'CWT', 'CWU',
+  'DI', 'Dep', 'Dia', 'Ext', 'Gr_Base', 'Gr_Ext', 'Hex', 'IDC', 'IDS', 'IDSB', 'IDST', 'Ideo',
+  'Join_C', 'LOE', 'NChar', 'Pat_Syn', 'Pat_WS', 'QMark', 'RI', 'SD', 'STerm', 'Term', 'UIdeo',
+  'VS', 'XIDC', 'XIDS', 'LC', 'Lu', 'Ll', 'Lt', 'Lm', 'Lo', 'Mn', 'Mc', 'Me', 'Nd', 'Nl',
+  'No', 'Pc', 'Pd', 'Ps', 'Pe', 'Pi', 'Pf', 'Po', 'Sm', 'Sc', 'Sk', 'So', 'Zs', 'Zl', 'Zp',
+  'Cc', 'Cf', 'Cs', 'Co', 'Cn',
+];
+const propertyValueAbbreviations = [
+  'Adlm', 'Arab', 'Armn', 'Beng', 'Bopo', 'Brah', 'Brai', 'Bugi', 'Buhd', 'Cans', 'Cari',
+  'Cham', 'Cher', 'Copt', 'Cprt', 'Cyrl', 'Deva', 'Dsrt', 'Ethi', 'Geor', 'Glag', 'Goth',
+  'Grek', 'Gujr', 'Guru', 'Hang', 'Hani', 'Hans', 'Hant', 'Hebr', 'Hira', 'Ital', 'Jpan',
+  'Kana', 'Knda', 'Khmr', 'Laoo', 'Latn', 'Lepc', 'Limb', 'Mlym', 'Mong', 'Mymr', 'Orya',
+  'Sinh', 'Syrc', 'Taml', 'Telu', 'Thaa', 'Thai', 'Tibt', 'Zinh', 'Zyyy', 'Zzzz',
+];
+
+function isValidUnicodePropertyExpression( expression: string ) {
+  try {
+    new RegExp( `\\p{${ expression }}`, 'u' );
+    return true;
+  } catch ( error ) {
+    if ( error instanceof SyntaxError ) return false;
+    throw error;
+  }
+}
+
 const propertySuggestions = [
   ...binaryProperties,
   ...generalCategories,
   ...nonBinaryPropertyValues.keys(),
+  ...propertyAbbreviations.filter( isValidUnicodePropertyExpression ),
 ].sort();
 const propertyDataListId = 'blockly-unicode-property-suggestions';
 const propertyValueDataListId = 'blockly-unicode-property-value-suggestions';
@@ -46,7 +73,12 @@ export function isValidUnicodePropertyName( property: string | null | undefined 
   const name = property?.trim();
   return Boolean(
     name &&
-    ( binaryProperties.has( name ) || generalCategories.has( name ) || nonBinaryPropertyValues.has( name ) ),
+    (
+      binaryProperties.has( name ) ||
+      generalCategories.has( name ) ||
+      nonBinaryPropertyValues.has( name ) ||
+      ( /^[A-Za-z0-9_]+$/.test( name ) && isValidUnicodePropertyExpression( name ) )
+    ),
   );
 }
 
@@ -57,7 +89,16 @@ export function isValidUnicodePropertyValue(
   const propertyName = property?.trim();
   const propertyValue = value?.trim();
   if ( !propertyName || !propertyValue ) return false;
-  return nonBinaryPropertyValues.get( propertyName )?.includes( propertyValue ) ?? false;
+  const isCanonicalValue = nonBinaryPropertyValues.get( propertyName )?.includes( propertyValue ) ?? false;
+  return isCanonicalValue || isValidUnicodePropertyExpression( `${ propertyName }=${ propertyValue }` );
+}
+
+function getPropertyValueSuggestions( property: string ) {
+  const canonicalValues = nonBinaryPropertyValues.get( property ) ?? [];
+  const aliases = propertyValueAbbreviations.filter(
+    ( value ) => isValidUnicodePropertyExpression( `${ property }=${ value }` ),
+  );
+  return [ ...canonicalValues, ...aliases ].sort();
 }
 
 export function syncUnicodePropertyValueInput( block: Blockly.Block ) {
@@ -115,7 +156,7 @@ export class UnicodePropertyValueFieldInput extends Blockly.FieldTextInput {
     showAutocomplete(
       this.htmlInput_,
       propertyValueDataListId,
-      nonBinaryPropertyValues.get( property ?? '' ) ?? [],
+      getPropertyValueSuggestions( property ?? '' ),
     );
   }
 }
