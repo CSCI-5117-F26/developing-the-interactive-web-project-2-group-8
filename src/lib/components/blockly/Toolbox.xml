@@ -3,6 +3,7 @@
 		<block type="atom_character"></block>
 		<block type="atom_wildcard"></block>
 		<block type="atom_capturing_group"></block>
+		<block type="atom_flag_modifier"></block>
 		<block type="atom_named_capturing_group"></block>
 		<block type="atom_backreference"></block>
 		<block type="atom_named_backreference"></block>
@@ -31,6 +32,7 @@
 		<block type="character_control"></block>
 		<block type="character_hex"></block>
 		<block type="character_unicode"></block>
+		<block type="character_unicode_property"></block>
 
 	</category>
 	<sep gap="8"></sep>
@@ -45,4 +47,6 @@
 		<block type="flag_modern_unicode"></block>
 		<block type="flag_sticky"></block>
 	</category>
+
+	<category name="Stubs" custom="REGEX_PROCEDURE" categorystyle="stubs_category"></category>
 </xml>

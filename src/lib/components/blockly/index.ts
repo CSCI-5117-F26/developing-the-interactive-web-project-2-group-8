@@ -12,6 +12,8 @@ import { registerNegateBlocks as registerNegateBlocks } from "./plugins/NegateCo
 import { registerWrapBlock } from "./plugins/WrapBlockContextMenu";
 import * as BlockDynamicConnection from '@blockly/block-dynamic-connection';
 import { registerMakeCharacterAtom } from "./plugins/MakeCharacterAtom";
+import * as BlocklySharedProcedures from '@blockly/block-shareable-procedures';
+
 
 // import '@blockly/continuous-toolbox';
 // import { ContinuousFlyout, ContinuousMetrics, ContinuousToolbox, registerContinuousToolbox } from '@blockly/continuous-toolbox';
@@ -26,10 +28,18 @@ if ( Blockly.ContextMenuRegistry ) {
   if ( !( Blockly.ContextMenuRegistry.registry.getItem( "wrap" ) ) ) registerWrapBlock();
   if ( !( Blockly.ContextMenuRegistry.registry.getItem( "makeAtom" ) ) ) registerMakeCharacterAtom();
 
+  // unregisterProcedureBlocks();
+  // Blockly.common.defineBlocks( blocks );
+
+  console.log( BlocklySharedProcedures )
+
   Blockly.ContextMenuItems.registerCommentOptions();
 }
 
 export function GetPlugins () {
+
+
+
   return {
     connectionPreviewer:
       BlockDynamicConnection.decoratePreviewer(

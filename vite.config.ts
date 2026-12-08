@@ -20,7 +20,7 @@ export default defineConfig( {
 
 	},
 	optimizeDeps: {
-		include: [ 'blockly/core', 'blockly/msg/en', '@blockly/continuous-toolbox', '@blockly/block-dynamic-connection' ],
+		include: [ 'blockly/core', 'blockly/msg/en', '@blockly/continuous-toolbox', '@blockly/block-dynamic-connection', '@blockly/block-shareable-procedures' ],
 		exclude: [ "svelte-codemirror-editor", "codemirror", "@codemirror/search", "@codemirror/view", "@codemirror/state" ],
 	},
 	css: {

@@ -3,6 +3,7 @@ const assertion = [ "#f7768e", "#db7d8f", "#ffb7c5" ];
 const flags = [ "#7aa2f7", '#7e9ddc', '#afc6fa' ]
 const character = [ "#9ece6a", '#7a8e63', '#d2ff9f' ]
 const atom = [ "#73daca", '#7bc3b7', '#b8fff3' ]
+const stub = [ "#e4b369", '#d6a44e', '#ffdca0' ]
 
 
 
@@ -13,7 +14,9 @@ const thm = {
     atom_category: { colour: atom[ 0 ] },
     assertion_category: { colour: assertion[ 0 ] },
     character_category: { colour: character[ 0 ] },
-    flags_category: { colour: flags[ 0 ] }
+    flags_category: { colour: flags[ 0 ] },
+    stubs_category: { colour: stub[ 0 ] }
+
   },
   blockStyles: {
     flag: {
@@ -35,6 +38,11 @@ const thm = {
       colourPrimary: atom[ 0 ],
       colourSecondary: atom[ 1 ],
       colourTertiary: atom[ 2 ],
+    },
+    stub: {
+      colourPrimary: stub[ 0 ],
+      colourSecondary: stub[ 1 ],
+      colourTertiary: stub[ 2 ],
     },
     regex_def: {
       colourPrimary: "#494c6f",

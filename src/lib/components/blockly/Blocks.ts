@@ -1,6 +1,17 @@
 import * as Blockly from 'blockly';
 import { SingleAlphaFieldInput } from './plugins/SingleAlphaFieldInput';
 import { HexFieldInput } from './plugins/HexFieldInput';
+import {
+  isValidUnicodePropertyValue,
+  syncUnicodePropertyValueInput,
+  UnicodePropertyFieldInput,
+  UnicodePropertyValueFieldInput
+} from './plugins/UnicodeProperties';
+import {
+  applyRegexFlagModifierMutator,
+  getRegexFlagModifierRows
+} from './plugins/RegexFlagModifierMutator';
+import * as BlocklySharedProcedures from '@blockly/block-shareable-procedures';
 
 /* TODO
   - character class.
@@ -36,6 +47,155 @@ Blockly.Blocks[ "regex_definition" ] = {
   }
 };
 
+
+type RegexProcedureBlock = Blockly.Block & {
+  model?: BlocklySharedProcedures.ObservableProcedureModel;
+  pendingProcedureId?: string;
+  doProcedureUpdate (): void;
+};
+
+Blockly.Blocks[ 'regex_stub_def' ] = {
+  init: function ( this: RegexProcedureBlock ) {
+    const name = Blockly.Procedures.findLegalName( 'stub', this );
+    this.model = new BlocklySharedProcedures.ObservableProcedureModel( this.workspace, name );
+    Blockly.Events.disable();
+    this.workspace.getProcedureMap().add( this.model );
+    Blockly.Events.enable();
+    this.appendDummyInput( 'label' )
+      .appendField( 'Stub', 'label' )
+      .appendField( new Blockly.FieldTextInput( name, function ( this: Blockly.FieldTextInput, newName: string ) {
+        const block = this.getSourceBlock() as RegexProcedureBlock | null;
+        if ( !block?.model ) return newName;
+        const legalName = Blockly.Procedures.findLegalName( newName.trim() || 'stub', block );
+        block.model.setName( legalName );
+        return legalName;
+      } ), 'NAME' )
+    this.appendStatementInput( 'capture' )
+      .setCheck( 'Atom' );
+    this.setStyle( "stub" )
+
+  },
+
+
+  destroy: function ( this: RegexProcedureBlock ) {
+    if ( this.isInsertionMarker() ) return;
+    if ( this.model ) {
+      this.workspace.getProcedureMap().delete( this.model.getId() );
+    }
+  },
+
+  doProcedureUpdate ( this: RegexProcedureBlock ) {
+    if ( this.model ) this.setFieldValue( this.model.getName(), 'NAME' );
+  },
+  getProcedureModel ( this: RegexProcedureBlock ) {
+    return this.model;
+  },
+
+  isProcedureDef () {
+    return true;
+  },
+
+  getVarModels () {
+    // If your procedure references variables
+    // then you should return those models here.
+    return [];
+  },
+
+
+  // When doFullSerialization is true, we should serialize the full state of
+  // the model.
+  saveExtraState ( this: RegexProcedureBlock, doFullSerialization: boolean ) {
+    const state = Object.create( null );
+    state[ 'procedureId' ] = this.model?.getId() ?? "";
+
+    if ( doFullSerialization ) {
+      state[ 'name' ] = this.model?.getName() ?? this.getFieldValue( 'NAME' );
+      state[ 'createNewModel' ] = true;
+    }
+
+    return state;
+  },
+
+  loadExtraState ( this: RegexProcedureBlock, state: { procedureId?: string; name?: string; createNewModel?: boolean } ) {
+    const id = state[ 'procedureId' ]
+    const map = this.workspace.getProcedureMap();
+
+    if ( id && map.has( id ) && !state[ 'createNewModel' ] ) {
+      if ( this.model ) map.delete( this.model.getId() );
+      this.model = map.get( id ) as BlocklySharedProcedures.ObservableProcedureModel;
+      this.doProcedureUpdate();
+      return;
+    }
+
+    if ( this.model && state[ 'name' ] ) {
+      this.model.setName( Blockly.Procedures.findLegalName( state[ 'name' ], this ) );
+    }
+    this.doProcedureUpdate();
+  },
+}
+
+Blockly.Blocks[ 'regex_stub_call' ] = {
+  init: function ( this: RegexProcedureBlock ) {
+    this.appendDummyInput( 'label' )
+      .appendField( 'Stub', 'label' )
+      .appendField( new Blockly.FieldTextInput( 'stub' ), 'NAME' )
+
+    this.setPreviousStatement( true, 'Atom' );
+    this.setNextStatement( true, 'Atom' );
+    this.setStyle( "stub" )
+
+  },
+  getProcedureModel ( this: RegexProcedureBlock ) {
+    return this.model;
+  },
+
+  doProcedureUpdate ( this: RegexProcedureBlock ) {
+    if ( this.model ) this.setFieldValue( this.model.getName(), 'NAME' );
+  },
+
+  isProcedureDef () {
+    return false;
+  },
+
+  getVarModels () {
+    // If your procedure references variables
+    // then you should return those models here.
+    return [];
+  },
+
+
+  saveExtraState ( this: RegexProcedureBlock ) {
+    return {
+      'procedureId': this.model?.getId() ?? this.pendingProcedureId ?? "",
+    };
+  },
+
+  loadExtraState ( this: RegexProcedureBlock, state: { procedureId?: string } ) {
+    this.pendingProcedureId = state[ 'procedureId' ] ?? "";
+    this.model = this.workspace.getProcedureMap()
+      .get( this.pendingProcedureId ) as BlocklySharedProcedures.ObservableProcedureModel | undefined;
+    this.doProcedureUpdate();
+  },
+
+  onchange ( this: RegexProcedureBlock, event: Blockly.Events.Abstract ) {
+    const procedureId = this.model?.getId() ?? this.pendingProcedureId;
+    if ( procedureId && this.workspace.getProcedureMap().has( procedureId ) ) {
+      this.model = this.workspace.getProcedureMap().get( procedureId ) as BlocklySharedProcedures.ObservableProcedureModel;
+      this.doProcedureUpdate();
+      return;
+    }
+    if ( procedureId && event.type === Blockly.Events.BLOCK_DELETE ) {
+      const deleteEvent = event as Blockly.Events.BlockDelete;
+      const deletedJson = deleteEvent.oldJson as
+        | { type?: string; extraState?: { procedureId?: string } }
+        | undefined;
+      if ( deletedJson?.type === 'regex_stub_def' &&
+        deletedJson.extraState?.procedureId === procedureId ) {
+        this.dispose();
+      }
+    }
+  }
+};
 
 /* ----- Atoms ----- */
 // Atoms are the most basic units of a regular expression. Each atom consumes zero 
@@ -288,6 +448,34 @@ Blockly.Blocks[ "atom_capturing_group" ] = {
       this.setTooltip( 'Groups a subpattern, allowing you to apply a quantifier to the entire group or use disjunctions within it. It memorizes information about the subpattern match, so that you can refer back to it later with a backreference, or access the information through the match results' );
     }
   }
+};
+
+Blockly.Blocks[ 'atom_flag_modifier' ] = {
+  init: function () {
+    this.appendDummyInput( 'label' )
+      .appendField( 'Modifier' );
+    this.appendStatementInput( 'capture' )
+      .setCheck( 'Atom' )
+      .appendField( 'Pattern' );
+    this.setPreviousStatement( true, 'Atom' );
+    this.setNextStatement( true, 'Atom' );
+    this.setTooltip( 'Enable or disable i, m, and s flags for this pattern only.' );
+    this.setHelpUrl( '' );
+    this.setColour( 225 );
+    this.setStyle( 'atom' );
+    applyRegexFlagModifierMutator( this );
+  },
+  onchange: function ( this: Blockly.Block ) {
+    const rows = getRegexFlagModifierRows( this );
+    const flags = rows.map( ( row ) => row.flag );
+    const hasDuplicates = new Set( flags ).size !== flags.length;
+    const warning = rows.length === 0
+      ? 'Add at least one flag to enable or disable.'
+      : hasDuplicates
+        ? 'Each modifier flag can only appear once.'
+        : null;
+    this.setWarningText( warning, 'regex-flag-modifier' );
+  },
 };
 
 
@@ -883,6 +1071,37 @@ Blockly.Blocks[ 'character_unicode' ] = {
   }
 }
 
+Blockly.Blocks[ 'character_unicode_property' ] = {
+  init: function () {
+    this.appendDummyInput( 'label' )
+      .appendField( 'Unicode Property', 'label' )
+      .appendField( new UnicodePropertyFieldInput( 'Alphabetic' ), 'property' );
+    this.appendDummyInput( 'value_input' )
+      .appendField( '=' )
+      .appendField( new UnicodePropertyValueFieldInput( 'Letter' ), 'property_value' )
+      .setVisible( false );
+    this.appendDummyInput( 'negate' )
+      .appendField( new Blockly.FieldCheckbox( false, this.validate.bind( this ) ), 'negate' )
+      .setVisible( false );
+    this.setInputsInline( true );
+    this.setOutput( true, 'Character' );
+    this.setTooltip( 'Enter a binary property or a General_Category, Script, or Script_Extensions property. Non-binary properties need a value.' );
+    this.setHelpUrl( '' );
+    this.setColour( 225 );
+    this.setStyle( "character" );
+  },
+  onchange: function ( this: Blockly.Block ) {
+    const property = this.getFieldValue( 'property' );
+    const showValueInput = syncUnicodePropertyValueInput( this );
+    const valueIsInvalid =
+      showValueInput && !isValidUnicodePropertyValue( property, this.getFieldValue( 'property_value' ) );
+    this.setWarningText( valueIsInvalid ? 'Enter a valid value for this Unicode property.' : null, 'unicode-property' );
+  },
+  validate: function ( this: Blockly.Block, newValue: string ) {
+    var n = newValue == "TRUE" ? "Not " : ""
+    this.getField( 'label' )!.setValue( `${ n }Unicode Property`, true )
+  }
+}
 
 
 export default Blockly.Blocks;

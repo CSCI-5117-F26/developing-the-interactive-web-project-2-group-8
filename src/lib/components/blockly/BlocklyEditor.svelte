@@ -5,9 +5,10 @@
 
 	import './Blocks';
 	import type { ClassValue } from 'svelte/elements';
-	import { regularExpressionGenerator } from './BlockGenerator';
+	import { workspaceToRegexCode } from './BlockGenerator';
 	import { BlocklyRegexRenderer } from './plugins/CustomRenderer';
 	import { BlockDynamicConnection, GetPlugins, TokyoNightTheme } from '.';
+	import { proceduresFlyoutCallback } from './plugins/RegexProcedureToolbox';
 
 	let defaultOptions = {
 		grid: {
@@ -64,8 +65,10 @@
 			});
 			workspaceInstance = workspace;
 
+			workspace.registerToolboxCategoryCallback('REGEX_PROCEDURE', proceduresFlyoutCallback);
+
 			const runCode = () => {
-				const code = regularExpressionGenerator.workspaceToCode(workspace);
+				const code = workspaceToRegexCode(workspace);
 
 				codeOutput = code;
 			};
