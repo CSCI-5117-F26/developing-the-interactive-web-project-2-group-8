@@ -18,7 +18,7 @@
 	};
 	let {
 		value = $bindable(''),
-		regexInput = $bindable(new RegExp('')),
+		regexInput = $bindable(),
 		...props
 	}: RichRegexTokenViewer = $props();
 
@@ -55,6 +55,13 @@
 		{ key: 'Shift-Enter', run: insertNewline }
 	];
 	let tokenHighlight = $derived.by(() => {
+		if (!regexInput) {
+			return {
+				extension: [],
+				error: null
+			};
+		}
+
 		try {
 			return {
 				extension: regexTokenHighlighter(regexInput),
@@ -65,10 +72,7 @@
 				throw error;
 			}
 
-			return {
-				extension: regexTokenHighlighter(new RegExp('')),
-				error: error.message
-			};
+			return { extension: [], error: error.message };
 		}
 	});
 
