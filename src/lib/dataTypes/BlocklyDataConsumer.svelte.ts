@@ -11,6 +11,7 @@ class _BlocklyDataConsumer extends IDataConsumer<BlocklyWorkspaceData, Blockly.W
     '{"blocks":{"languageVersion":0,"blocks":[{"type":"regex_definition","id":"6msleImMeqG;_uDgbQNB","x":10,"y":10,"deletable":false,"movable":false,"inputs":{"flags":{"block":{"type":"flag_global","id":"1iL9T[`E[hzs8[U:XKzV","next":{"block":{"type":"flag_multiline","id":"?Pmmd.*=g%^kl1lf86A7"}}}}}}]}}';
 
   ClassName = "Workspace";
+  protected override itemType = 'regex' as const;
 
   index: number = 0;
 
@@ -20,7 +21,6 @@ class _BlocklyDataConsumer extends IDataConsumer<BlocklyWorkspaceData, Blockly.W
     super();
   }
 
-  open ( uuid: string ) { }
 
   override create (
     name: string = "Workspace",
@@ -36,6 +36,7 @@ class _BlocklyDataConsumer extends IDataConsumer<BlocklyWorkspaceData, Blockly.W
     return workspaceData;
   }
 
+  // Only called with an editor attached (see IDataConsumer.activate / saveActiveWorkspace).
   protected override serializeWorkspace (): string {
     return JSON.stringify( Blockly.serialization.workspaces.save( this._workspace! ) );
   }
@@ -43,17 +44,6 @@ class _BlocklyDataConsumer extends IDataConsumer<BlocklyWorkspaceData, Blockly.W
   protected override restoreWorkspace ( data: string ): void {
     this._workspace!.clear();
     Blockly.serialization.workspaces.load( JSON.parse( data ), this._workspace! );
-  }
-
-  override activate ( uuid: string ): BlocklyWorkspaceData {
-    if ( this.isDirty() ) {
-      this.writeData( this.activeUUID, { data: this.serializeWorkspace() } )
-    }
-
-    var r = super.activate( uuid );
-    this.restoreWorkspace( r.data );
-
-    return r;
   }
 
   // override isDirty () {

@@ -1,0 +1,152 @@
+import { error, type RequestHandler } from '@sveltejs/kit';
+import { ObjectId } from 'mongodb';
+import { db } from '#lib/mongo.server.ts';
+import { MAX_LENGTH, readJsonBody, requireId, requireText } from '#lib/validation.server.ts';
+
+//All supported nested user document types.
+export const ITEM_FIELDS = {
+	regex: 'regex',
+	test_string: 'test_strings',
+	pipeline: 'pipelines'
+} as const;
+
+// Export type definitions for reuse in Data consumers.
+export type ItemType = keyof typeof ITEM_FIELDS;
+export type ItemField = (typeof ITEM_FIELDS)[ItemType];
+
+//Commonly saved data in MongoDB.
+//Timestamps are set server-side (BSON Dates, but ISO strings once JSON-serialized).
+//Optional because items saved before they were added don't have them.
+export type SavedItem = {
+	id: string;
+	name: string;
+	data: string;
+	created_at?: Date;
+	updated_at?: Date;
+};
+
+export type NewItem = Pick<SavedItem, 'id' | 'name' | 'data'>;
+
+//Definition of TS type for user document. PLEASE STOP COMPLAINING.
+type UserDoc = { _id: ObjectId } & Partial<Record<ItemField, SavedItem[]>>;
+
+//Cap size of blockly field. I beg. Please don't hit 16MB.
+export const MAX_DATA_LENGTH = 200_000;
+
+const users = () => db.collection<UserDoc>('user');
+
+//Define function to validate ItemType
+export function requireItemType(value: unknown): ItemType {
+	if (typeof value !== 'string' || !Object.hasOwn(ITEM_FIELDS, value)) {
+		error(400, `type must be one of: ${Object.keys(ITEM_FIELDS).join(', ')}`);
+	}
+	return value as ItemType;
+}
+
+//Validates presence of data, keeping whitespace.
+export function requireData(value: unknown, field = 'data'): string {
+	if (typeof value !== 'string') error(400, `${field} must be a string`);
+	if (value.length > MAX_DATA_LENGTH) {
+		error(400, `${field} must be at most ${MAX_DATA_LENGTH} characters`);
+	}
+	return value;
+}
+
+//Check if we have the logged-in user id as ObjectId.
+export function requireUserId(locals: App.Locals): ObjectId {
+	if (!locals.user) error(401, 'You must be logged in');
+	if (!ObjectId.isValid(locals.user.id)) error(400, 'Invalid user id');
+	return new ObjectId(locals.user.id);
+}
+
+//Actual create function. Takes type and saves it to proper collection of nested documents.
+export async function createItem(userId: ObjectId, type: ItemType, newItem: NewItem) {
+	const field = ITEM_FIELDS[type];
+	const now = new Date();
+	const item: SavedItem = { ...newItem, created_at: now, updated_at: now };
+	const result = await users().updateOne(
+		{ _id: userId, [`${field}.id`]: { $ne: item.id } },
+		{ $push: { [field]: item } } as never
+	);
+	if (result.matchedCount === 0) {
+		const userExists = await users().countDocuments({ _id: userId }, { limit: 1 });
+		if (!userExists) error(404, 'User not found');
+		error(409, `An item with id ${item.id} already exists`);
+	}
+	return item;
+}
+
+export type ItemSummary = { id: string; name: string; updated_at: Date | null };
+
+//Lists a user's items of one type, most recently updated first. Skips data (can be large).
+export async function listItems(userId: ObjectId, type: ItemType): Promise<ItemSummary[]> {
+	const field = ITEM_FIELDS[type];
+	const doc = await users().findOne(
+		{ _id: userId },
+		{ projection: { [`${field}.id`]: 1, [`${field}.name`]: 1, [`${field}.updated_at`]: 1 } }
+	);
+	return (doc?.[field] ?? [])
+		.map(({ id, name, updated_at }) => ({
+			id,
+			name: name ?? 'Untitled',
+			updated_at: updated_at ?? null
+		}))
+		.sort((a, b) => (b.updated_at?.getTime() ?? 0) - (a.updated_at?.getTime() ?? 0));
+}
+
+//GET / PATCH / DELETE handlers for one item in the given user-document array.
+export function itemHandlers(type: ItemType): Record<'GET' | 'PATCH' | 'DELETE', RequestHandler> {
+	const field = ITEM_FIELDS[type];
+
+	return {
+		GET: async ({ params, locals }) => {
+			const userId = requireUserId(locals);
+			const id = requireId(params.id);
+
+			const doc = await users().findOne(
+				{ _id: userId, [`${field}.id`]: id },
+				{ projection: { [`${field}.$`]: 1 } }
+			);
+			const item = doc?.[field]?.[0];
+			if (!item) error(404, 'Item not found');
+
+			return Response.json(item);
+		},
+
+		PATCH: async ({ params, locals, request }) => {
+			const userId = requireUserId(locals);
+			const id = requireId(params.id);
+			const body = await readJsonBody(request);
+
+			const set: Record<string, string | Date> = {};
+			if (body.name !== undefined) set[`${field}.$.name`] = requireText(body.name, 'name', MAX_LENGTH);
+			if (body.data !== undefined) set[`${field}.$.data`] = requireData(body.data);
+			if (Object.keys(set).length === 0) error(400, 'Provide name and/or data to update');
+			set[`${field}.$.updated_at`] = new Date();
+
+			const doc = await users().findOneAndUpdate(
+				{ _id: userId, [`${field}.id`]: id },
+				{ $set: set },
+				// Positional `.$` projection is disallowed with returnDocument 'after'; $elemMatch isn't.
+				{ returnDocument: 'after', projection: { [field]: { $elemMatch: { id } } } }
+			);
+			const item = doc?.[field]?.[0];
+			if (!item) error(404, 'Item not found');
+
+			return Response.json(item);
+		},
+
+		DELETE: async ({ params, locals }) => {
+			const userId = requireUserId(locals);
+			const id = requireId(params.id);
+
+			const result = await users().updateOne(
+				{ _id: userId, [`${field}.id`]: id },
+				{ $pull: { [field]: { id } } } as never
+			);
+			if (result.matchedCount === 0) error(404, 'Item not found');
+
+			return new Response(null, { status: 204 });
+		}
+	};
+}

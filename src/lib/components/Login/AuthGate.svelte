@@ -18,7 +18,7 @@
   import * as AlertDialog from "#lib/components/ui/alert-dialog/index.ts";
   import Login from "./Login.svelte";
 
-  type Action = () => void | Promise<void>;
+  type Action = () => unknown;
 
   const session = authClient.useSession();
   let open = $state(false);

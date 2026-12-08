@@ -46,10 +46,12 @@
 		toast('Copied to Clipboard!');
 	};
 
+	// Loads the active tab (possibly one the library just opened) into this editor.
 	onMount(() => {
 		BlocklyDataConsumer.initializeWorkspace(workspace);
 	});
 
+	// BlocklyEditor already detaches before disposing the workspace; this is a harmless no-op then.
 	onDestroy(() => {
 		BlocklyDataConsumer.detachWorkspace();
 	});
@@ -59,29 +61,6 @@
 	};
 
 	let consumer = () => BlocklyDataConsumer;
-
-	let saving = $state(false);
-
-	async function save() {
-		saving = true;
-		try {
-			const response = await fetch('/match', {
-				method: 'PATCH',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ expression: codeOutput })
-			});
-			if (!response.ok) {
-				const { message } = await response.json().catch(() => ({}));
-				toast.error(message ?? 'Could not save your regex.');
-				return;
-			}
-			toast.success('Regex saved!');
-		} catch {
-			toast.error('Could not reach the server.');
-		} finally {
-			saving = false;
-		}
-	}
 
 	let gate: AuthGate;
 </script>

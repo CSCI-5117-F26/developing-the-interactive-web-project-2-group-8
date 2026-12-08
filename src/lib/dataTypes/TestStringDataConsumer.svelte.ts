@@ -9,6 +9,7 @@ class _TestStringDataConsumer extends IDataConsumer<TextStringData, CodeMirrorEd
   static DefaultData = '';
 
   ClassName = "Input";
+  protected override itemType = 'test_string' as const;
 
   index: number = 0;
 
@@ -17,7 +18,6 @@ class _TestStringDataConsumer extends IDataConsumer<TextStringData, CodeMirrorEd
   constructor () {
     super();
   }
-  open ( uuid: string ) { }
 
   protected override serializeWorkspace (): string {
     return this._workspace?.getValue() ?? '';
@@ -40,24 +40,6 @@ class _TestStringDataConsumer extends IDataConsumer<TextStringData, CodeMirrorEd
     this._data.push( workspaceData );
     return workspaceData;
   }
-
-  override activate ( uuid: string ): TextStringData {
-
-    if ( this.isDirty() ) {
-      console.log( "dirty" )
-      this.writeData( this.activeUUID, { data: this.serializeWorkspace() } )
-    }
-
-    var r = super.activate( uuid );
-    this.restoreWorkspace( r.data );
-    console.log( this._workspace?.getValue() )
-
-
-    return r;
-  }
-
-
-
 
   override isDirty () {
     return this.getDataByUUID( this.activeUUID )?.data != this._workspace?.getValue()
