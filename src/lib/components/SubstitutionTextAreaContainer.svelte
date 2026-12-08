@@ -43,6 +43,9 @@
 </script>
 
 <div class="flex h-screen flex-col flex-nowrap p-3">
+	<!-- TODO: would be REALLY nice if this could be blockly as well.
+	https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/replace#specifying_a_string_as_the_replacement
+	 -->
 	<ButtonGroup class="w-full">
 		<Input
 			autocorrect={'off'}
@@ -51,7 +54,6 @@
 			placeholder="..."
 			bind:value={mod}
 		/>
-		<!-- <Button variant="outline" size="icon" onclick={copyToClip}><ClipboardCopy /></Button> -->
 	</ButtonGroup>
 	<Separator class="my-1"></Separator>
 

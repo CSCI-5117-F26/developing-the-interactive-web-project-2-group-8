@@ -3,7 +3,7 @@
 	import * as Blockly from 'blockly';
 	import * as Resizable from '#lib/components/ui/resizable/index.ts';
 	import RegexTokenTextAreaContainer from '#lib/components/RegexTokenTextAreaContainer.svelte';
-	import TextAreaWithInputModifierContainer from '#lib/components/TextAreaContainer.svelte';
+	import SubstitutionTextAreaContainer from '#lib/components/SubstitutionTextAreaContainer.svelte';
 	import Separator from '#lib/components/ui/separator/separator.svelte';
 	import Input from '#lib/components/ui/input/input.svelte';
 	import { ClipboardCopy } from '@lucide/svelte';
@@ -33,8 +33,43 @@
 	});
 
 	let modifier = (input: string, mod: string) => {
-		if (regexInput.global) return input.replaceAll(regexInput, mod);
-		else return input.replace(regexInput, mod);
+		const matches = regexInput.global
+			? [...input.matchAll(regexInput)]
+			: [input.match(regexInput)].filter((match): match is RegExpMatchArray => match !== null);
+
+		const extracted = matches.map((match) =>
+			mod.replace(/\$(\$|&|`|'|<[^>]+>|\d{1,2})/g, (token, specifier: string) => {
+				if (specifier === '$') return '$';
+				if (specifier === '&') return match[0];
+				if (specifier === '`') return input.slice(0, match.index ?? 0);
+				if (specifier === "'") {
+					return input.slice((match.index ?? 0) + match[0].length);
+				}
+
+				if (specifier.startsWith('<')) {
+					const name = specifier.slice(1, -1);
+					return match.groups && Object.hasOwn(match.groups, name)
+						? (match.groups[name] ?? '')
+						: token;
+				}
+
+				const groupNumber = Number(specifier);
+				if (groupNumber > 0 && groupNumber < match.length) {
+					return match[groupNumber] ?? '';
+				}
+
+				if (specifier.length === 2) {
+					const firstDigit = Number(specifier[0]);
+					if (firstDigit > 0 && firstDigit < match.length) {
+						return `${match[firstDigit] ?? ''}${specifier[1]}`;
+					}
+				}
+
+				return token;
+			})
+		);
+
+		return extracted.join('');
 	};
 
 	let r = () => {
@@ -52,7 +87,7 @@
 	</Resizable.Pane>
 	<Resizable.Handle withHandle />
 	<Resizable.Pane defaultSize={30}>
-		<TextAreaWithInputModifierContainer {modifier} bind:value></TextAreaWithInputModifierContainer>
+		<SubstitutionTextAreaContainer {modifier} bind:value></SubstitutionTextAreaContainer>
 	</Resizable.Pane>
 </Resizable.PaneGroup>
 

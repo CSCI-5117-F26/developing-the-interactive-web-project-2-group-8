@@ -3,7 +3,7 @@
 	import * as Blockly from 'blockly';
 	import * as Resizable from '#lib/components/ui/resizable/index.ts';
 	import RegexTokenTextAreaContainer from '#lib/components/RegexTokenTextAreaContainer.svelte';
-	import TextAreaWithInputModifierContainer from '#lib/components/TextAreaContainer.svelte';
+	import SubstitutionTextAreaContainer from '#lib/components/SubstitutionTextAreaContainer.svelte';
 	import Separator from '#lib/components/ui/separator/separator.svelte';
 	import Input from '#lib/components/ui/input/input.svelte';
 	import { ClipboardCopy } from '@lucide/svelte';
@@ -52,7 +52,7 @@
 	</Resizable.Pane>
 	<Resizable.Handle withHandle />
 	<Resizable.Pane defaultSize={30}>
-		<TextAreaWithInputModifierContainer {modifier} bind:value></TextAreaWithInputModifierContainer>
+		<SubstitutionTextAreaContainer {modifier} bind:value></SubstitutionTextAreaContainer>
 	</Resizable.Pane>
 </Resizable.PaneGroup>
 
