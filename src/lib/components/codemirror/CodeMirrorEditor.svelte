@@ -17,14 +17,14 @@
 		class?: ClassValue;
 	};
 	let {
-		// value = $bindable('asd'),
+		value = $bindable(''),
 		regexInput = $bindable(new RegExp('')),
 		...props
 	}: RichRegexTokenViewer = $props();
 
 	export var codeMirror: SvelteComponent;
 
-	var value = $state('');
+	// var value = $state('');
 	let editorView: EditorView | undefined;
 
 	export function getValue() {

@@ -20,10 +20,15 @@
 	var codeMirrorEditor: CodeMirrorEditor;
 
 	type TokenViewerProps = {
-		regexInput: RegExp;
+		regexInput?: RegExp;
+		value?: string;
 		class?: ClassValue;
 	};
-	let { regexInput = $bindable(new RegExp('')), ...props }: TokenViewerProps = $props();
+	let {
+		value = $bindable(''),
+		regexInput = $bindable(new RegExp('')),
+		...props
+	}: TokenViewerProps = $props();
 
 	onMount(() => {
 		TestStringDataConsumer.initializeWorkspace(codeMirrorEditor);
@@ -57,7 +62,7 @@
 <div class="flex h-screen flex-col flex-nowrap p-3">
 	<DynamicTabBar consumer={() => TestStringDataConsumer} {ContextMenuItems}></DynamicTabBar>
 	<Separator class="my-1"></Separator>
-	<CodeMirrorEditor bind:this={codeMirrorEditor} bind:regexInput></CodeMirrorEditor>
+	<CodeMirrorEditor bind:this={codeMirrorEditor} bind:regexInput bind:value></CodeMirrorEditor>
 </div>
 
 <style>

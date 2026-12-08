@@ -3,11 +3,17 @@
 	import * as Blockly from 'blockly';
 	import * as Resizable from '#lib/components/ui/resizable/index.ts';
 	import RegexTokenTextAreaContainer from '#lib/components/RegexTokenTextAreaContainer.svelte';
+	import TextAreaWithInputModifierContainer from '#lib/components/TextAreaContainer.svelte';
+	import Separator from '#lib/components/ui/separator/separator.svelte';
+	import Input from '#lib/components/ui/input/input.svelte';
+	import { ClipboardCopy } from '@lucide/svelte';
+	import ButtonGroup from '#lib/components/ui/button-group/button-group.svelte';
 
 	let { paneSize }: { paneSize: number } = $props();
 
 	let workspace: Blockly.WorkspaceSvg;
 	let codeOutput: string = $state('//');
+	let value: string = $state('');
 
 	let regexInput = $derived.by(() => {
 		try {
@@ -26,11 +32,15 @@
 		}
 	});
 
+	let modifier = (input: string, mod: string) => {
+		if (regexInput.global) return input.replaceAll(regexInput, mod);
+		else return input.replace(regexInput, mod);
+	};
+
 	let r = () => {
 		if (workspace) Blockly.svgResize(workspace);
 	};
 </script>
-
 
 <Resizable.PaneGroup direction="horizontal">
 	<Resizable.Pane class="min-w-0" onResize={r} defaultSize={40}>
@@ -38,13 +48,11 @@
 	</Resizable.Pane>
 	<Resizable.Handle withHandle />
 	<Resizable.Pane defaultSize={30}>
-		<RegexTokenTextAreaContainer bind:regexInput></RegexTokenTextAreaContainer>
+		<RegexTokenTextAreaContainer bind:regexInput bind:value></RegexTokenTextAreaContainer>
 	</Resizable.Pane>
 	<Resizable.Handle withHandle />
 	<Resizable.Pane defaultSize={30}>
-		<div class="flex h-full items-center justify-center p-6">
-			<span class="font-semibold">Text Area?</span>
-		</div>
+		<TextAreaWithInputModifierContainer {modifier} bind:value></TextAreaWithInputModifierContainer>
 	</Resizable.Pane>
 </Resizable.PaneGroup>
 
