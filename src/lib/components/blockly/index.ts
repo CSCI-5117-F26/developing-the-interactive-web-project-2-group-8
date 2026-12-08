@@ -11,8 +11,9 @@ import { pluginInfo as FlagConnectionChecker } from './plugins/FlagConnectionChe
 import { registerNegateBlocks as registerNegateBlocks } from './plugins/NegateContextMenu';
 import { registerWrapBlock } from './plugins/WrapBlockContextMenu';
 import * as BlockDynamicConnection from '@blockly/block-dynamic-connection';
-import { registerMakeCharacterAtom } from './plugins/MakeCharacterAtom';
+import { registerMakeCharacterAtom } from "./plugins/MakeCharacterAtom";
 import * as BlocklySharedProcedures from '@blockly/block-shareable-procedures';
+import { BlocklyRegexRenderer } from "./plugins/CustomRenderer";
 
 // import '@blockly/continuous-toolbox';
 // import { ContinuousFlyout, ContinuousMetrics, ContinuousToolbox, registerContinuousToolbox } from '@blockly/continuous-toolbox';
@@ -28,23 +29,33 @@ if (Blockly.ContextMenuRegistry) {
 	// unregisterProcedureBlocks();
 	// Blockly.common.defineBlocks( blocks );
 
-	if (browser) BlocklySharedProcedures.registerProcedureSerializer();
+  console.log( BlocklySharedProcedures )
 
-	Blockly.ContextMenuItems.registerCommentOptions();
+  Blockly.ContextMenuItems.registerCommentOptions();
+
+  if ( !Blockly.registry.hasItem( Blockly.registry.Type.RENDERER, 'regex_renderer' ) ) {
+    Blockly.blockRendering.register( 'regex_renderer', BlocklyRegexRenderer );
+  }
 }
 
-export function GetPlugins() {
-	return {
-		connectionPreviewer: BlockDynamicConnection.decoratePreviewer(
-			// Replace with a custom connection previewer, or remove to decorate
-			// the default one.
-			Blockly.InsertionMarkerPreviewer
-		)
-		// ...FlagConnectionChecker,
-		// flyoutsVerticalToolbox: 'ContinuousFlyout',
-		// metricsManager: 'ContinuousMetrics',
-		// toolbox: 'ContinuousToolbox'
-	};
+export function GetPlugins () {
+
+
+
+  return {
+    connectionPreviewer:
+      BlockDynamicConnection.decoratePreviewer(
+        // Replace with a custom connection previewer, or remove to decorate
+        // the default one.
+        Blockly.InsertionMarkerPreviewer,
+      ),
+    renderer: "regex_renderer",
+    // ...FlagConnectionChecker,
+    // flyoutsVerticalToolbox: 'ContinuousFlyout',
+    // metricsManager: 'ContinuousMetrics',
+    // toolbox: 'ContinuousToolbox'
+  }
+
 }
 
 export { BlockDynamicConnection, TokyoNightTheme, BlocklyEditor, Toolbox };

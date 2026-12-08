@@ -103,10 +103,7 @@
 
 			const editor = Blockly.inject('blockly-editor', {
 				// put in default values, if they were not defined.
-				...defaultOptions,
-				plugins,
-				...options,
-				theme: options.theme ?? blocklyTheme
+				...{ ...defaultOptions, ...plugins, ...options }
 			});
 			workspace = editor;
 			workspaceInstance = editor;
