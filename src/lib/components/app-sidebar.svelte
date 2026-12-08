@@ -17,6 +17,7 @@
 	import type { Component } from 'svelte';
 	import SidebarGroup from './ui/sidebar/sidebar-group.svelte';
 	import { Header } from './ui/sheet';
+	import AccountInfo from './Account/AccountInfo.svelte';
 	import type { SidebarMenuButtonVariant } from './ui/sidebar/sidebar-menu-button.svelte';
 	import { authClient } from '#lib/auth.client.ts';
 	import { Button } from './ui/button';
@@ -94,12 +95,12 @@
 	<Sidebar.Footer>
 		<Sidebar.Menu>
 			<Sidebar.MenuItem>
-				<Sidebar.MenuButton onclick={() => $session?.data?.user ? null : goto(resolve('/')) }>
-					<User /> {$session?.data?.user?.name || 'Login'}
-				</Sidebar.MenuButton>
 				{#if $session?.data?.user}
-					<Sidebar.MenuButton>
-						<Button onclick={signOut}> Logout </Button>
+					<AccountInfo {session} />
+
+				{:else}
+					<Sidebar.MenuButton onclick={() => goto(resolve("/"))}>
+						<User /> Login
 					</Sidebar.MenuButton>
 				{/if}
 			</Sidebar.MenuItem>
