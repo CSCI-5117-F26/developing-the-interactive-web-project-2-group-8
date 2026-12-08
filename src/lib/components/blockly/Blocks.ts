@@ -742,16 +742,25 @@ Blockly.Blocks['atom_quantifier'] = {
 				inp.appendField(mn, 'mn');
 				break;
 
-			case 'BT':
-				inp.appendField(mn, 'mn').appendField('and', 'and_lbl').appendField(mx, 'mx');
-				break;
-		}
-	}
-};
+    switch ( newValue ) {
+      case "ZOM":
+      case "OOM":
+      case "OPT":
+        break;
 
-// TODO MODIFIER
+      case "ATL":
+      case "EX":
+        inp.appendField( mn, 'mn' );
+        break;
 
-// TODO UNICODE CLASS SHIT
+      case "BT":
+        inp.appendField( mn, 'mn' )
+          .appendField( 'and', 'and_lbl' )
+          .appendField( mx, 'mx' );
+        break;
+    }
+  }
+}
 
 /* ----- Flags ----- */
 // Flags are special parameters that can change the way a regular expression is interpreted
