@@ -749,13 +749,6 @@ Blockly.Blocks[ 'atom_quantifier' ] = {
   }
 }
 
-
-// TODO MODIFIER
-
-
-// TODO UNICODE CLASS SHIT
-
-
 /* ----- Flags ----- */
 // Flags are special parameters that can change the way a regular expression is interpreted 
 // or the way it interacts with the input text. Each flag corresponds to one accessor property 

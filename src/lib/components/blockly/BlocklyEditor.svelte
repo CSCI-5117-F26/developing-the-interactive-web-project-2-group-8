@@ -61,7 +61,13 @@
 
 			workspace = Blockly.inject('blockly-editor', {
 				// put in default values, if they were not defined.
-				...{ ...defaultOptions, ...plugins, ...options }
+				...defaultOptions,
+				...plugins,
+				...options,
+				plugins: {
+					...plugins.plugins,
+					...options.plugins
+				}
 			});
 			workspaceInstance = workspace;
 

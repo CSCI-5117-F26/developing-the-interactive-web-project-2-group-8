@@ -45,12 +45,14 @@ export function GetPlugins () {
 
 
   return {
-    connectionPreviewer:
-      BlockDynamicConnection.decoratePreviewer(
-        // Replace with a custom connection previewer, or remove to decorate
-        // the default one.
-        Blockly.InsertionMarkerPreviewer,
-      ),
+    plugins: {
+      connectionPreviewer:
+        BlockDynamicConnection.decoratePreviewer(
+          // Replace with a custom connection previewer, or remove to decorate
+          // the default one.
+          Blockly.InsertionMarkerPreviewer,
+        )
+    },
     renderer: "regex_renderer",
     // ...FlagConnectionChecker,
     // flyoutsVerticalToolbox: 'ContinuousFlyout',
