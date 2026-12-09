@@ -1,5 +1,6 @@
 <script lang="ts">
 	import './layout.css';
+	import manifest from '#lib/assets/manifest.json?url';
 	import favicon from '#lib/assets/favicon.svg';
 	import type { LayoutProps } from './$types';
 
@@ -15,6 +16,7 @@
 </script>
 
 <svelte:head>
+	<link rel="manifest" href={manifest} />
 	<title>RegExtra</title>
 	<link rel="icon" href={favicon} />
 </svelte:head>
