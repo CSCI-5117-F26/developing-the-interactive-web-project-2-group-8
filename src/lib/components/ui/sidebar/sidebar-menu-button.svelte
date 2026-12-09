@@ -2,21 +2,21 @@
 	import { tv, type VariantProps } from 'tailwind-variants';
 
 	export const sidebarMenuButtonVariants = tv({
-		base: 'ring-sidebar-ring hover:bg-sidebar-accent hover:text-sidebar-accent-foreground active:bg-sidebar-accent active:text-sidebar-accent-foreground data-active:bg-sidebar-accent data-active:text-sidebar-accent-foreground data-open:hover:bg-sidebar-accent data-open:hover:text-sidebar-accent-foreground gap-2 rounded-md p-2 text-left text-sm transition-[width,height,padding] group-has-data-[sidebar=menu-action]/menu-item:pr-8 group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:p-2! focus-visible:ring-2 data-active:font-medium peer/menu-button group/menu-button flex w-full items-center overflow-hidden outline-hidden disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0 [&>span:last-child]:truncate',
+		base: 'ring-sidebar-ring hover:bg-sidebar-accent hover:text-sidebar-accent-foreground active:bg-sidebar-accent active:text-sidebar-accent-foreground data-active:bg-sidebar-accent data-active:text-sidebar-accent-foreground data-active:ring-2 data-active:ring-inset data-active:ring-sidebar-ring data-open:hover:bg-sidebar-accent data-open:hover:text-sidebar-accent-foreground gap-2 rounded-md p-2 text-left text-sm transition-[width,height,padding] group-has-data-[sidebar=menu-action]/menu-item:pr-8 group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:p-2! focus-visible:ring-2 data-active:font-medium peer/menu-button group/menu-button flex w-full items-center overflow-hidden outline-hidden disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0 [&>span:last-child]:truncate',
 		variants: {
 			variant: {
 				default: 'hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
 				outline:
 					'bg-background hover:bg-sidebar-accent hover:text-sidebar-accent-foreground shadow-[0_0_0_1px_var(--sidebar-border)] hover:shadow-[0_0_0_1px_var(--sidebar-accent)]',
-				red: 'bg-red-500 hover:bg-red-600 active:bg-red-400 stroke-red-400 active:stroke-red-500 text-red-400 hover:text-red-400 active:text-red-500',
+				red: 'bg-red-500 hover:bg-red-600 active:bg-red-400 data-active:bg-red-500 data-active:ring-red-300 stroke-red-400 active:stroke-red-500 data-active:stroke-red-400 text-red-400 hover:text-red-400 active:text-red-500 data-active:text-red-400',
 				yellow:
-					'bg-yellow-500 hover:bg-yellow-600 active:bg-yellow-400 stroke-yellow-400 active:stroke-yellow-500 text-yellow-400 hover:text-yellow-400 active:text-yellow-500',
+					'bg-yellow-500 hover:bg-yellow-600 active:bg-yellow-400 data-active:bg-yellow-500 data-active:ring-yellow-200 stroke-yellow-400 active:stroke-yellow-500 data-active:stroke-yellow-400 text-yellow-400 hover:text-yellow-400 active:text-yellow-500 data-active:text-yellow-400',
 				green:
-					'bg-green-500 hover:bg-green-600 active:bg-green-400 stroke-green-400 active:stroke-green-500 text-green-400 hover:text-green-400 active:text-green-500',
-				cyan: 'bg-cyan-500 hover:bg-cyan-600 active:bg-cyan-400 stroke-cyan-400 active:stroke-cyan-500 text-cyan-400 hover:text-cyan-400 active:text-cyan-500',
-				blue: 'bg-blue-500 hover:bg-blue-600 active:bg-blue-400 stroke-blue-400 active:stroke-blue-500 text-blue-400 hover:text-blue-400 active:text-blue-500',
+					'bg-green-500 hover:bg-green-600 active:bg-green-400 data-active:bg-green-500 data-active:ring-green-300 stroke-green-400 active:stroke-green-500 data-active:stroke-green-400 text-green-400 hover:text-green-400 active:text-green-500 data-active:text-green-400',
+				cyan: 'bg-cyan-500 hover:bg-cyan-600 active:bg-cyan-400 data-active:bg-cyan-500 data-active:ring-cyan-300 stroke-cyan-400 active:stroke-cyan-500 data-active:stroke-cyan-400 text-cyan-400 hover:text-cyan-400 active:text-cyan-500 data-active:text-cyan-400',
+				blue: 'bg-blue-500 hover:bg-blue-600 active:bg-blue-400 data-active:bg-blue-500 data-active:ring-blue-300 stroke-blue-400 active:stroke-blue-500 data-active:stroke-blue-400 text-blue-400 hover:text-blue-400 active:text-blue-500 data-active:text-blue-400',
 				magenta:
-					'bg-magenta-500 hover:bg-magenta-600 active:bg-magenta-400  stroke-magenta-400 active:stroke-magenta-500 text-magenta-400 hover:text-magenta-400 active:text-magenta-500'
+					'bg-magenta-500 hover:bg-magenta-600 active:bg-magenta-400 data-active:bg-magenta-500 data-active:ring-magenta-300 stroke-magenta-400 active:stroke-magenta-500 data-active:stroke-magenta-400 text-magenta-400 hover:text-magenta-400 active:text-magenta-500 data-active:text-magenta-400'
 			},
 			size: {
 				default: 'h-8 text-sm',
