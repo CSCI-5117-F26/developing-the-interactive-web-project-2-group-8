@@ -1,6 +1,7 @@
 <script lang="ts">
 	import * as Sidebar from '#lib/components/ui/sidebar/index.ts';
 	import * as Tooltip from '#lib/components/ui/tooltip/index.ts';
+	import * as BottomNav from '#lib/components/ui/bottom-nav/index.ts';
 
 	import {
 		Funnel,
@@ -114,13 +115,14 @@
 			<!-- <Sidebar.GroupLabel>Application</Sidebar.GroupLabel> -->
 			<Sidebar.Menu>
 				{#each tools as tool (tool)}
-					{#if tool === 'separator'}
+					{#if tool === 'seperator'}
 						<Sidebar.Separator></Sidebar.Separator>
 					{:else}
 						<Sidebar.MenuItem>
 							<Sidebar.MenuButton
 								variant={tool.color}
-								class="max-md:min-h-11"
+								isActive={page.url.pathname === `/${tool.url}` ||
+									page.url.pathname.startsWith(`/${tool.url}/`)}
 								tooltipContent={tool.name}
 							>
 								{#snippet child({ props })}
@@ -169,6 +171,26 @@
 	</Sidebar.Footer>
 	<Sidebar.Rail />
 </Sidebar.Root>
+
+<BottomNav.Root class="order-2 mt-auto flex-none md:hidden">
+	{#each tools as tool (tool)}
+		{#if tool !== 'seperator'}
+			{@const Icon = tool.icon}
+			<BottomNav.Item href={tool.url} variant={tool.color}>
+				<Icon class="size-5 stroke-inherit" />
+				<span class="hidden sm:inline">{tool.name}</span>
+			</BottomNav.Item>
+		{/if}
+	{/each}
+	{#if $session?.data?.user}
+		<AccountInfo {session} bottomNav />
+	{:else}
+		<BottomNav.Item href={resolve('/')} variant="default">
+			<User class="size-5" />
+			<span class="hidden sm:inline">Login</span>
+		</BottomNav.Item>
+	{/if}
+</BottomNav.Root>
 
 <style>
 	a[data-themed-tool] {

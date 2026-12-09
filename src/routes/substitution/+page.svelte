@@ -1,8 +1,19 @@
 <script lang="ts">
-	import RegexEditorPanes from '#lib/components/RegexEditorPanes.svelte';
-	import SubstitutionTextAreaContainer from '#lib/components/SubstitutionTextAreaContainer.svelte';
+	import RegexBlockContainer from '#lib/components/RegexBlockContainer.svelte';
+	import * as Blockly from 'blockly';
+	import * as Resizable from '#lib/components/ui/resizable/index.ts';
+	import RegexTokenTextAreaContainer from '#lib/components/RegexTokenTextAreaContainer.svelte';
+	import { IsMobile } from '#lib/hooks/is-mobile.svelte.js';
+	import type { PaneAPI } from 'paneforge';
 
 	let { paneSize }: { paneSize: number } = $props();
+	const isMobile = new IsMobile();
+	let paneDirection: 'vertical' | 'horizontal' = $derived(
+		isMobile.current ? 'vertical' : 'horizontal'
+	);
+	let regexPane: PaneAPI | undefined = $state();
+	let inputPane: PaneAPI | undefined = $state();
+	let outputPane: PaneAPI | undefined = $state();
 
 	let codeOutput: string = $state('//');
 	let value: string = $state('');
@@ -30,8 +41,38 @@
 	};
 </script>
 
-<RegexEditorPanes bind:codeOutput bind:regexInput bind:value>
-	{#snippet output()}
-		<SubstitutionTextAreaContainer {modifier} bind:value />
-	{/snippet}
-</RegexEditorPanes>
+<Resizable.PaneGroup direction={paneDirection}>
+	<Resizable.Pane
+		bind:this={regexPane}
+		class="min-w-0"
+		onResize={r}
+		defaultSize={40}
+		collapsible
+		collapsedSize={0}
+	>
+		<RegexBlockContainer bind:workspace bind:codeOutput></RegexBlockContainer>
+	</Resizable.Pane>
+	<Resizable.Handle
+		withHandle
+		collapseBeforePane={regexPane}
+		collapseAfterPane={inputPane}
+		onPaneToggle={r}
+	/>
+	<Resizable.Pane bind:this={inputPane} defaultSize={30} collapsible collapsedSize={0}>
+		<RegexTokenTextAreaContainer bind:regexInput></RegexTokenTextAreaContainer>
+	</Resizable.Pane>
+	<Resizable.Handle
+		withHandle
+		collapseBeforePane={inputPane}
+		collapseAfterPane={outputPane}
+		onPaneToggle={r}
+	/>
+	<Resizable.Pane bind:this={outputPane} defaultSize={30} collapsible collapsedSize={0}>
+		<div class="flex h-full items-center justify-center p-6">
+			<span class="font-semibold">Text Area?</span>
+		</div>
+	</Resizable.Pane>
+</Resizable.PaneGroup>
+
+<style>
+</style>

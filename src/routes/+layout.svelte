@@ -17,8 +17,7 @@
 		type ThemeSettings
 	} from '#lib/themes.ts';
 	import { Toaster } from '../lib/components/ui/sonner';
-
-	const editorRoutes = new Set(['/match', '/substitution', '/extraction']);
+	import * as Tooltip from '#lib/components/ui/tooltip/index.ts';
 
 	let { children, data }: LayoutProps = $props();
 	let settings = $state(loadThemeSettings());
@@ -73,12 +72,9 @@
 </svelte:head>
 
 <Toaster />
-<ThemeSettingsPanel bind:open={themeSettingsOpen} {settings} onChange={updateThemeSettings} />
-{#if !data.showSidebar}
-	<Button class="absolute top-4 right-4" variant="outline" size="sm" onclick={openThemeSettings}>
-		Theme settings
-	</Button>
-	<main>
+<Sidebar.Provider open={false} class="h-svh flex-col md:h-auto md:min-h-svh md:flex-row">
+	<AppSidebar />
+	<main class="order-1 min-h-0 flex-1 overflow-y-auto md:order-none md:overflow-y-visible">
 		{@render children?.()}
 	</main>
 {:else}
@@ -100,5 +96,21 @@
 		flex-grow: 1;
 		min-width: 0;
 		overflow-x: clip;
+	}
+
+	@media (max-width: 767px) {
+		:global(html),
+		:global(body) {
+			height: 100%;
+			overflow: hidden;
+		}
+
+		main {
+			scrollbar-width: none;
+		}
+
+		main::-webkit-scrollbar {
+			display: none;
+		}
 	}
 </style>
