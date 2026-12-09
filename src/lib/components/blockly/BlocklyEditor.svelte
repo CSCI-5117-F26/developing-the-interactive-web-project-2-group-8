@@ -41,6 +41,7 @@
 		workspace = $bindable(),
 		...props
 	}: BlocklyProps = $props();
+	let editorContainer: HTMLDivElement;
 
 	const readTheme = getContext<(() => ActiveTheme) | undefined>(themeContext);
 	const defaultTheme = selectedTheme(defaultThemeSettings());
@@ -70,6 +71,21 @@
 
 	onMount(() => {
 		let mounted = true;
+		let workspaceInstance: Blockly.WorkspaceSvg | undefined;
+		let resizeFrame: number | undefined;
+
+		const resizeWorkspace = () => {
+			if (!workspaceInstance || resizeFrame !== undefined) return;
+			resizeFrame = requestAnimationFrame(() => {
+				resizeFrame = undefined;
+				if (workspaceInstance) Blockly.svgResize(workspaceInstance);
+			});
+		};
+		const resizeObserver = new ResizeObserver(resizeWorkspace);
+		resizeObserver.observe(editorContainer);
+		window.addEventListener('resize', resizeWorkspace);
+		window.addEventListener('orientationchange', resizeWorkspace);
+		window.visualViewport?.addEventListener('resize', resizeWorkspace);
 
 		/*
 			HATE. LET ME TELL YOU HOW MUCH I'VE COME TO HATE YOU 
@@ -138,10 +154,16 @@
 			};
 
 			Blockly.serialization.workspaces.load(startBlocks, workspace!);
+			resizeWorkspace();
 		})();
 
 		return () => {
 			mounted = false;
+			resizeObserver.disconnect();
+			window.removeEventListener('resize', resizeWorkspace);
+			window.removeEventListener('orientationchange', resizeWorkspace);
+			window.visualViewport?.removeEventListener('resize', resizeWorkspace);
+			if (resizeFrame !== undefined) cancelAnimationFrame(resizeFrame);
 			BlocklyDataConsumer.detachWorkspace();
 			workspaceInstance?.dispose();
 		};
@@ -149,15 +171,8 @@
 </script>
 
 <!-- We are under the assumption that we are going to only be using one instance of the editor per page -->
-<div class="blockly-editor-container flex h-full min-h-0 flex-col {props.class}">
-	{#if workspaceInstance?.getToolbox()}
-		<div class="shrink-0 pb-1 md:hidden">
-			<Button variant="outline" class="min-h-11" onclick={() => (categoriesOpen = !categoriesOpen)}>
-				{categoriesOpen ? 'Hide categories' : 'Categories'}
-			</Button>
-		</div>
-	{/if}
-	<div id="blockly-editor" class="min-h-0 flex-1"></div>
+<div bind:this={editorContainer} class="blockly-editor-container h-full {props.class}">
+	<div id="blockly-editor" class="h-full"></div>
 </div>
 
 <style>
