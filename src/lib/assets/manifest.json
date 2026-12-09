@@ -1,0 +1,39 @@
+{
+	"short_name": "RegExtra",
+	"name": "RegExtra",
+	"description": "Regular Expression Toolbox",
+	"categories": ["education", "productivity", "utilities", "development"],
+	"id": "RegExtra",
+	"icons": [],
+	"start_url": "/",
+	"display": "standalone",
+	"theme_color": "#22232e",
+	"background_color": "#1c1c23",
+
+	"shortcuts": [
+		{
+			"name": "Match",
+			"url": "/match"
+		},
+		{
+			"name": "Substitution",
+			"url": "/substitution"
+		},
+		{
+			"name": "Extraction",
+			"url": "/extraction"
+		},
+		{
+			"name": "Pipeline",
+			"url": "/pipeline"
+		},
+		{
+			"name": "Explore",
+			"url": "/explore"
+		},
+		{
+			"name": "My Library",
+			"url": "/library"
+		}
+	]
+}
