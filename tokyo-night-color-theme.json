@@ -38,7 +38,7 @@
 		"errorForeground": "#515670",
 		"widget.shadow": "#ffffff00",
 		"scrollbar.shadow": "#00000033",
-		"badge.background": "#7e83b230",
+		"badge.background": "#1c1e3130",
 		"badge.foreground": "#acb0d0",
 		"icon.foreground": "#787c99",
 		"settings.headerForeground": "#6183bb",

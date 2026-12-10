@@ -4,7 +4,12 @@
 	"description": "Regular Expression Toolbox",
 	"categories": ["education", "productivity", "utilities", "development"],
 	"id": "RegExtra",
-	"icons": [],
+	"icons": [
+		{
+			"src": "icon.svg",
+			"sizes": "any"
+		}
+	],
 	"start_url": "/",
 	"display": "standalone",
 	"theme_color": "#22232e",
