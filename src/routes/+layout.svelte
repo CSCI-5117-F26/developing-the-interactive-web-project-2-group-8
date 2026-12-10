@@ -1,7 +1,7 @@
 <script lang="ts">
 	import './layout.css';
 	import manifest from '#lib/assets/manifest.json?url';
-	import favicon from '#lib/assets/favicon.svg';
+	import favicon from '#lib/assets/icon.svg';
 	import type { LayoutProps } from './$types';
 
 	import * as Sidebar from '#lib/components/ui/sidebar/index.ts';

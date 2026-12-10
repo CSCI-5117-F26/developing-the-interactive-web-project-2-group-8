@@ -40,7 +40,6 @@
 	};
 </script>
 
-
 <Resizable.PaneGroup direction={paneDirection}>
 	<Resizable.Pane
 		bind:this={regexPane}
@@ -52,17 +51,11 @@
 	>
 		<RegexBlockContainer bind:workspace bind:codeOutput></RegexBlockContainer>
 	</Resizable.Pane>
-	<Resizable.Handle
-		withHandle
-		collapseBeforePane={regexPane}
-		collapseAfterPane={inputPane}
-		onPaneToggle={r}
-	/>
+	<Resizable.Handle collapseBeforePane={regexPane} collapseAfterPane={inputPane} onPaneToggle={r} />
 	<Resizable.Pane bind:this={inputPane} defaultSize={30} collapsible collapsedSize={0}>
 		<RegexTokenTextAreaContainer bind:regexInput></RegexTokenTextAreaContainer>
 	</Resizable.Pane>
 	<Resizable.Handle
-		withHandle
 		collapseBeforePane={inputPane}
 		collapseAfterPane={outputPane}
 		onPaneToggle={r}
