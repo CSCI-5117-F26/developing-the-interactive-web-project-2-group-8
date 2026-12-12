@@ -64,10 +64,9 @@ export async function createItem(userId: ObjectId, type: ItemType, newItem: NewI
 	const field = ITEM_FIELDS[type];
 	const now = new Date();
 	const item: SavedItem = { ...newItem, created_at: now, updated_at: now };
-	const result = await users().updateOne(
-		{ _id: userId, [`${field}.id`]: { $ne: item.id } },
-		{ $push: { [field]: item } } as never
-	);
+	const result = await users().updateOne({ _id: userId, [`${field}.id`]: { $ne: item.id } }, {
+		$push: { [field]: item }
+	} as never);
 	if (result.matchedCount === 0) {
 		const userExists = await users().countDocuments({ _id: userId }, { limit: 1 });
 		if (!userExists) error(404, 'User not found');
@@ -119,7 +118,8 @@ export function itemHandlers(type: ItemType): Record<'GET' | 'PATCH' | 'DELETE',
 			const body = await readJsonBody(request);
 
 			const set: Record<string, string | Date> = {};
-			if (body.name !== undefined) set[`${field}.$.name`] = requireText(body.name, 'name', MAX_LENGTH);
+			if (body.name !== undefined)
+				set[`${field}.$.name`] = requireText(body.name, 'name', MAX_LENGTH);
 			if (body.data !== undefined) set[`${field}.$.data`] = requireData(body.data);
 			if (Object.keys(set).length === 0) error(400, 'Provide name and/or data to update');
 			set[`${field}.$.updated_at`] = new Date();
@@ -140,10 +140,9 @@ export function itemHandlers(type: ItemType): Record<'GET' | 'PATCH' | 'DELETE',
 			const userId = requireUserId(locals);
 			const id = requireId(params.id);
 
-			const result = await users().updateOne(
-				{ _id: userId, [`${field}.id`]: id },
-				{ $pull: { [field]: { id } } } as never
-			);
+			const result = await users().updateOne({ _id: userId, [`${field}.id`]: id }, {
+				$pull: { [field]: { id } }
+			} as never);
 			if (result.matchedCount === 0) error(404, 'Item not found');
 
 			return new Response(null, { status: 204 });
