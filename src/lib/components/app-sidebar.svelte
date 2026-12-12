@@ -44,16 +44,16 @@
 	];
 
 	async function signOut() {
-    const response = await fetch('/api/login', { method: 'DELETE' });
-    if (response.ok) {
-      // Logout happened server-side, so tell the client session store to reload.
-      await $session.refetch();
-      goto(resolve('/'));
-    } else {
-      const { message } = await response.json();
-      alert(message);
-    }
-  }
+		const response = await fetch('/api/login', { method: 'DELETE' });
+		if (response.ok) {
+			// Logout happened server-side, so tell the client session store to reload.
+			await $session.refetch();
+			goto(resolve('/'));
+		} else {
+			const { message } = await response.json();
+			alert(message);
+		}
+	}
 
 	// let currentUrl = window.location.pathname;
 </script>
@@ -97,9 +97,8 @@
 			<Sidebar.MenuItem>
 				{#if $session?.data?.user}
 					<AccountInfo {session} />
-
 				{:else}
-					<Sidebar.MenuButton onclick={() => goto(resolve("/"))}>
+					<Sidebar.MenuButton onclick={() => goto(resolve('/login'))}>
 						<User /> Login
 					</Sidebar.MenuButton>
 				{/if}
