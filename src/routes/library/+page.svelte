@@ -27,7 +27,7 @@
 	<h1 class="text-xl font-semibold">Saved Regexes</h1>
 
 	{#if data.regexes.length === 0}
-		<p class="text-muted-foreground text-sm">
+		<p class="text-sm text-muted-foreground">
 			Nothing saved yet. Use Save on a workspace tab in Match and it will show up here.
 		</p>
 	{:else}

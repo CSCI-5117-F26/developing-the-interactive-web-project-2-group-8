@@ -1,6 +1,4 @@
-
-import * as Blockly from "blockly";
-
+import * as Blockly from 'blockly';
 
 const svgPaths = Blockly.utils.svgPaths;
 
@@ -225,35 +223,14 @@ class BlocklyRegexInfo extends Blockly.thrasos.RenderInfo {
 
 
 export class BlocklyRegexRenderer extends Blockly.thrasos.Renderer {
-  constructor () {
-    super( "regex_renderer" );
-  }
-
-  protected makeConstants_ (): Blockly.blockRendering.ConstantProvider {
-    return new BlocklyRegexConstants();
-  }
-
-  protected makeDrawer_ ( block: Blockly.BlockSvg, info: Blockly.blockRendering.RenderInfo ): Blockly.blockRendering.Drawer {
-
-    return new BlocklyRegexDrawer( block, info );
-  }
-
-  makePathObject ( root: SVGElement, style: Blockly.Theme.BlockStyle ): Blockly.blockRendering.IPathObject {
-
-    return super.makePathObject( root, style )
-  }
-
-  protected makeRenderInfo_ ( block: Blockly.BlockSvg ): Blockly.thrasos.RenderInfo {
-
-    return new BlocklyRegexInfo( this, block );
-  }
+	constructor() {
+		super('regex_renderer');
+	}
 }
-
 
 export const registrationType = Blockly.registry.Type.RENDERER;
 export const registrationName = 'regex_renderer';
 
-// if ( !Blockly.registry.hasItem( registrationType, registrationName ) ) {
-
-//   Blockly.blockRendering.register( 'regex_renderer', BlocklyRegexRenderer );
-// }
+if (!Blockly.registry.getObject(registrationType, registrationName)) {
+	Blockly.blockRendering.register('regex_renderer', BlocklyRegexRenderer);
+}

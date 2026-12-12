@@ -1,6 +1,5 @@
 <script lang="ts">
 	import './layout.css';
-	import { page } from '$app/state';
 	import favicon from '#lib/assets/favicon.svg';
 	import type { LayoutProps } from './$types';
 
@@ -8,7 +7,7 @@
 	import AppSidebar from '#lib/components/app-sidebar.svelte';
 	import { Toaster } from '../lib/components/ui/sonner';
 
-	let { children }: LayoutProps = $props();
+	let { children, data }: LayoutProps = $props();
 </script>
 
 <svelte:head>
@@ -17,7 +16,7 @@
 </svelte:head>
 
 <Toaster />
-{#if page.route.id === '/' || page.route.id === '/login'}
+{#if !data.showSidebar}
 	<main>
 		{@render children?.()}
 	</main>
