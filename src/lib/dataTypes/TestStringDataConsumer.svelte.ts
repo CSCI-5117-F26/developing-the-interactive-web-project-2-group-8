@@ -1,49 +1,46 @@
 import { IData, IDataConsumer } from './IDataConsumer.svelte';
 import CodeMirrorEditor from '#lib/components/codemirror/CodeMirrorEditor.svelte';
 
-
-
-class TextStringData extends IData { }
+class TextStringData extends IData {}
 
 class _TestStringDataConsumer extends IDataConsumer<TextStringData, CodeMirrorEditor> {
-  static DefaultData = '';
+	static DefaultData = '';
 
-  ClassName = "Input";
-  protected override itemType = 'test_string' as const;
+	ClassName = 'Input';
+	protected override itemType = 'test_string' as const;
 
-  index: number = 0;
+	index: number = 0;
 
+	_data: TextStringData[] = $state<TextStringData[]>([]);
+	constructor() {
+		super();
+	}
 
-  _data: TextStringData[] = $state<TextStringData[]>( [] );
-  constructor () {
-    super();
-  }
+	protected override serializeWorkspace(): string {
+		return this._workspace?.getValue() ?? '';
+	}
 
-  protected override serializeWorkspace (): string {
-    return this._workspace?.getValue() ?? '';
-  }
+	protected override restoreWorkspace(data: string): void {
+		this._workspace?.setValue(data);
+	}
 
-  protected override restoreWorkspace ( data: string ): void {
-    this._workspace?.setValue( data );
-  }
+	override create(
+		name: string = 'Input',
+		data: string = _TestStringDataConsumer.DefaultData,
+		uuid?: string
+	): TextStringData {
+		if (!this.UniqueNameChecker(name)) {
+			name = `${name} (${this._data.length + 1})`;
+		}
+		var workspaceData = new TextStringData(name, data, uuid);
+		workspaceData.index = this._data.length;
+		this._data.push(workspaceData);
+		return workspaceData;
+	}
 
-  override create (
-    name: string = "Input",
-    data: string = _TestStringDataConsumer.DefaultData,
-    uuid?: string
-  ): TextStringData {
-    if ( !this.UniqueNameChecker( name ) ) {
-      name = `${ name } (${ this._data.length + 1 })`;
-    }
-    var workspaceData = new TextStringData( name, data, uuid );
-    workspaceData.index = this._data.length;
-    this._data.push( workspaceData );
-    return workspaceData;
-  }
-
-  override isDirty () {
-    return this.getDataByUUID( this.activeUUID )?.data != this._workspace?.getValue()
-  }
+	override isDirty() {
+		return this.getDataByUUID(this.activeUUID)?.data != this._workspace?.getValue();
+	}
 }
 
 const TestStringDataConsumer = new _TestStringDataConsumer();
