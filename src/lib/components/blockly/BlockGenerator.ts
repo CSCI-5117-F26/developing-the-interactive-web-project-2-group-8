@@ -37,21 +37,36 @@ regularExpressionGenerator.scrub_ = function (block, code, thisOnly) {
 	return code;
 };
 
+function getRegexParts(block: Blockly.Block, generator: Blockly.CodeGenerator) {
+	const pattern = generator.statementToCode(block, 'regex');
+	const flags = generator.statementToCode(block, 'flags');
+
+	return {
+		pattern: pattern === ' ' ? '' : pattern,
+		flags: flags === ' ' ? '' : flags
+	};
+}
+
+export function workspaceToRegexParts(workspace: Blockly.Workspace) {
+	const definitions = workspace
+		.getTopBlocks(false)
+		.filter((block) => block.type === 'regex_definition' && block.isEnabled());
+	const definition = definitions[0];
+
+	if (!definition || definitions.length !== 1) {
+		throw new Error('Export requires one enabled Regular Expression block.');
+	}
+
+	regularExpressionGenerator.init(workspace);
+	return getRegexParts(definition, regularExpressionGenerator);
+}
+
 regularExpressionGenerator.forBlock['regex_definition'] = function (
 	block: Blockly.Block,
 	generator: Blockly.CodeGenerator
 ) {
-	const regexValue = generator.statementToCode(block, 'regex');
-	const flagValue = generator.statementToCode(block, 'flags');
-	// console.log( regexValue, flagValue )
-
-	let returnValue = '';
-	returnValue += '/';
-	if (regexValue != ' ') returnValue += regexValue;
-	returnValue += '/';
-	if (flagValue != ' ') returnValue += flagValue;
-
-	return returnValue;
+	const { pattern, flags } = getRegexParts(block, generator);
+	return `/${pattern}/${flags}`;
 };
 
 regularExpressionGenerator.forBlock['regex_stub_def'] = function (
