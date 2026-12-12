@@ -4,6 +4,7 @@
 	import * as Sidebar from '#lib/components/ui/sidebar/index.ts';
 
 	import { resolve } from '$app/paths';
+	import { goto } from '$app/navigation';
 
 	import { User, LogOut, PenLine, Trash, type LucideIcon } from '@lucide/svelte';
 	import RenameAccountPopup from './RenameAccountPopup.svelte';
@@ -19,8 +20,9 @@
 	async function signOut() {
 		const response = await fetch('/api/login', { method: 'DELETE' });
 		if (response.ok) {
-			// Reload to clear workspace tabs held in memory.
-			window.location.replace(resolve('/'));
+			// Logout happened server-side, so tell the client session store to reload.
+			await $session.refetch();
+			goto(resolve('/'));
 		} else {
 			const { message } = await response.json();
 			alert(message);

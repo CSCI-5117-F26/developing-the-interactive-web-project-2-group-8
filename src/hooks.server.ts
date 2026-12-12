@@ -1,8 +1,7 @@
 import { auth } from '#lib/auth.server.js';
 import { svelteKitHandler } from 'better-auth/svelte-kit';
 import { building } from '$app/env';
-import { resolve as resolveRoute } from '$app/paths';
-import { redirect, type Handle } from '@sveltejs/kit';
+import { redirect } from '@sveltejs/kit';
 
 const PRIVATE_ROUTES = new Set([
 	'/match',
@@ -14,7 +13,7 @@ const PRIVATE_ROUTES = new Set([
 ]);
 const ENTRY_ROUTES = new Set(['/', '/login']);
 
-export const handle: Handle = async ({ event, resolve }) => {
+export async function handle({ event, resolve }) {
 	const session = await auth.api.getSession({
 		headers: event.request.headers
 	});
@@ -24,13 +23,11 @@ export const handle: Handle = async ({ event, resolve }) => {
 		event.locals.user = session.user;
 	}
 
-	const routeId = event.route.id ?? '';
-	if (!event.locals.user && PRIVATE_ROUTES.has(routeId)) {
-		redirect(303, resolveRoute('/'));
-	}
-	if (event.locals.user && ENTRY_ROUTES.has(routeId)) {
-		redirect(303, resolveRoute('/match'));
+	const isAuthApi = event.url.pathname.startsWith('/api/auth');
+
+	if (!isAuthApi && !event.locals.user && PRIVATE_ROUTES.has(event.route.id ?? '')) {
+		redirect(303, '/');
 	}
 
 	return svelteKitHandler({ event, resolve, auth, building });
-};
+}

@@ -98,7 +98,7 @@
 				{#if $session?.data?.user}
 					<AccountInfo {session} />
 				{:else}
-					<Sidebar.MenuButton onclick={() => goto(resolve('/login'))}>
+					<Sidebar.MenuButton onclick={() => goto(resolve('/'))}>
 						<User /> Login
 					</Sidebar.MenuButton>
 				{/if}
