@@ -6,7 +6,7 @@ CSCI 5117, Fall 2026, [assignment description](https://canvas.umn.edu/courses/57
 
 - Team Name: The Moneyed Monkeys 🦧
 - App Name: RegExtra
-- App Link: [RegExtra](https://developing-the-interactive-web-project-2-group-8-hyxrobgo3.vercel.app/)
+- App Link: [RegExtra](https://developing-the-interactive-web-proj-murex.vercel.app/)
 
 ### Students
 
