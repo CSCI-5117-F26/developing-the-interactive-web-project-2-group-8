@@ -5,6 +5,7 @@
 	import {
 		Funnel,
 		Library,
+		Palette,
 		Plus,
 		Replace,
 		ScanSearch,
@@ -23,6 +24,8 @@
 	import { Button } from './ui/button';
 	import { resolve } from '$app/paths';
 	import { goto } from '$app/navigation';
+
+	let { openThemeSettings }: { openThemeSettings: () => void } = $props();
 
 	const session = authClient.useSession();
 
@@ -94,6 +97,12 @@
 	<!-- TODO: Obviously, make this know if the user is logged in or not. -->
 	<Sidebar.Footer>
 		<Sidebar.Menu>
+			<Sidebar.MenuItem>
+				<Sidebar.MenuButton tooltipContent="Theme settings" onclick={openThemeSettings}>
+					<Palette />
+					<span>Theme settings</span>
+				</Sidebar.MenuButton>
+			</Sidebar.MenuItem>
 			<Sidebar.MenuItem>
 				{#if $session?.data?.user}
 					<AccountInfo {session} />
