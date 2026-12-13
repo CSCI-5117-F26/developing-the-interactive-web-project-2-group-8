@@ -142,16 +142,6 @@
 	opacity: 1;
 }
 
-:root[data-theme] [data-sidebar='menu-button'] {
-	background-color: var(--sidebar);
-	color: var(--sidebar-foreground);
-	stroke: currentColor;
-}
-
-:root[data-theme] [data-sidebar='menu-button']:hover {
-	background-color: var(--accent);
-}
-
 :root[data-theme] .blocklyText {
 	fill: var(--blockly-block-text, #261f16);
 }

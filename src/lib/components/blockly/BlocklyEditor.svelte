@@ -146,6 +146,17 @@
 </div>
 
 <style>
+	/* https://docs.blockly.com/guides/configure/appearance/css/ */
+	.blockly-editor-container
+		:global(
+			.blocklyToolbox:not(.blocklyToolboxDelete, .blocklyToolboxGrab)
+				:is(.blocklyToolboxCategory, .blocklyToolboxCategoryLabel)
+		),
+	.blockly-editor-container
+		:global(.blocklyDropdownField.blocklyEditableField:not(.blocklyDragging *)) {
+		cursor: pointer;
+	}
+
 	:global(.blocklyMainBackground) {
 		stroke: var(--color-border) !important;
 	}
