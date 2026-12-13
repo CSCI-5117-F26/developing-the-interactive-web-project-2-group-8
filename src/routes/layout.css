@@ -11,14 +11,14 @@
 :root {
 	--font-sans: 'Noto Sans Mono Variable', sans-serif;
 
-	--background: #1c1c23;
+	--background: #1a1b26;
 	--foreground: #a9b1d6;
 	--card: #222228;
 	--card-foreground: #a9b1d6;
 	--popover: #212229;
 	--popover-foreground: #a9b1d6;
-	--primary: #22232e;
-	--primary-foreground: oklch(0.985 0 0);
+	--primary: #16161e;
+	--primary-foreground: #a9b1d6;
 	--secondary: oklch(0.97 0 0);
 	--secondary-foreground: oklch(0.205 0 0);
 	--muted: #29355a;
@@ -46,6 +46,13 @@
 
 	--tab: #24242d;
 	--tab-active: #1f2029;
+
+	--blockly-workspace: #1a1b26;
+	--code-editor-background: var(--background);
+	--blockly-flyout: #22232d;
+	--editor-scrollbar: #292b3f;
+	--editor-scrollbar-hover: #494c6f;
+	--editor-selection: #515c7e4d;
 
 	/* --match-group-1:  */
 }
@@ -82,6 +89,66 @@
 	--sidebar-accent-foreground: oklch(0.985 0 0);
 	--sidebar-border: oklch(1 0 0 / 10%);
 	--sidebar-ring: oklch(0.556 0 0);
+}
+
+:root[data-theme] {
+	--background: var(--theme-background);
+	--foreground: var(--theme-text);
+	--card: var(--theme-panel);
+	--card-foreground: var(--foreground);
+	--popover: var(--card);
+	--popover-foreground: var(--foreground);
+	--primary: var(--card);
+	--primary-foreground: var(--foreground);
+	--secondary: var(--theme-selection);
+	--secondary-foreground: var(--foreground);
+	--muted: var(--card);
+	--muted-foreground: var(--foreground);
+	--accent: var(--secondary);
+	--accent-foreground: var(--foreground);
+	--destructive: var(--theme-error, var(--foreground));
+	--border: var(--theme-border, color-mix(in srgb, var(--foreground) 55%, var(--background)));
+	--input: var(--theme-input, var(--border));
+	--ring: var(--theme-ring, var(--foreground));
+	--sidebar: var(--theme-sidebar, var(--card));
+	--sidebar-foreground: var(--theme-sidebar-text, var(--foreground));
+	--sidebar-primary: var(--secondary);
+	--sidebar-primary-foreground: var(--foreground);
+	--sidebar-accent: var(--secondary);
+	--sidebar-accent-foreground: var(--foreground);
+	--sidebar-border: var(--border);
+	--sidebar-ring: var(--ring);
+	--tab: var(--theme-tab, var(--card));
+	--tab-active: var(--theme-active-tab, var(--secondary));
+	--blockly-workspace: var(--background);
+	--blockly-flyout: var(--card);
+	--editor-scrollbar: var(--border);
+	--editor-scrollbar-hover: var(--foreground);
+	--editor-selection: var(--theme-selection);
+	--editor-cursor: var(--theme-cursor, var(--foreground));
+}
+
+:root[data-theme='custom'] {
+	--code-editor-background: var(--primary);
+}
+
+:root[data-theme='github-light-colorblind'] .cm-regex-match {
+	text-decoration: underline;
+	text-decoration-thickness: 2px;
+	text-underline-offset: 2px;
+}
+
+:root[data-theme='github-light-colorblind'] #input-button-group:disabled {
+	opacity: 1;
+}
+
+:root[data-theme] .blocklyText {
+	fill: var(--blockly-block-text, #261f16);
+}
+
+:root[data-theme='github-light-colorblind'] .blocklySelected > .blocklyPath {
+	stroke: var(--blockly-block-text);
+	stroke-width: 3px;
 }
 
 @theme inline {

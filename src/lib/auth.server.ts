@@ -25,6 +25,9 @@ export const auth = betterAuth({
 		enabled: true
 	},
 
+	// https://better-auth.com/docs/reference/options#disabledpaths
+	disabledPaths: ['/delete-user', '/delete-user/callback'],
+
 	user: {
 		deleteUser: {
 			enabled: true

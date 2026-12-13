@@ -1,13 +1,20 @@
 <script lang="ts">
 	import * as Blockly from 'blockly';
-	import { onMount } from 'svelte';
+	import { getContext, onMount } from 'svelte';
 	import { BlocklyDataConsumer } from '#lib/dataTypes/BlocklyDataConsumer.svelte.ts';
 
 	import './Blocks';
 	import type { ClassValue } from 'svelte/elements';
 	import { workspaceToRegexCode } from './BlockGenerator';
 	import { BlocklyRegexRenderer } from './plugins/CustomRenderer';
-	import { BlockDynamicConnection, GetPlugins, TokyoNightTheme } from '.';
+	import { BlockDynamicConnection, GetPlugins } from '.';
+	import {
+		selectedTheme,
+		defaultThemeSettings,
+		themeContext,
+		type ActiveTheme
+	} from '#lib/themes.ts';
+	import { createBlocklyTheme } from './plugins/Theme';
 	import { proceduresFlyoutCallback } from './plugins/RegexProcedureToolbox';
 
 	let defaultOptions = {
@@ -17,8 +24,7 @@
 			snap: true,
 			length: 1
 		},
-		trashcan: true,
-		theme: TokyoNightTheme
+		trashcan: true
 	};
 
 	type BlocklyProps = {
@@ -34,9 +40,20 @@
 		...props
 	}: BlocklyProps = $props();
 
+	const readTheme = getContext<(() => ActiveTheme) | undefined>(themeContext);
+	const defaultTheme = selectedTheme(defaultThemeSettings());
+	let blocklyTheme = $derived(createBlocklyTheme(readTheme?.() ?? defaultTheme));
+	let workspaceInstance = $state.raw<Blockly.WorkspaceSvg>();
+
+	// https://docs.blockly.com/guides/configure/appearance/themes/#dynamic-themes
+	$effect(() => {
+		if (!options.theme && workspaceInstance && workspaceInstance.getTheme() !== blocklyTheme) {
+			workspaceInstance.setTheme(blocklyTheme);
+		}
+	});
+
 	onMount(() => {
 		let mounted = true;
-		let workspaceInstance: Blockly.WorkspaceSvg | undefined;
 
 		const resizeWorkspace = () => {
 			if (workspaceInstance) {
@@ -61,7 +78,10 @@
 
 			workspace = Blockly.inject('blockly-editor', {
 				// put in default values, if they were not defined.
-				...{ ...defaultOptions, plugins, ...options }
+				...defaultOptions,
+				plugins,
+				...options,
+				theme: options.theme ?? blocklyTheme
 			});
 			workspaceInstance = workspace;
 
@@ -126,6 +146,17 @@
 </div>
 
 <style>
+	/* https://docs.blockly.com/guides/configure/appearance/css/ */
+	.blockly-editor-container
+		:global(
+			.blocklyToolbox:not(.blocklyToolboxDelete, .blocklyToolboxGrab)
+				:is(.blocklyToolboxCategory, .blocklyToolboxCategoryLabel)
+		),
+	.blockly-editor-container
+		:global(.blocklyDropdownField.blocklyEditableField:not(.blocklyDragging *)) {
+		cursor: pointer;
+	}
+
 	:global(.blocklyMainBackground) {
 		stroke: var(--color-border) !important;
 	}

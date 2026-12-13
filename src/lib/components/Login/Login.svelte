@@ -48,7 +48,7 @@
 			password = '';
 			await onSuccess?.();
 			if (callback) {
-				goto(resolve(callback as PathnameWithSearchOrHash));
+				goto(resolve(callback as PathnameWithSearchOrHash), { refreshAll: true });
 			}
 		} else {
 			const { message } = await response.json();
