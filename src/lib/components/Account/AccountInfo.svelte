@@ -12,7 +12,7 @@
 
 	let { session } = $props();
 
-	console.log(session);
+    // console.log(session)
 
 	let renameOpen = $state(false);
 	let deleteOpen = $state(false);
