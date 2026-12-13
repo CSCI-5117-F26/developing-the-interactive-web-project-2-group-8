@@ -4,47 +4,41 @@ CSCI 5117, Fall 2026, [assignment description](https://canvas.umn.edu/courses/57
 
 ## App Info:
 
-* Team Name: The Moneyed Monkeys 🦧
-* App Name: RegExtra
-* App Link: <https://TODO.com/>
+- Team Name: The Moneyed Monkeys 🦧
+- App Name: RegExtra
+- App Link: [RegExtra](https://developing-the-interactive-web-proj-murex.vercel.app/)
 
 ### Students
 
-* Nick Hinds, hinds084@umn.edu
-* Russell Shaver, shave083@umn.edu
-* Marko Krstulovic, krstu002@umn.edu
-* Tayler Miller, mil00154@umn.edu
-
+- Nick Hinds, hinds084@umn.edu
+- Russell Shaver, shave083@umn.edu
+- Marko Krstulovic, krstu002@umn.edu
+- Tayler Miller, mil00154@umn.edu
 
 ## Key Features
 
 **Describe the most challenging features you implemented
 (one sentence per bullet, maximum 4 bullets):**
 
-* ...
+- ...
 
 Which (if any) device integration(s) does your app support?
 
-* ...
+- ...
 
 Which (if any) progressive web app feature(s) does your app support?
 
-* ...
-
-
+- ...
 
 ## Mockup images
 
 [https://docs.google.com/presentation/d/1ct48P6TKdvqzulLo29bgrOCmktOccNv2uHT9fpPA4EY/edit?usp=sharing](https://docs.google.com/presentation/d/1ct48P6TKdvqzulLo29bgrOCmktOccNv2uHT9fpPA4EY/edit?usp=sharing)
 
-
 ## Testing Notes
 
 **Is there anything special we need to know in order to effectively test your app? (optional):**
 
-* ...
-
-
+- ...
 
 ## Screenshots of Site (complete)
 
@@ -53,24 +47,19 @@ along with a very brief caption:**
 
 ![](https://media.giphy.com/media/o0vwzuFwCGAFO/giphy.gif)
 
-
-
 ## External Dependencies
 
 **Document integrations with 3rd Party code or services here.
 Please do not document required libraries (e.g., VUE, Firebase, vuefire).**
 
-* Library or service name: description of use
-* ...
+- Library or service name: description of use
+- ...
 
 **If there's anything else you would like to disclose about how your project
 relied on external code, expertise, or anything else, please disclose that
 here:**
 
 ...
-
-
-
 
 # sv
 

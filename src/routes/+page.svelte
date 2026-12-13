@@ -40,7 +40,8 @@
 	// });
 </script>
 
-<Login callback='/match'/>
+<Login callback="/match" />
+
 <!-- <ToolPanel>
 	<ToolIcon ctx={ToolTypes.Match}>
 		<Iconmtch></Iconmtch>

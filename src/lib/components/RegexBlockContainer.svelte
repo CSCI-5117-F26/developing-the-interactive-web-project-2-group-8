@@ -83,7 +83,7 @@
 	<Group>
 		<Item onclick={() => gate.run(() => consumer().save(item.uuid))}><Save />Save</Item>
 		<Item onclick={() => gate.run(() => consumer().saveAs(item.uuid))}><SavePen />Save As</Item>
-		<Item onclick={() => gate.run(() => consumer().export(item.uuid))}><Upload />Export</Item>
+		<Item onSelect={() => consumer().export(item.uuid)}><Upload />Export Workspace</Item>
 		<Separator />
 		<!-- TODO: Only make this appear when the item is saved on the backend -->
 		<Item onclick={() => gate.run(() => consumer().delete(item.uuid))} variant="destructive"
