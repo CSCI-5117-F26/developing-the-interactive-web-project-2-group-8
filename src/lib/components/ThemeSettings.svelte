@@ -1,0 +1,174 @@
+<script lang="ts">
+	import * as Sheet from '#lib/components/ui/sheet/index.ts';
+	import { Button } from '#lib/components/ui/button';
+	import Input from '#lib/components/ui/input/input.svelte';
+	import {
+		minimumTextContrast,
+		paletteContrast,
+		defaultCustomColors,
+		themePresets,
+		type SavedTheme,
+		type ThemeColors,
+		type ThemeSettings
+	} from '#lib/themes.ts';
+
+	let {
+		open = $bindable(false),
+		settings,
+		onChange
+	}: {
+		open?: boolean;
+		settings: ThemeSettings;
+		onChange: (settings: ThemeSettings) => boolean;
+	} = $props();
+
+	const colorFields: { key: keyof ThemeColors; label: string }[] = [
+		{ key: 'background', label: 'Background' },
+		{ key: 'text', label: 'Text' },
+		{ key: 'panel', label: 'Panels and editor' },
+		{ key: 'selection', label: 'Selection' }
+	];
+
+	let draft = $state<SavedTheme>();
+	let error = $state('');
+	let storageMessage = $state('');
+	let activePreset = $derived(themePresets.find((preset) => preset.id === settings.selected));
+	let activeCustom = $derived(settings.savedThemes.find((theme) => theme.id === settings.selected));
+
+	function updateSettings(next: ThemeSettings) {
+		storageMessage = onChange(next)
+			? ''
+			: 'Browser storage is unavailable. Changes will reset on reload.';
+	}
+
+	function closeSettings(isOpen: boolean) {
+		if (!isOpen) draft = undefined;
+	}
+
+	function selectTheme(event: Event & { currentTarget: HTMLSelectElement }) {
+		draft = undefined;
+		updateSettings({ ...settings, selected: event.currentTarget.value });
+	}
+
+	function editTheme(theme?: SavedTheme) {
+		error = '';
+		draft = theme
+			? { ...theme, colors: { ...theme.colors } }
+			: { id: '', name: '', colors: { ...defaultCustomColors } };
+	}
+
+	function saveTheme(event: SubmitEvent) {
+		event.preventDefault();
+		if (!draft) return;
+
+		const name = draft.name.trim();
+		if (!name) {
+			error = 'Enter a name for your theme.';
+			return;
+		}
+		if (paletteContrast(draft.colors) < minimumTextContrast) {
+			error = 'Choose text with at least 4.5:1 contrast on the background, panel, and selection.';
+			return;
+		}
+
+		const saved = {
+			id: draft.id || 'custom-' + crypto.randomUUID(),
+			name,
+			colors: { ...draft.colors }
+		};
+		const savedThemes = draft.id
+			? settings.savedThemes.map((theme) => (theme.id === saved.id ? saved : theme))
+			: [...settings.savedThemes, saved];
+		updateSettings({ selected: saved.id, savedThemes });
+		draft = undefined;
+	}
+
+	function removeTheme(theme: SavedTheme) {
+		const savedThemes = settings.savedThemes.filter((saved) => saved.id !== theme.id);
+		updateSettings({ selected: 'tokyo-night', savedThemes });
+		draft = undefined;
+	}
+</script>
+
+<Sheet.Root bind:open onOpenChange={closeSettings}>
+	<Sheet.Content class="overflow-y-auto data-[side=right]:w-full data-[side=right]:sm:max-w-md">
+		<Sheet.Header>
+			<Sheet.Title>Theme settings</Sheet.Title>
+			<Sheet.Description>Choose a preset or save your own colors in this browser.</Sheet.Description
+			>
+		</Sheet.Header>
+
+		<div class="grid gap-4 px-4 pb-4">
+			<label class="grid gap-1">
+				Theme
+				<select
+					value={settings.selected}
+					onchange={selectTheme}
+					class="h-9 rounded-md border border-input bg-background px-2 text-foreground"
+				>
+					<optgroup label="Presets">
+						{#each themePresets as preset (preset.id)}
+							<option value={preset.id}>{preset.name}</option>
+						{/each}
+					</optgroup>
+					{#if settings.savedThemes.length}
+						<optgroup label="My themes">
+							{#each settings.savedThemes as theme (theme.id)}
+								<option value={theme.id}>{theme.name}</option>
+							{/each}
+						</optgroup>
+					{/if}
+				</select>
+			</label>
+			{#if activePreset}
+				<a class="underline" href={activePreset.source} target="_blank" rel="noreferrer">
+					Preset source
+				</a>
+			{/if}
+
+			<div class="flex flex-wrap gap-2">
+				<Button onclick={() => editTheme()}>Create theme</Button>
+				{#if activeCustom}
+					{@const theme = activeCustom}
+					<Button variant="outline" onclick={() => editTheme(theme)}>Edit theme</Button>
+					<Button variant="destructive" onclick={() => removeTheme(theme)}>Delete theme</Button>
+				{/if}
+			</div>
+
+			{#if storageMessage}
+				<p>{storageMessage}</p>
+			{/if}
+
+			{#if draft}
+				<form class="grid gap-3 border-t pt-4" onsubmit={saveTheme}>
+					<label class="grid gap-1">
+						Theme name
+						<Input bind:value={draft.name} maxlength={40} required />
+					</label>
+					{#each colorFields as field (field.key)}
+						<label class="flex items-center justify-between gap-2">
+							{field.label}
+							<input type="color" class="h-8 w-12" bind:value={draft.colors[field.key]} />
+						</label>
+					{/each}
+					<div
+						class="rounded border p-3"
+						style:background-color={draft.colors.background}
+						style:color={draft.colors.text}
+					>
+						<div class="rounded p-2" style:background-color={draft.colors.panel}>
+							Sample <span style:background-color={draft.colors.selection}>selected text</span>
+						</div>
+					</div>
+					{#if error}
+						<p class="text-destructive">{error}</p>
+					{/if}
+					<div class="flex flex-wrap gap-2">
+						<Button type="submit">Save theme</Button>
+						<Button variant="outline" onclick={() => (draft = undefined)}>Cancel</Button>
+					</div>
+				</form>
+			{/if}
+		</div>
+	</Sheet.Content>
+</Sheet.Root>
