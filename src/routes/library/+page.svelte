@@ -1,20 +1,20 @@
 <script lang="ts">
 	import * as Item from '#lib/components/ui/item/index.ts';
-	import * as Tabs from "#lib/components/ui/tabs/index.ts";
+	import * as Tabs from '#lib/components/ui/tabs/index.ts';
 	import { ChevronRight, Regex } from '@lucide/svelte';
 	import { resolve } from '$app/paths';
 	import { goto } from '$app/navigation';
 	import { BlocklyDataConsumer } from '#lib/dataTypes/BlocklyDataConsumer.svelte.ts';
 	import { TestStringDataConsumer } from '#lib/dataTypes/TestStringDataConsumer.svelte.ts';
-	import Library from '#lib/components/Library/Library.svelte'
+	import Library from '#lib/components/Library/Library.svelte';
 	import type { PageProps } from './$types';
 	// import * as Resizable from '#lib/components/ui/resizable/index.ts';
 
 	let { data }: PageProps = $props();
 
 	let opening = $state<string | null>(null);
-	
-	let tab = $state("regex")
+
+	let tab = $state('regex');
 
 	// Load the regex into the shared tab list as the active tab, then show it in Match.
 	async function openRegex(id: string) {
@@ -63,12 +63,12 @@
 			<Tabs.Content value="regex">
 				<h1 class="text-xl font-semibold">Saved Regexes</h1>
 
-				<Library files={data.regexes} selected_id={null} onopen={openRegex}/>
+				<Library files={data.regexes} selected_id={null} onopen={openRegex} />
 			</Tabs.Content>
 			<Tabs.Content value="test_string">
 				<h1 class="text-xl font-semibold">Saved Test Strings</h1>
 
-				<Library files={data.test_strings} selected_id={null} onopen={openTestString}/>
+				<Library files={data.test_strings} selected_id={null} onopen={openTestString} />
 			</Tabs.Content>
 		</Tabs.Root>
 	</div>

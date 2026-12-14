@@ -44,6 +44,7 @@
 	const defaultTheme = selectedTheme(defaultThemeSettings());
 	let blocklyTheme = $derived(createBlocklyTheme(readTheme?.() ?? defaultTheme));
 	let workspaceInstance = $state.raw<Blockly.WorkspaceSvg>();
+	let editorContainer: HTMLDivElement;
 
 	// https://docs.blockly.com/guides/configure/appearance/themes/#dynamic-themes
 	$effect(() => {
@@ -55,11 +56,20 @@
 	onMount(() => {
 		let mounted = true;
 
+		let resizeFrame: number | undefined;
+
 		const resizeWorkspace = () => {
-			if (workspaceInstance) {
-				Blockly.svgResize(workspaceInstance);
-			}
+			if (!workspaceInstance || resizeFrame !== undefined) return;
+			resizeFrame = requestAnimationFrame(() => {
+				resizeFrame = undefined;
+				if (workspaceInstance) Blockly.svgResize(workspaceInstance);
+			});
 		};
+		const resizeObserver = new ResizeObserver(resizeWorkspace);
+		resizeObserver.observe(editorContainer);
+		window.addEventListener('resize', resizeWorkspace);
+		window.addEventListener('orientationchange', resizeWorkspace);
+		window.visualViewport?.addEventListener('resize', resizeWorkspace);
 
 		/*
 			HATE. LET ME TELL YOU HOW MUCH I'VE COME TO HATE YOU 
@@ -128,12 +138,16 @@
 			};
 
 			Blockly.serialization.workspaces.load(startBlocks, workspace!);
-			// document.getElementById('blockly-editor')!.addEventListener('resize', resizeWorkspace);
+			resizeWorkspace();
 		})();
 
 		return () => {
 			mounted = false;
+			resizeObserver.disconnect();
 			window.removeEventListener('resize', resizeWorkspace);
+			window.removeEventListener('orientationchange', resizeWorkspace);
+			window.visualViewport?.removeEventListener('resize', resizeWorkspace);
+			if (resizeFrame !== undefined) cancelAnimationFrame(resizeFrame);
 			BlocklyDataConsumer.detachWorkspace();
 			workspaceInstance?.dispose();
 		};
@@ -141,7 +155,7 @@
 </script>
 
 <!-- We are under the assumption that we are going to only be using one instance of the editor per page -->
-<div class="blockly-editor-container h-full {props.class}">
+<div bind:this={editorContainer} class="blockly-editor-container h-full {props.class}">
 	<div id="blockly-editor" class="h-full"></div>
 </div>
 

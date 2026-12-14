@@ -1,5 +1,6 @@
 <script lang="ts">
 	import * as Sidebar from '#lib/components/ui/sidebar/index.ts';
+	import * as BottomNav from '#lib/components/ui/bottom-nav/index.ts';
 	import * as Tooltip from '#lib/components/ui/tooltip/index.ts';
 
 	import {
@@ -25,6 +26,7 @@
 	import { Button } from './ui/button';
 	import { resolve } from '$app/paths';
 	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
 
 	let { openThemeSettings }: { openThemeSettings: () => void } = $props();
 
@@ -35,34 +37,34 @@
 
 	type ITool = {
 		name: string;
-		url: string;
+		url: '/match' | '/substitution' | '/extraction' | '/pipeline' | '/explore' | '/library';
 		icon: LucideIcon;
 		color: SidebarMenuButtonVariant;
 		blockStyle: keyof ActiveTheme['blocks'];
 	};
 	type ISeperator = 'seperator';
 	const tools: (ITool | ISeperator)[] = [
-		{ name: 'Match', url: 'match', icon: ScanSearch, color: 'red', blockStyle: 'assertion' },
+		{ name: 'Match', url: '/match', icon: ScanSearch, color: 'red', blockStyle: 'assertion' },
 		{
 			name: 'Substitution',
-			url: 'substitution',
+			url: '/substitution',
 			icon: Replace,
 			color: 'yellow',
 			blockStyle: 'stub'
 		},
 		{
 			name: 'Extraction',
-			url: 'extraction',
+			url: '/extraction',
 			icon: Funnel,
 			color: 'green',
 			blockStyle: 'character'
 		},
-		{ name: 'Pipeline', url: 'pipeline', icon: Workflow, color: 'cyan', blockStyle: 'atom' },
+		{ name: 'Pipeline', url: '/pipeline', icon: Workflow, color: 'cyan', blockStyle: 'atom' },
 		'seperator',
-		{ name: 'Explore', url: 'explore', icon: Telescope, color: 'blue', blockStyle: 'flag' },
+		{ name: 'Explore', url: '/explore', icon: Telescope, color: 'blue', blockStyle: 'flag' },
 		{
 			name: 'My Library',
-			url: 'library',
+			url: '/library',
 			icon: Library,
 			color: 'magenta',
 			blockStyle: 'regex_def'
@@ -81,7 +83,15 @@
 		}
 	}
 
-	// let currentUrl = window.location.pathname;
+	function toolIsActive(tool: ITool) {
+		const route = page.route.id;
+		return route === tool.url || (route?.startsWith(`${tool.url}/`) ?? false);
+	}
+
+	function toolStyle(tool: ITool) {
+		if (!toolTheme) return undefined;
+		return `--tool-background: ${toolTheme.blocks[tool.blockStyle]}; --tool-foreground: ${toolTheme.blockText};`;
+	}
 </script>
 
 <Sidebar.Root collapsible="icon">
@@ -91,14 +101,14 @@
 		<Sidebar.Group>
 			<!-- <Sidebar.GroupLabel>Application</Sidebar.GroupLabel> -->
 			<Sidebar.Menu>
-				{#each tools as tool (tool.name)}
-					{#if tool == 'seperator'}
+				{#each tools as tool (tool)}
+					{#if tool === 'seperator'}
 						<Sidebar.Separator></Sidebar.Separator>
 					{:else}
 						<Sidebar.MenuItem>
 							<Sidebar.MenuButton
 								variant={tool.color}
-								// isActive={currentUrl.includes(tool.url)}
+								isActive={toolIsActive(tool)}
 								tooltipContent={tool.name}
 							>
 								{#snippet child({ props })}
@@ -106,11 +116,10 @@
 
 									<a
 										class="text-inherit"
-										href={tool.url}
+										href={resolve(tool.url)}
 										{...props}
 										data-themed-tool={toolTheme ? '' : undefined}
-										style:--tool-background={toolTheme?.blocks[tool.blockStyle]}
-										style:--tool-foreground={toolTheme?.blockText}
+										style={toolStyle(tool)}
 									>
 										<Icon class="stroke-inherit" />
 										<span class="text-inherit">{tool.name}</span>
@@ -147,19 +156,45 @@
 	<Sidebar.Rail />
 </Sidebar.Root>
 
+<BottomNav.Root class="order-2 mt-auto flex-none md:hidden">
+	{#each tools as tool (tool)}
+		{#if tool !== 'seperator'}
+			{@const Icon = tool.icon}
+			<BottomNav.Item
+				href={resolve(tool.url)}
+				variant={tool.color}
+				isActive={toolIsActive(tool)}
+				data-themed-tool={toolTheme ? '' : undefined}
+				style={toolStyle(tool)}
+			>
+				<Icon class="size-5 stroke-inherit" />
+				<span class="hidden sm:inline">{tool.name}</span>
+			</BottomNav.Item>
+		{/if}
+	{/each}
+	{#if $session?.data?.user}
+		<AccountInfo {session} bottomNav />
+	{:else}
+		<BottomNav.Item href={resolve('/login')} variant="default">
+			<User class="size-5" />
+			<span class="hidden sm:inline">Login</span>
+		</BottomNav.Item>
+	{/if}
+</BottomNav.Root>
+
 <style>
-	a[data-themed-tool] {
+	:global(a[data-themed-tool]) {
 		background-color: var(--tool-background);
 		color: var(--tool-foreground);
 		stroke: currentColor;
 	}
 
-	a[data-themed-tool]:hover {
+	:global(a[data-themed-tool]):hover {
 		outline: 2px solid currentColor;
 		outline-offset: -2px;
 	}
 
-	a[data-themed-tool]:active {
+	:global(a[data-themed-tool]):active {
 		outline-width: 3px;
 	}
 </style>

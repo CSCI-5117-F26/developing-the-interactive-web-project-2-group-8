@@ -28,9 +28,17 @@
 	}: DraggableTabProps = $props();
 
 	let active = $derived(consumer().activeUUID === item.uuid);
+	let menuButton: HTMLButtonElement | undefined;
+	let touchHold:
+		{ pointerId: number; x: number; y: number; timer: ReturnType<typeof setTimeout> } | undefined;
+	let lastTouchTap:
+		{ x: number; y: number; at: number; timer: ReturnType<typeof setTimeout> } | undefined;
+	let suppressTouchDoubleClick = false;
+	let suppressTouchDoubleClickTimer: ReturnType<typeof setTimeout> | undefined;
+
 	const sortable = createSortable({
 		get id() {
-			return item;
+			return item.uuid;
 		},
 		get index() {
 			return index;
@@ -40,47 +48,136 @@
 	function openMenuFromButton(event: MouseEvent) {
 		const button = event.currentTarget as HTMLButtonElement;
 		const bounds = button.getBoundingClientRect();
+		dispatchContextMenu(button, bounds.left + bounds.width / 2, bounds.top + bounds.height / 2);
+	}
+
+	function dispatchContextMenu(button: HTMLButtonElement, clientX: number, clientY: number) {
 		button.dispatchEvent(
-			new MouseEvent('contextmenu', {
-				bubbles: true,
-				cancelable: true,
-				clientX: bounds.left + bounds.width / 2,
-				clientY: bounds.top + bounds.height / 2
-			})
+			new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX, clientY })
 		);
+	}
+
+	function startTouchContextMenuHold(event: PointerEvent) {
+		if (event.pointerType !== 'touch' || contextMenuOpen) return;
+		clearTouchContextMenuHold();
+
+		const pointerId = event.pointerId;
+		const x = event.clientX;
+		const y = event.clientY;
+		const timer = setTimeout(() => {
+			if (menuButton) dispatchContextMenu(menuButton, x, y);
+			touchHold = undefined;
+		}, 1000);
+		touchHold = { pointerId, x, y, timer };
+	}
+
+	function cancelTouchContextMenuHold(event: PointerEvent) {
+		if (!touchHold || touchHold.pointerId !== event.pointerId) return;
+		if (
+			event.type === 'pointermove' &&
+			Math.hypot(event.clientX - touchHold.x, event.clientY - touchHold.y) <= 5
+		) {
+			return;
+		}
+		clearTouchContextMenuHold();
+	}
+
+	function handleTabPointerUp(event: PointerEvent) {
+		const isTouchTap =
+			event.pointerType === 'touch' &&
+			touchHold?.pointerId === event.pointerId &&
+			Math.hypot(event.clientX - touchHold.x, event.clientY - touchHold.y) <= 5 &&
+			!contextMenuOpen &&
+			!(event.target instanceof Node && menuButton?.contains(event.target));
+		cancelTouchContextMenuHold(event);
+		if (!isTouchTap) return;
+
+		const now = performance.now();
+		const previousTap = lastTouchTap;
+		if (previousTap) clearTimeout(previousTap.timer);
+		if (
+			previousTap &&
+			now - previousTap.at <= 350 &&
+			Math.hypot(event.clientX - previousTap.x, event.clientY - previousTap.y) <= 30
+		) {
+			lastTouchTap = undefined;
+			suppressTouchDoubleClick = true;
+			if (suppressTouchDoubleClickTimer !== undefined) {
+				clearTimeout(suppressTouchDoubleClickTimer);
+			}
+			suppressTouchDoubleClickTimer = setTimeout(() => {
+				suppressTouchDoubleClick = false;
+			}, 500);
+			consumer().rename(item.uuid);
+			return;
+		}
+
+		const timer = setTimeout(() => {
+			if (lastTouchTap?.timer === timer) lastTouchTap = undefined;
+		}, 350);
+		lastTouchTap = { x: event.clientX, y: event.clientY, at: now, timer };
+	}
+
+	function clearTouchContextMenuHold() {
+		if (!touchHold) return;
+		clearTimeout(touchHold.timer);
+		touchHold = undefined;
+	}
+
+	function handleTabContextMenu(event: MouseEvent) {
+		event.preventDefault();
+		if (event.target instanceof Node && menuButton?.contains(event.target)) return;
+		if (menuButton) dispatchContextMenu(menuButton, event.clientX, event.clientY);
+	}
+
+	function handleDoubleClick() {
+		if (suppressTouchDoubleClick) {
+			suppressTouchDoubleClick = false;
+			if (suppressTouchDoubleClickTimer !== undefined) {
+				clearTimeout(suppressTouchDoubleClickTimer);
+				suppressTouchDoubleClickTimer = undefined;
+			}
+			return;
+		}
+		consumer().rename(item.uuid);
 	}
 </script>
 
-<!-- // ondblclick={() => {}}
-					// onclick={() => {
-					// 	consumer().activate(item.uuid);
-					// }} -->
 <Tooltip.Root disabled={tooltipsDisabled}>
 	<ContextMenu.Root open={contextMenuOpen} onOpenChange={onContextMenuOpenChange}>
 		<Tooltip.Trigger>
-			<ContextMenu.Trigger>
-				<!-- svelte-ignore a11y_click_events_have_key_events -->
-				<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-				<div
-					role="group"
-					aria-label={item.name}
-					aria-current={active ? 'page' : undefined}
-					class={[
-						'flex h-8 w-38 cursor-pointer items-center gap-2 rounded px-1 transition-colors select-none',
-						active ? 'bg-tab-active ring-1 ring-ring ring-inset' : 'bg-tab'
-					]}
-					onclick={() => consumer().activate(item.uuid)}
-					{@attach sortable.attach}
+			<!-- svelte-ignore a11y_click_events_have_key_events -->
+			<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+			<div
+				role="group"
+				aria-label={item.name}
+				aria-current={active ? 'page' : undefined}
+				data-draggable-tab
+				data-context-menu-open={contextMenuOpen}
+				class={[
+					'flex h-8 w-38 cursor-pointer touch-pan-y items-center gap-2 rounded px-1 transition-colors select-none',
+					active ? 'bg-tab-active ring-1 ring-ring ring-inset' : 'bg-tab'
+				]}
+				onclick={() => consumer().activate(item.uuid)}
+				ondblclick={handleDoubleClick}
+				onpointerdown={startTouchContextMenuHold}
+				onpointermove={cancelTouchContextMenuHold}
+				onpointerup={handleTabPointerUp}
+				onpointercancel={cancelTouchContextMenuHold}
+				oncontextmenu={handleTabContextMenu}
+				{@attach sortable.attach}
+			>
+				<span
+					class="pointer-events-none ml-1 size-2 shrink-0 rounded-full bg-blue-500"
+					aria-hidden="true"
+				></span>
+				<span class="pointer-events-none min-w-0 flex-1 truncate text-left text-xs"
+					>{item.name}</span
 				>
-					<span
-						class="pointer-events-none ml-1 size-2 shrink-0 rounded-full bg-blue-500"
-						aria-hidden="true"
-					></span>
-					<span class="pointer-events-none min-w-0 flex-1 truncate text-left text-xs"
-						>{item.name}</span
-					>
-					<Separator orientation="vertical" class="my-1 " />
+				<Separator orientation="vertical" class="my-1 " />
+				<ContextMenu.Trigger>
 					<button
+						bind:this={menuButton}
 						type="button"
 						aria-label="Open tab options"
 						class="inline-flex size-6 shrink-0 items-center justify-center rounded hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
@@ -89,8 +186,8 @@
 					>
 						<EllipsisVertical class="size-4" />
 					</button>
-				</div>
-			</ContextMenu.Trigger>
+				</ContextMenu.Trigger>
+			</div>
 		</Tooltip.Trigger>
 		<ContextMenu.Content>
 			{#if ContextMenuItems}

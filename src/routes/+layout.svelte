@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { setContext } from 'svelte';
 	import './layout.css';
-	import favicon from '#lib/assets/favicon.svg';
+	import favicon from '#lib/assets/icon.svg';
+	import { resolve } from '$app/paths';
 	import type { LayoutProps } from './$types';
 
 	import * as Sidebar from '#lib/components/ui/sidebar/index.ts';
@@ -65,6 +66,7 @@
 </script>
 
 <svelte:head>
+	<link rel="manifest" href={resolve('/manifest.webmanifest')} />
 	<title>RegExtra</title>
 	<link rel="icon" href={favicon} />
 </svelte:head>
@@ -83,9 +85,14 @@
 		{@render children?.()}
 	</main>
 {:else}
-	<Sidebar.Provider open={false}>
+	<Sidebar.Provider
+		open={false}
+		class="h-svh flex-col max-md:overflow-hidden md:h-auto md:flex-row"
+	>
 		<AppSidebar {openThemeSettings} />
-		<main class="flex flex-col md:block">
+		<main
+			class="order-1 flex min-h-0 flex-col overflow-y-auto md:order-none md:block md:overflow-y-visible"
+		>
 			<div class="flex justify-end px-3 pt-2 md:hidden">
 				{@render themeButton()}
 			</div>
