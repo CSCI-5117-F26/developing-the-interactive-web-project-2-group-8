@@ -3,10 +3,10 @@
 	import * as Blockly from 'blockly';
 	import * as Resizable from '#lib/components/ui/resizable/index.ts';
 	import RegexTokenTextAreaContainer from '#lib/components/RegexTokenTextAreaContainer.svelte';
+	import SubstitutionTextAreaContainer from '#lib/components/SubstitutionTextAreaContainer.svelte';
 	import { IsMobile } from '#lib/hooks/is-mobile.svelte.js';
 	import type { PaneAPI } from 'paneforge';
 
-	let { paneSize }: { paneSize: number } = $props();
 	const isMobile = new IsMobile();
 	let paneDirection: 'vertical' | 'horizontal' = $derived(
 		isMobile.current ? 'vertical' : 'horizontal'
@@ -17,6 +17,7 @@
 
 	let workspace: Blockly.WorkspaceSvg;
 	let codeOutput: string = $state('//');
+	let value: string = $state('');
 
 	let regexInput = $derived.by(() => {
 		try {
@@ -35,6 +36,46 @@
 		}
 	});
 
+	let modifier = (input: string, mod: string) => {
+		const matches = regexInput.global
+			? [...input.matchAll(regexInput)]
+			: [input.match(regexInput)].filter((match): match is RegExpMatchArray => match !== null);
+
+		const extracted = matches.map((match) =>
+			mod.replace(/\$(\$|&|`|'|<[^>]+>|\d{1,2})/g, (token, specifier: string) => {
+				if (specifier === '$') return '$';
+				if (specifier === '&') return match[0];
+				if (specifier === '`') return input.slice(0, match.index ?? 0);
+				if (specifier === "'") {
+					return input.slice((match.index ?? 0) + match[0].length);
+				}
+
+				if (specifier.startsWith('<')) {
+					const name = specifier.slice(1, -1);
+					return match.groups && Object.hasOwn(match.groups, name)
+						? (match.groups[name] ?? '')
+						: token;
+				}
+
+				const groupNumber = Number(specifier);
+				if (groupNumber > 0 && groupNumber < match.length) {
+					return match[groupNumber] ?? '';
+				}
+
+				if (specifier.length === 2) {
+					const firstDigit = Number(specifier[0]);
+					if (firstDigit > 0 && firstDigit < match.length) {
+						return `${match[firstDigit] ?? ''}${specifier[1]}`;
+					}
+				}
+
+				return token;
+			})
+		);
+
+		return extracted.join('');
+	};
+
 	let r = () => {
 		if (workspace) Blockly.svgResize(workspace);
 	};
@@ -51,21 +92,22 @@
 	>
 		<RegexBlockContainer bind:workspace bind:codeOutput></RegexBlockContainer>
 	</Resizable.Pane>
-	<Resizable.Handle collapseBeforePane={regexPane} collapseAfterPane={inputPane} onPaneToggle={r} />
+	<Resizable.Handle
+		withHandle
+		collapseBeforePane={regexPane}
+		collapseAfterPane={inputPane}
+		onPaneToggle={r}
+	/>
 	<Resizable.Pane bind:this={inputPane} defaultSize={30} collapsible collapsedSize={0}>
-		<RegexTokenTextAreaContainer bind:regexInput></RegexTokenTextAreaContainer>
+		<RegexTokenTextAreaContainer bind:regexInput bind:value></RegexTokenTextAreaContainer>
 	</Resizable.Pane>
 	<Resizable.Handle
+		withHandle
 		collapseBeforePane={inputPane}
 		collapseAfterPane={outputPane}
 		onPaneToggle={r}
 	/>
 	<Resizable.Pane bind:this={outputPane} defaultSize={30} collapsible collapsedSize={0}>
-		<div class="flex h-full items-center justify-center p-6">
-			<span class="font-semibold">Text Area?</span>
-		</div>
+		<SubstitutionTextAreaContainer {modifier} bind:value></SubstitutionTextAreaContainer>
 	</Resizable.Pane>
 </Resizable.PaneGroup>
-
-<style>
-</style>

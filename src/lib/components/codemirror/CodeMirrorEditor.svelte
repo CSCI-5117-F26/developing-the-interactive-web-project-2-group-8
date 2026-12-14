@@ -17,14 +17,14 @@
 		class?: ClassValue;
 	};
 	let {
-		// value = $bindable('asd'),
-		regexInput = $bindable(new RegExp('')),
+		value = $bindable(''),
+		regexInput = $bindable(),
 		...props
 	}: RichRegexTokenViewer = $props();
 
 	export var codeMirror: SvelteComponent;
 
-	var value = $state('');
+	// var value = $state('');
 	let editorView: EditorView | undefined;
 
 	export function getValue() {
@@ -55,6 +55,13 @@
 		{ key: 'Shift-Enter', run: insertNewline }
 	];
 	let tokenHighlight = $derived.by(() => {
+		if (!regexInput) {
+			return {
+				extension: [],
+				error: null
+			};
+		}
+
 		try {
 			return {
 				extension: regexTokenHighlighter(regexInput),
@@ -65,10 +72,7 @@
 				throw error;
 			}
 
-			return {
-				extension: regexTokenHighlighter(new RegExp('')),
-				error: error.message
-			};
+			return { extension: [], error: error.message };
 		}
 	});
 
@@ -77,19 +81,19 @@
 			position: 'relative'
 		},
 		'.cm-selectionBackground': {
-			backgroundColor: 'rgba(61, 89, 161, 0.8)'
+			backgroundColor: 'var(--editor-selection)'
 		},
 		'&.cm-focused .cm-selectionBackground': {
-			backgroundColor: 'rgba(61, 89, 161, 0.8)'
+			backgroundColor: 'var(--editor-selection)'
 		},
 		'.cm-content ::selection': {
-			backgroundColor: 'rgba(61, 89, 161, 0.8)'
+			backgroundColor: 'var(--editor-selection)'
 		},
 		'.cm-cursor, .cm-dropCursor': {
-			borderLeftColor: '#d0d0d0'
+			borderLeftColor: 'var(--editor-cursor, #d0d0d0)'
 		},
 		'.cm-regex-empty-match': {
-			borderLeft: '2px dotted #f7768e',
+			borderLeft: '2px dotted var(--destructive)',
 			display: 'inline-block',
 			height: '1.2em',
 			marginLeft: '-1px',
@@ -109,7 +113,7 @@
 </script>
 
 <CodeMirror
-	class="min-h-0 flex-1 rounded-2xl bg-primary p-2"
+	class="min-h-0 flex-1 rounded-2xl bg-(--code-editor-background) p-2"
 	{extensions}
 	{keybindings}
 	tabSize={4}
@@ -143,7 +147,7 @@
 		min-height: 0;
 		overflow: auto !important;
 		overscroll-behavior: none;
-		scrollbar-color: #292b3f var(--background);
+		scrollbar-color: var(--editor-scrollbar) var(--background);
 		scrollbar-width: thin;
 	}
 
@@ -157,13 +161,13 @@
 	}
 
 	:global(.cm-scroller::-webkit-scrollbar-thumb) {
-		background-color: #292b3f;
+		background-color: var(--editor-scrollbar);
 		border: 2px solid var(--background);
 		border-radius: 9999px;
 	}
 
 	:global(.cm-scroller::-webkit-scrollbar-thumb:hover) {
-		background-color: #494c6f;
+		background-color: var(--editor-scrollbar-hover);
 	}
 
 	:global(.cm-editor) {

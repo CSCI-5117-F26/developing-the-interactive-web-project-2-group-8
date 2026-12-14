@@ -54,10 +54,10 @@
 	class={cn(
 		sidebarMenuButtonVariants({ variant }),
 		activeVariantClasses[variant ?? 'default'],
-		'group flex h-auto w-auto max-w-16 flex-1 aspect-square flex-col items-center justify-center gap-1 border-2 border-transparent text-center text-[10px] font-medium transition-colors duration-200 data-active:border-2',
+		'group flex aspect-square h-auto w-auto max-w-16 flex-1 flex-col items-center justify-center gap-1 border-2 border-transparent text-center text-[10px] font-medium transition-colors duration-200 data-active:border-2',
 		className
 	)}
-	data-active={active}
+	data-active={active ? true : undefined}
 	data-sidebar="menu-button"
 	aria-current={active ? 'page' : undefined}
 	{...restProps}

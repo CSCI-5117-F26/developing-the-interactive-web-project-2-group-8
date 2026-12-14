@@ -6,15 +6,12 @@
 	import { cn } from '#lib/utils.js';
 
 	import { resolve } from '$app/paths';
-	import { goto } from '$app/navigation';
 
-	import { User, LogOut, PenLine, Trash, type LucideIcon } from '@lucide/svelte';
+	import { LogOut, PenLine, Trash } from '@lucide/svelte';
 	import RenameAccountPopup from './RenameAccountPopup.svelte';
 	import DeleteAccountPopup from './DeleteAccountPopup.svelte';
 
 	let { session, bottomNav = false } = $props();
-
-	console.log(session);
 
 	let renameOpen = $state(false);
 	let deleteOpen = $state(false);
@@ -22,9 +19,8 @@
 	async function signOut() {
 		const response = await fetch('/api/login', { method: 'DELETE' });
 		if (response.ok) {
-			// Logout happened server-side, so tell the client session store to reload.
-			await $session.refetch();
-			goto(resolve('/'));
+			// Reload to clear workspace tabs held in memory.
+			window.location.replace(resolve('/'));
 		} else {
 			const { message } = await response.json();
 			alert(message);
@@ -58,7 +54,7 @@
 			</Sidebar.MenuButton>
 		</DropdownMenu.Trigger>
 	{/if}
-	<DropdownMenu.Content side="left" align="end" class="min-w-56">
+	<DropdownMenu.Content side={bottomNav ? 'top' : 'left'} align="end" class="min-w-56">
 		<DropdownMenu.Label>
 			<div style="display: flex; gap: 8px;">
 				<Avatar.Root class="size-8 rounded-lg">

@@ -2,6 +2,12 @@
 	import * as Blockly from 'blockly/core';
 
 	import { BlocklyEditor, Toolbox } from '#lib/components/blockly/index.ts';
+	import { workspaceToRegexParts } from './blockly/BlockGenerator';
+	import {
+		corvusExportLanguages,
+		createRegexSnippet,
+		type RegexExportLanguage
+	} from './blockly/RegexSnippet';
 	import Separator from './ui/separator/separator.svelte';
 	import * as ContextMenu from '#lib/components/ui/context-menu/index.ts';
 
@@ -46,6 +52,32 @@
 		toast('Copied to Clipboard!');
 	};
 
+	let exportLanguage = $state<RegexExportLanguage>('JavaScript');
+
+	async function copyRegex() {
+		const language = exportLanguage;
+		if (!workspace) {
+			toast.error('The Blockly workspace is still loading.');
+			return;
+		}
+
+		let snippet: string;
+		try {
+			const { pattern, flags } = workspaceToRegexParts(workspace);
+			snippet = createRegexSnippet(pattern, flags, language);
+		} catch (error) {
+			toast.error(error instanceof Error ? error.message : `Could not generate ${language}.`);
+			return;
+		}
+
+		try {
+			await navigator.clipboard.writeText(snippet);
+			toast.success(`${language} copied to clipboard.`);
+		} catch {
+			toast.error(`Could not copy ${language} to the clipboard.`);
+		}
+	}
+
 	// Loads the active tab (possibly one the library just opened) into this editor.
 	onMount(() => {
 		BlocklyDataConsumer.initializeWorkspace(workspace);
@@ -83,7 +115,7 @@
 	<Group>
 		<Item onclick={() => gate.run(() => consumer().save(item.uuid))}><Save />Save</Item>
 		<Item onclick={() => gate.run(() => consumer().saveAs(item.uuid))}><SavePen />Save As</Item>
-		<Item onclick={() => gate.run(() => consumer().export(item.uuid))}><Upload />Export</Item>
+		<Item onSelect={() => consumer().export(item.uuid)}><Upload />Export Workspace</Item>
 		<Separator />
 		<!-- TODO: Only make this appear when the item is saved on the backend -->
 		<Item onclick={() => gate.run(() => consumer().delete(item.uuid))} variant="destructive"
@@ -104,6 +136,23 @@
 		<Input disabled id="input-button-group" placeholder="..." bind:value={codeOutput} />
 		<Button variant="outline" size="icon" onclick={copyToClip}><ClipboardCopy /></Button>
 	</ButtonGroup>
+	<div class="mt-2 flex flex-wrap items-end gap-2">
+		<label class="flex min-w-0 flex-col gap-1 text-sm">
+			Export language
+			<select
+				bind:value={exportLanguage}
+				class="h-8 rounded border border-input bg-background px-2"
+			>
+				<option value="JavaScript">JavaScript</option>
+				<optgroup label="Corvus">
+					{#each corvusExportLanguages as language (language)}
+						<option value={language}>{language}</option>
+					{/each}
+				</optgroup>
+			</select>
+		</label>
+		<Button variant="outline" size="sm" onclick={copyRegex}>Copy code</Button>
+	</div>
 </div>
 
 <style>
