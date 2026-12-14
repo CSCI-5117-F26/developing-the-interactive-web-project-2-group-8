@@ -26,6 +26,7 @@
 			<span class="font-semibold">Text Area?</span>
 		</div>
 	</Resizable.Pane> -->
+	<!-- LETS GET GOING!!!!-->
 </Resizable.PaneGroup>
 
 <style>
