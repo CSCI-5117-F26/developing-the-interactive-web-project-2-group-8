@@ -87,7 +87,7 @@
 		class={['flex-col md:flex-row', editorRoutes.has(page.route.id ?? '') && 'max-md:h-dvh']}
 	>
 		<AppSidebar {openThemeSettings} />
-		<main class="flex flex-col max-md:min-h-0 max-md:isolate md:block">
+		<main class="flex flex-col max-md:isolate max-md:min-h-0 md:block">
 			<div class="min-h-0 flex-1 md:contents">
 				{@render children?.()}
 			</div>

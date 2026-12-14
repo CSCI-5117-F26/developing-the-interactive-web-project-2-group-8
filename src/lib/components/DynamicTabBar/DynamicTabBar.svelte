@@ -85,7 +85,8 @@
 			<!-- <Tooltip.Trigger> -->
 			<button
 				type="button"
-				class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded text-foreground hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+				title="Add tab"
+				class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded text-foreground hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none max-md:size-11"
 				onclick={addTab}
 			>
 				<Plus class="size-4" />

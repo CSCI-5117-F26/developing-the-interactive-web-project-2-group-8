@@ -38,6 +38,7 @@
 	});
 
 	function openMenuFromButton(event: MouseEvent) {
+		event.stopPropagation();
 		const button = event.currentTarget as HTMLButtonElement;
 		const bounds = button.getBoundingClientRect();
 		button.dispatchEvent(
@@ -66,7 +67,7 @@
 					aria-label={item.name}
 					aria-current={active ? 'page' : undefined}
 					class={[
-						'flex h-8 w-38 cursor-pointer items-center gap-2 rounded px-1 transition-colors select-none',
+						'flex h-8 w-38 cursor-pointer items-center gap-2 rounded px-1 transition-colors select-none max-md:h-11 max-md:w-44',
 						active ? 'bg-tab-active ring-1 ring-ring ring-inset' : 'bg-tab'
 					]}
 					onclick={() => consumer().activate(item.uuid)}
@@ -83,7 +84,7 @@
 					<button
 						type="button"
 						aria-label="Open tab options"
-						class="inline-flex size-6 shrink-0 items-center justify-center rounded hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+						class="inline-flex size-6 shrink-0 items-center justify-center rounded hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none max-md:size-11"
 						onpointerdown={(event) => event.stopPropagation()}
 						onclick={openMenuFromButton}
 					>
@@ -92,7 +93,7 @@
 				</div>
 			</ContextMenu.Trigger>
 		</Tooltip.Trigger>
-		<ContextMenu.Content>
+		<ContextMenu.Content class="max-md:[&_[data-slot=context-menu-item]]:min-h-11">
 			{#if ContextMenuItems}
 				{@render ContextMenuItems({ item })}
 			{:else}

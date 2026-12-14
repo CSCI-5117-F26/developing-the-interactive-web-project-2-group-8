@@ -2,6 +2,8 @@
 	import * as Blockly from 'blockly';
 	import { getContext, onMount } from 'svelte';
 	import { BlocklyDataConsumer } from '#lib/dataTypes/BlocklyDataConsumer.svelte.ts';
+	import { IsMobile } from '#lib/hooks/is-mobile.svelte.js';
+	import { Button } from '#lib/components/ui/button';
 
 	import './Blocks';
 	import type { ClassValue } from 'svelte/elements';
@@ -44,6 +46,8 @@
 	const defaultTheme = selectedTheme(defaultThemeSettings());
 	let blocklyTheme = $derived(createBlocklyTheme(readTheme?.() ?? defaultTheme));
 	let workspaceInstance = $state.raw<Blockly.WorkspaceSvg>();
+	const isMobile = new IsMobile();
+	let categoriesOpen = $state(false);
 
 	// https://docs.blockly.com/guides/configure/appearance/themes/#dynamic-themes
 	$effect(() => {
@@ -52,14 +56,20 @@
 		}
 	});
 
+	// https://docs.blockly.com/reference/interfaces/IToolbox/#setvisible
+	$effect(() => {
+		const editor = workspaceInstance;
+		const toolbox = editor?.getToolbox();
+		if (!editor || !toolbox) return;
+
+		const showCategories = !isMobile.current || categoriesOpen;
+		if (!showCategories) toolbox.clearSelection();
+		toolbox.setVisible(showCategories);
+		Blockly.svgResize(editor);
+	});
+
 	onMount(() => {
 		let mounted = true;
-
-		const resizeWorkspace = () => {
-			if (workspaceInstance) {
-				Blockly.svgResize(workspaceInstance);
-			}
-		};
 
 		/*
 			HATE. LET ME TELL YOU HOW MUCH I'VE COME TO HATE YOU 
@@ -128,12 +138,10 @@
 			};
 
 			Blockly.serialization.workspaces.load(startBlocks, workspace!);
-			// document.getElementById('blockly-editor')!.addEventListener('resize', resizeWorkspace);
 		})();
 
 		return () => {
 			mounted = false;
-			window.removeEventListener('resize', resizeWorkspace);
 			BlocklyDataConsumer.detachWorkspace();
 			workspaceInstance?.dispose();
 		};
@@ -141,8 +149,15 @@
 </script>
 
 <!-- We are under the assumption that we are going to only be using one instance of the editor per page -->
-<div class="blockly-editor-container h-full {props.class}">
-	<div id="blockly-editor" class="h-full"></div>
+<div class="blockly-editor-container flex h-full min-h-0 flex-col {props.class}">
+	{#if workspaceInstance?.getToolbox()}
+		<div class="shrink-0 pb-1 md:hidden">
+			<Button variant="outline" class="min-h-11" onclick={() => (categoriesOpen = !categoriesOpen)}>
+				{categoriesOpen ? 'Hide categories' : 'Categories'}
+			</Button>
+		</div>
+	{/if}
+	<div id="blockly-editor" class="min-h-0 flex-1"></div>
 </div>
 
 <style>
@@ -155,6 +170,13 @@
 	.blockly-editor-container
 		:global(.blocklyDropdownField.blocklyEditableField:not(.blocklyDragging *)) {
 		cursor: pointer;
+	}
+
+	@media (width < 48rem) {
+		.blockly-editor-container :global(.blocklyToolbox[layout='v'] .blocklyToolboxCategory) {
+			height: 44px;
+			line-height: 44px;
+		}
 	}
 
 	:global(.blocklyMainBackground) {
