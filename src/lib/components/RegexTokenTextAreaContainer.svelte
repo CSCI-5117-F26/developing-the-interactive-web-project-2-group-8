@@ -23,10 +23,12 @@
 		regexInput?: RegExp;
 		value?: string;
 		class?: ClassValue;
+		localOnly?: boolean;
 	};
 	let {
 		value = $bindable(''),
 		regexInput = $bindable(new RegExp('')),
+		localOnly = false,
 		...props
 	}: TokenViewerProps = $props();
 
@@ -45,18 +47,22 @@
 	<Group>
 		<Label>{item.name}</Label>
 		<Separator />
-		<Item onclick={() => consumer().rename(item.uuid)}><SquarePen />Rename</Item>
+		{#if !localOnly}
+			<Item onclick={() => consumer().rename(item.uuid)}><SquarePen />Rename</Item>
+		{/if}
 		<Item onclick={() => consumer().close(item.uuid)}><X />Close</Item>
 	</Group>
-	<Separator />
-	<Group>
-		<Item onclick={() => consumer().save(item.uuid)}><Save />Save</Item>
-		<Item onclick={() => consumer().saveAs(item.uuid)}><SavePen />Save As</Item>
-		<Item onclick={() => consumer().export(item.uuid)}><Upload />Export</Item>
+	{#if !localOnly}
 		<Separator />
-		<!-- TODO: Only make this appear when the item is saved on the backend -->
-		<Item onclick={() => consumer().delete(item.uuid)} variant="destructive"><Trash />Delete</Item>
-	</Group>
+		<Group>
+			<Item onclick={() => consumer().save(item.uuid)}><Save />Save</Item>
+			<Item onclick={() => consumer().saveAs(item.uuid)}><SavePen />Save As</Item>
+			<Item onclick={() => consumer().export(item.uuid)}><Upload />Export</Item>
+			<Separator />
+			<!-- TODO: Only make this appear when the item is saved on the backend -->
+			<Item onclick={() => consumer().delete(item.uuid)} variant="destructive"><Trash />Delete</Item>
+		</Group>
+	{/if}
 {/snippet}
 
 <div class="flex h-full min-h-0 flex-col flex-nowrap p-3">

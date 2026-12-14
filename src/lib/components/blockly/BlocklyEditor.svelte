@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { asset } from '$app/paths';
 	import * as Blockly from 'blockly';
 	import { getContext, onMount } from 'svelte';
 	import { BlocklyDataConsumer } from '#lib/dataTypes/BlocklyDataConsumer.svelte.ts';
@@ -20,6 +21,8 @@
 	import { proceduresFlyoutCallback } from './plugins/RegexProcedureToolbox';
 
 	let defaultOptions = {
+		// https://docs.blockly.com/guides/configure/media/
+		media: asset('blockly-media/sprites.svg').replace(/sprites\.svg$/, ''),
 		grid: {
 			colour: '#55587a',
 			spacing: 15,
@@ -48,16 +51,6 @@
 	let workspaceInstance = $state.raw<Blockly.WorkspaceSvg>();
 	let editorContainer: HTMLDivElement;
 
-<<<<<<< HEAD
-	const readTheme = getContext<(() => ActiveTheme) | undefined>(themeContext);
-	const defaultTheme = selectedTheme(defaultThemeSettings());
-	let blocklyTheme = $derived(createBlocklyTheme(readTheme?.() ?? defaultTheme));
-	let workspaceInstance = $state.raw<Blockly.WorkspaceSvg>();
-	const isMobile = new IsMobile();
-	let categoriesOpen = $state(false);
-
-=======
->>>>>>> 7c678a9 (hopefully fixing merge conflicts)
 	// https://docs.blockly.com/guides/configure/appearance/themes/#dynamic-themes
 	$effect(() => {
 		if (!options.theme && workspaceInstance && workspaceInstance.getTheme() !== blocklyTheme) {
@@ -65,21 +58,6 @@
 		}
 	});
 
-<<<<<<< HEAD
-	// https://docs.blockly.com/reference/interfaces/IToolbox/#setvisible
-	$effect(() => {
-		const editor = workspaceInstance;
-		const toolbox = editor?.getToolbox();
-		if (!editor || !toolbox) return;
-
-		const showCategories = !isMobile.current || categoriesOpen;
-		if (!showCategories) toolbox.clearSelection();
-		toolbox.setVisible(showCategories);
-		Blockly.svgResize(editor);
-	});
-
-=======
->>>>>>> 7c678a9 (hopefully fixing merge conflicts)
 	onMount(() => {
 		let mounted = true;
 
@@ -89,7 +67,9 @@
 			if (!workspaceInstance || resizeFrame !== undefined) return;
 			resizeFrame = requestAnimationFrame(() => {
 				resizeFrame = undefined;
-				if (workspaceInstance) Blockly.svgResize(workspaceInstance);
+				if (workspaceInstance && editorContainer.clientWidth > 0 && editorContainer.clientHeight > 0) {
+					Blockly.svgResize(workspaceInstance);
+				}
 			});
 		};
 		const resizeObserver = new ResizeObserver(resizeWorkspace);
@@ -198,16 +178,6 @@
 		cursor: pointer;
 	}
 
-<<<<<<< HEAD
-	@media (width < 48rem) {
-		.blockly-editor-container :global(.blocklyToolbox[layout='v'] .blocklyToolboxCategory) {
-			height: 44px;
-			line-height: 44px;
-		}
-	}
-
-=======
->>>>>>> 7c678a9 (hopefully fixing merge conflicts)
 	:global(.blocklyMainBackground) {
 		stroke: var(--color-border) !important;
 	}

@@ -1,9 +1,5 @@
 <script lang="ts">
 	import { setContext } from 'svelte';
-<<<<<<< HEAD
-	import { page } from '$app/state';
-=======
->>>>>>> 7c678a9 (hopefully fixing merge conflicts)
 	import './layout.css';
 	import favicon from '#lib/assets/icon.svg';
 	import { resolve } from '$app/paths';
@@ -75,31 +71,28 @@
 	<link rel="icon" href={favicon} />
 </svelte:head>
 
-<<<<<<< HEAD
-=======
 {#snippet themeButton(className = '')}
 	<Button class={className} variant="outline" size="sm" onclick={openThemeSettings}>
 		Theme settings
 	</Button>
 {/snippet}
 
->>>>>>> 7c678a9 (hopefully fixing merge conflicts)
 <Toaster />
 <ThemeSettingsPanel bind:open={themeSettingsOpen} {settings} onChange={updateThemeSettings} />
-{#if !data.showSidebar}
-	{@render themeButton('absolute top-4 right-4')}
+{#if page.route.id === '/offline-match'}
+	<main>
+		{@render children?.()}
+	</main>
+{:else if !data.showSidebar}
+	<Button class="absolute top-4 right-4" variant="outline" size="sm" onclick={openThemeSettings}>
+		Theme settings
+	</Button>
 	<main>
 		{@render children?.()}
 	</main>
 {:else}
 	<Sidebar.Provider
 		open={false}
-<<<<<<< HEAD
-		class={['flex-col md:flex-row', editorRoutes.has(page.route.id ?? '') && 'max-md:h-dvh']}
-	>
-		<AppSidebar {openThemeSettings} />
-		<main class="flex flex-col max-md:isolate max-md:min-h-0 md:block">
-=======
 		class="h-svh flex-col max-md:overflow-hidden md:h-auto md:flex-row"
 	>
 		<AppSidebar {openThemeSettings} />
@@ -109,7 +102,6 @@
 			<div class="flex justify-end px-3 pt-2 md:hidden">
 				{@render themeButton()}
 			</div>
->>>>>>> 7c678a9 (hopefully fixing merge conflicts)
 			<div class="min-h-0 flex-1 md:contents">
 				{@render children?.()}
 			</div>
