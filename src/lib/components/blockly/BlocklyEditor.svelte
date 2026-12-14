@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { asset } from '$app/paths';
 	import * as Blockly from 'blockly';
 	import { getContext, onMount } from 'svelte';
 	import { BlocklyDataConsumer } from '#lib/dataTypes/BlocklyDataConsumer.svelte.ts';
@@ -20,6 +21,8 @@
 	import { proceduresFlyoutCallback } from './plugins/RegexProcedureToolbox';
 
 	let defaultOptions = {
+		// https://docs.blockly.com/guides/configure/media/
+		media: asset('blockly-media/sprites.svg').replace(/sprites\.svg$/, ''),
 		grid: {
 			colour: '#55587a',
 			spacing: 15,
@@ -78,11 +81,7 @@
 			if (!workspaceInstance || resizeFrame !== undefined) return;
 			resizeFrame = requestAnimationFrame(() => {
 				resizeFrame = undefined;
-				if (
-					workspaceInstance &&
-					editorContainer.clientWidth > 0 &&
-					editorContainer.clientHeight > 0
-				) {
+				if (workspaceInstance && editorContainer.clientWidth > 0 && editorContainer.clientHeight > 0) {
 					Blockly.svgResize(workspaceInstance);
 				}
 			});

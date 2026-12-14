@@ -10,12 +10,14 @@
 		codeOutput = $bindable('//'),
 		regexInput = $bindable(new RegExp('')),
 		value = $bindable(''),
-		output
+		output,
+		localOnly = false
 	}: {
 		codeOutput: string;
 		regexInput: RegExp;
 		value?: string;
 		output?: Snippet;
+		localOnly?: boolean;
 	} = $props();
 
 	const views = [
@@ -46,7 +48,7 @@
 			class={['min-w-0', mobileView !== 'blocks' && 'max-md:hidden']}
 			defaultSize={output ? 40 : 50}
 		>
-			<RegexBlockContainer bind:workspace bind:codeOutput />
+			<RegexBlockContainer bind:workspace bind:codeOutput {localOnly} />
 		</Resizable.Pane>
 		<Resizable.Handle class="hidden md:flex" withHandle={Boolean(output)} />
 		<Resizable.Pane
@@ -56,7 +58,8 @@
 			<RegexTokenTextAreaContainer
 				bind:regexInput
 				bind:value
-				class="max-md:h-full max-md:min-h-0"
+				{localOnly}
+				class={localOnly ? 'h-full min-h-0' : 'max-md:h-full max-md:min-h-0'}
 			/>
 		</Resizable.Pane>
 		{#if output}

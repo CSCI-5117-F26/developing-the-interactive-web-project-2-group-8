@@ -76,7 +76,11 @@
 
 <Toaster />
 <ThemeSettingsPanel bind:open={themeSettingsOpen} {settings} onChange={updateThemeSettings} />
-{#if !data.showSidebar}
+{#if page.route.id === '/offline-match'}
+	<main>
+		{@render children?.()}
+	</main>
+{:else if !data.showSidebar}
 	<Button class="absolute top-4 right-4" variant="outline" size="sm" onclick={openThemeSettings}>
 		Theme settings
 	</Button>

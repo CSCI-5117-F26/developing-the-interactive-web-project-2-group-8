@@ -26,6 +26,7 @@
 		codeOutput: string;
 		workspace: Blockly.WorkspaceSvg;
 		class?: ClassValue;
+		localOnly?: boolean;
 		// Tab Bar actions
 		actions?: Snippet;
 	};
@@ -33,6 +34,7 @@
 		codeOutput = $bindable('//'),
 		workspace = $bindable(),
 		actions,
+		localOnly = false,
 		...props
 	}: RegexBlockProps = $props();
 
@@ -101,10 +103,12 @@
 
 	let consumer = () => BlocklyDataConsumer;
 
-	let gate: AuthGate;
+	let gate = $state<AuthGate>();
 </script>
 
-<AuthGate bind:this={gate} />
+{#if !localOnly}
+	<AuthGate bind:this={gate} />
+{/if}
 
 {#snippet ContextMenuItems({
 	// consumer,
@@ -115,19 +119,25 @@
 	<Group>
 		<Label>{item.name}</Label>
 		<Separator />
-		<Item onclick={() => consumer().rename(item.uuid)}><SquarePen />Rename</Item>
+		{#if !localOnly}
+			<Item onclick={() => consumer().rename(item.uuid)}><SquarePen />Rename</Item>
+		{/if}
 		<Item onclick={() => consumer().close(item.uuid)}><X />Close</Item>
 	</Group>
 	<Separator />
 	<Group>
-		<Item onclick={() => gate.run(() => consumer().save(item.uuid))}><Save />Save</Item>
-		<Item onclick={() => gate.run(() => consumer().saveAs(item.uuid))}><SavePen />Save As</Item>
+		{#if !localOnly}
+			<Item onclick={() => gate?.run(() => consumer().save(item.uuid))}><Save />Save</Item>
+			<Item onclick={() => gate?.run(() => consumer().saveAs(item.uuid))}><SavePen />Save As</Item>
+		{/if}
 		<Item onSelect={() => consumer().export(item.uuid)}><Upload />Export Workspace</Item>
-		<Separator />
-		<!-- TODO: Only make this appear when the item is saved on the backend -->
-		<Item onclick={() => gate.run(() => consumer().delete(item.uuid))} variant="destructive"
-			><Trash />Delete</Item
-		>
+		{#if !localOnly}
+			<Separator />
+			<!-- TODO: Only make this appear when the item is saved on the backend -->
+			<Item onclick={() => gate?.run(() => consumer().delete(item.uuid))} variant="destructive"
+				><Trash />Delete</Item
+			>
+		{/if}
 	</Group>
 {/snippet}
 
