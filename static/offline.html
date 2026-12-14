@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>RegExtra | You're Offline</title>
+		<style>
+			body {
+				display: grid;
+				min-height: 100vh;
+				margin: 0;
+				place-items: center;
+				background: #1a1b26;
+				color: #a9b1d6;
+				font-family: system-ui, sans-serif;
+			}
+
+			main {
+				max-width: 28rem;
+				padding: 1.5rem;
+				text-align: center;
+			}
+
+			button {
+				min-height: 44px;
+				padding: 0.5rem 1rem;
+				border: 1px solid currentColor;
+				border-radius: 0.5rem;
+				background: transparent;
+				color: inherit;
+				font: inherit;
+				cursor: pointer;
+			}
+		</style>
+	</head>
+	<body>
+		<main>
+			<h1>You're offline</h1>
+			<p>Reconnect and try again.</p>
+			<button type="button" id="retry">Try again</button>
+		</main>
+		<script>
+			document.getElementById('retry').addEventListener('click', () => location.reload());
+		</script>
+	</body>
+</html>
