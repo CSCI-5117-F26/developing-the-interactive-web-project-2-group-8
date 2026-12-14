@@ -3,10 +3,10 @@
 	import * as Blockly from 'blockly';
 	import * as Resizable from '#lib/components/ui/resizable/index.ts';
 	import RegexTokenTextAreaContainer from '#lib/components/RegexTokenTextAreaContainer.svelte';
+	import SubstitutionTextAreaContainer from '#lib/components/SubstitutionTextAreaContainer.svelte';
 	import { IsMobile } from '#lib/hooks/is-mobile.svelte.js';
 	import type { PaneAPI } from 'paneforge';
 
-	let { paneSize }: { paneSize: number } = $props();
 	const isMobile = new IsMobile();
 	let paneDirection: 'vertical' | 'horizontal' = $derived(
 		isMobile.current ? 'vertical' : 'horizontal'
@@ -73,6 +73,13 @@
 		);
 
 		return extracted.join('');
+<<<<<<< HEAD
+=======
+	};
+
+	let r = () => {
+		if (workspace) Blockly.svgResize(workspace);
+>>>>>>> 7c678a9 (hopefully fixing merge conflicts)
 	};
 </script>
 
@@ -87,21 +94,22 @@
 	>
 		<RegexBlockContainer bind:workspace bind:codeOutput></RegexBlockContainer>
 	</Resizable.Pane>
-	<Resizable.Handle collapseBeforePane={regexPane} collapseAfterPane={inputPane} onPaneToggle={r} />
+	<Resizable.Handle
+		withHandle
+		collapseBeforePane={regexPane}
+		collapseAfterPane={inputPane}
+		onPaneToggle={r}
+	/>
 	<Resizable.Pane bind:this={inputPane} defaultSize={30} collapsible collapsedSize={0}>
-		<RegexTokenTextAreaContainer bind:regexInput></RegexTokenTextAreaContainer>
+		<RegexTokenTextAreaContainer bind:regexInput bind:value></RegexTokenTextAreaContainer>
 	</Resizable.Pane>
 	<Resizable.Handle
+		withHandle
 		collapseBeforePane={inputPane}
 		collapseAfterPane={outputPane}
 		onPaneToggle={r}
 	/>
 	<Resizable.Pane bind:this={outputPane} defaultSize={30} collapsible collapsedSize={0}>
-		<div class="flex h-full items-center justify-center p-6">
-			<span class="font-semibold">Text Area?</span>
-		</div>
+		<SubstitutionTextAreaContainer {modifier} bind:value></SubstitutionTextAreaContainer>
 	</Resizable.Pane>
 </Resizable.PaneGroup>
-
-<style>
-</style>

@@ -85,6 +85,32 @@
 		}
 	}
 
+	let exportLanguage = $state<RegexExportLanguage>('JavaScript');
+
+	async function copyRegex() {
+		const language = exportLanguage;
+		if (!workspace) {
+			toast.error('The Blockly workspace is still loading.');
+			return;
+		}
+
+		let snippet: string;
+		try {
+			const { pattern, flags } = workspaceToRegexParts(workspace);
+			snippet = createRegexSnippet(pattern, flags, language);
+		} catch (error) {
+			toast.error(error instanceof Error ? error.message : `Could not generate ${language}.`);
+			return;
+		}
+
+		try {
+			await navigator.clipboard.writeText(snippet);
+			toast.success(`${language} copied to clipboard.`);
+		} catch {
+			toast.error(`Could not copy ${language} to the clipboard.`);
+		}
+	}
+
 	// Loads the active tab (possibly one the library just opened) into this editor.
 	onMount(() => {
 		BlocklyDataConsumer.initializeWorkspace(workspace);
@@ -156,6 +182,7 @@
 
 	<Separator class="my-1"></Separator>
 
+<<<<<<< HEAD
 	<Sheet.Root bind:open={exportOpen}>
 		<div class="flex shrink-0 items-center gap-2">
 			<ButtonGroup class="min-w-0 flex-1">
@@ -200,6 +227,28 @@
 	<div class="mt-2 hidden flex-wrap items-end gap-2 md:flex">
 		{@render languagePicker('h-8')}
 		<Button variant="outline" size="sm" onclick={copyRegexCode}>Copy code</Button>
+=======
+	<ButtonGroup class="w-full">
+		<Input disabled id="input-button-group" placeholder="..." bind:value={codeOutput} />
+		<Button variant="outline" size="icon" onclick={copyToClip}><ClipboardCopy /></Button>
+	</ButtonGroup>
+	<div class="mt-2 flex flex-wrap items-end gap-2">
+		<label class="flex min-w-0 flex-col gap-1 text-sm">
+			Export language
+			<select
+				bind:value={exportLanguage}
+				class="h-8 rounded border border-input bg-background px-2"
+			>
+				<option value="JavaScript">JavaScript</option>
+				<optgroup label="Corvus">
+					{#each corvusExportLanguages as language (language)}
+						<option value={language}>{language}</option>
+					{/each}
+				</optgroup>
+			</select>
+		</label>
+		<Button variant="outline" size="sm" onclick={copyRegex}>Copy code</Button>
+>>>>>>> 7c678a9 (hopefully fixing merge conflicts)
 	</div>
 </div>
 

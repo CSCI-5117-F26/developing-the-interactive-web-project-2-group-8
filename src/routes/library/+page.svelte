@@ -63,6 +63,7 @@
 			<Tabs.Content value="regex">
 				<h1 class="text-xl font-semibold">Saved Regexes</h1>
 
+<<<<<<< HEAD
 				<Library files={data.regexes} selected_id={null} onopen={openRegex}/>
 			</Tabs.Content>
 			<Tabs.Content value="test_string">
@@ -78,4 +79,42 @@
 			The preview data goes here
 		</textarea>
 	</div>
+=======
+	{#if data.regexes.length === 0}
+		<p class="text-sm text-muted-foreground">
+			Nothing saved yet. Use Save on a workspace tab in Match and it will show up here.
+		</p>
+	{:else}
+		<Item.Group class="gap-2">
+			{#each data.regexes as regex (regex.id)}
+				<Item.Root variant="outline">
+					{#snippet child({ props })}
+						<button
+							type="button"
+							{...props}
+							class="{props.class} w-full text-left disabled:opacity-60"
+							disabled={opening !== null}
+							aria-busy={opening === regex.id}
+							onclick={() => openRegex(regex.id)}
+						>
+							<Item.Media variant="icon"><Regex /></Item.Media>
+							<Item.Content>
+								<Item.Title>{regex.name}</Item.Title>
+								{#if regex.updated_at}
+									<Item.Description>
+										Updated {regex.updated_at.toLocaleString(undefined, {
+											dateStyle: 'medium',
+											timeStyle: 'short'
+										})}
+									</Item.Description>
+								{/if}
+							</Item.Content>
+							<Item.Actions><ChevronRight class="size-4" /></Item.Actions>
+						</button>
+					{/snippet}
+				</Item.Root>
+			{/each}
+		</Item.Group>
+	{/if}
+>>>>>>> 7c678a9 (hopefully fixing merge conflicts)
 </div>

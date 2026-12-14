@@ -32,6 +32,7 @@ class _BlocklyDataConsumer extends IDataConsumer<BlocklyWorkspaceData, Blockly.W
 		return workspaceData;
 	}
 
+<<<<<<< HEAD
 	override export(uuid: string): void {
 		try {
 			const item = this.getDataByUUID(uuid);
@@ -75,6 +76,18 @@ class _BlocklyDataConsumer extends IDataConsumer<BlocklyWorkspaceData, Blockly.W
 		Blockly.serialization.workspaces.load(JSON.parse(data), this._workspace!);
 	}
 
+=======
+	// Only called with an editor attached (see IDataConsumer.activate / saveActiveWorkspace).
+	protected override serializeWorkspace(): string {
+		return JSON.stringify(Blockly.serialization.workspaces.save(this._workspace!));
+	}
+
+	protected override restoreWorkspace(data: string): void {
+		this._workspace!.clear();
+		Blockly.serialization.workspaces.load(JSON.parse(data), this._workspace!);
+	}
+
+>>>>>>> 7c678a9 (hopefully fixing merge conflicts)
 	// override isDirty () {
 	//   return this.getDataByUUID( this.activeUUID )?.data != this._workspace?.getValue()
 	// }

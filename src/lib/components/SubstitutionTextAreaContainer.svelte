@@ -42,7 +42,11 @@
 	});
 </script>
 
+<<<<<<< HEAD
 <div class="flex h-screen flex-col flex-nowrap p-3 max-md:h-full max-md:min-h-0">
+=======
+<div class="flex h-full min-h-0 flex-col flex-nowrap p-3">
+>>>>>>> 7c678a9 (hopefully fixing merge conflicts)
 	<!-- TODO: would be REALLY nice if this could be blockly as well.
 	https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/replace#specifying_a_string_as_the_replacement
 	 -->

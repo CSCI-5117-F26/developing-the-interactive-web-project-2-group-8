@@ -54,6 +54,7 @@ class EmptyMatchWidget extends WidgetType {
 	}
 }
 
+<<<<<<< HEAD
 // https://codemirror.net/examples/decoration/
 const matchMark = Decoration.mark({ class: 'cm-regex-match' });
 
@@ -64,6 +65,15 @@ function createMatchDecorations(matches: RegexMatch[]): DecorationSet {
 			builder.add(match.from, match.to, matchMark);
 			continue;
 		}
+=======
+function createEmptyMatchDecorations(matches: RegexMatch[]): DecorationSet {
+	const builder = new RangeSetBuilder<Decoration>();
+	const emptyMatches = matches
+		.filter((match) => match.token.length === 0)
+		.sort((a, b) => a.from - b.from);
+
+	for (const match of emptyMatches) {
+>>>>>>> 7c678a9 (hopefully fixing merge conflicts)
 		builder.add(
 			match.from,
 			match.from,
@@ -309,7 +319,11 @@ export function regexTokenHighlighter(regexInput: RegExp): Extension {
 			constructor(view: EditorView) {
 				this.editorView = view;
 				this.matches = findMatches(view.state.doc.toString(), regexInput);
+<<<<<<< HEAD
 				this.decorations = createMatchDecorations(this.matches);
+=======
+				this.decorations = createEmptyMatchDecorations(this.matches);
+>>>>>>> 7c678a9 (hopefully fixing merge conflicts)
 				this.originalPosition = view.dom.style.position;
 				this.changedPosition = getComputedStyle(view.dom).position === 'static';
 				if (this.changedPosition) {
@@ -366,7 +380,11 @@ export function regexTokenHighlighter(regexInput: RegExp): Extension {
 
 				if (update.docChanged) {
 					this.matches = findMatches(update.view.state.doc.toString(), regexInput);
+<<<<<<< HEAD
 					this.decorations = createMatchDecorations(this.matches);
+=======
+					this.decorations = createEmptyMatchDecorations(this.matches);
+>>>>>>> 7c678a9 (hopefully fixing merge conflicts)
 					// this.hoveredMatch = null;
 				}
 				if (update.docChanged || update.viewportChanged || hoverChanged) {

@@ -41,8 +41,14 @@
 		workspace = $bindable(),
 		...props
 	}: BlocklyProps = $props();
+
+	const readTheme = getContext<(() => ActiveTheme) | undefined>(themeContext);
+	const defaultTheme = selectedTheme(defaultThemeSettings());
+	let blocklyTheme = $derived(createBlocklyTheme(readTheme?.() ?? defaultTheme));
+	let workspaceInstance = $state.raw<Blockly.WorkspaceSvg>();
 	let editorContainer: HTMLDivElement;
 
+<<<<<<< HEAD
 	const readTheme = getContext<(() => ActiveTheme) | undefined>(themeContext);
 	const defaultTheme = selectedTheme(defaultThemeSettings());
 	let blocklyTheme = $derived(createBlocklyTheme(readTheme?.() ?? defaultTheme));
@@ -50,6 +56,8 @@
 	const isMobile = new IsMobile();
 	let categoriesOpen = $state(false);
 
+=======
+>>>>>>> 7c678a9 (hopefully fixing merge conflicts)
 	// https://docs.blockly.com/guides/configure/appearance/themes/#dynamic-themes
 	$effect(() => {
 		if (!options.theme && workspaceInstance && workspaceInstance.getTheme() !== blocklyTheme) {
@@ -57,6 +65,7 @@
 		}
 	});
 
+<<<<<<< HEAD
 	// https://docs.blockly.com/reference/interfaces/IToolbox/#setvisible
 	$effect(() => {
 		const editor = workspaceInstance;
@@ -69,9 +78,11 @@
 		Blockly.svgResize(editor);
 	});
 
+=======
+>>>>>>> 7c678a9 (hopefully fixing merge conflicts)
 	onMount(() => {
 		let mounted = true;
-		let workspaceInstance: Blockly.WorkspaceSvg | undefined;
+
 		let resizeFrame: number | undefined;
 
 		const resizeWorkspace = () => {
@@ -187,6 +198,7 @@
 		cursor: pointer;
 	}
 
+<<<<<<< HEAD
 	@media (width < 48rem) {
 		.blockly-editor-container :global(.blocklyToolbox[layout='v'] .blocklyToolboxCategory) {
 			height: 44px;
@@ -194,6 +206,8 @@
 		}
 	}
 
+=======
+>>>>>>> 7c678a9 (hopefully fixing merge conflicts)
 	:global(.blocklyMainBackground) {
 		stroke: var(--color-border) !important;
 	}

@@ -37,6 +37,7 @@ regularExpressionGenerator.scrub_ = function (block, code, thisOnly) {
 	return code;
 };
 
+<<<<<<< HEAD
 function getRegexParts(block: Blockly.Block, generator: Blockly.CodeGenerator) {
 	const pattern = generator.statementToCode(block, 'regex');
 	const flags = generator.statementToCode(block, 'flags');
@@ -95,6 +96,51 @@ regularExpressionGenerator.forBlock['regex_stub_call'] = function (
 	});
 	if (!definition) return '';
 
+=======
+regularExpressionGenerator.forBlock['regex_definition'] = function (
+	block: Blockly.Block,
+	generator: Blockly.CodeGenerator
+) {
+	const regexValue = generator.statementToCode(block, 'regex');
+	const flagValue = generator.statementToCode(block, 'flags');
+	// console.log( regexValue, flagValue )
+
+	let returnValue = '';
+	returnValue += '/';
+	if (regexValue != ' ') returnValue += regexValue;
+	returnValue += '/';
+	if (flagValue != ' ') returnValue += flagValue;
+
+	return returnValue;
+};
+
+regularExpressionGenerator.forBlock['regex_stub_def'] = function (
+	block: Blockly.Block,
+	generator: Blockly.CodeGenerator
+) {
+	return '';
+};
+
+regularExpressionGenerator.forBlock['regex_stub_call'] = function (
+	block: Blockly.Block,
+	generator: Blockly.CodeGenerator
+) {
+	const procedureId = (block as Blockly.Block & { model?: { getId(): string } }).model?.getId();
+	if (!procedureId) return '';
+
+	const definition = block.workspace.getAllBlocks(false).find((candidate) => {
+		const procedureBlock = candidate as Blockly.Block & {
+			isProcedureDef?: () => boolean;
+			getProcedureModel?: () => { getId(): string } | undefined;
+		};
+		return (
+			procedureBlock.isProcedureDef?.() &&
+			procedureBlock.getProcedureModel?.()?.getId() === procedureId
+		);
+	});
+	if (!definition) return '';
+
+>>>>>>> 7c678a9 (hopefully fixing merge conflicts)
 	return generator.statementToCode(definition, 'capture');
 };
 

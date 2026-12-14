@@ -25,9 +25,12 @@ export const auth = betterAuth({
 		enabled: true
 	},
 
+<<<<<<< HEAD
 	// https://better-auth.com/docs/reference/options#disabledpaths
 	disabledPaths: ['/delete-user', '/delete-user/callback'],
 
+=======
+>>>>>>> 7c678a9 (hopefully fixing merge conflicts)
 	user: {
 		deleteUser: {
 			enabled: true

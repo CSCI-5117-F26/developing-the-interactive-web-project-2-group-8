@@ -45,11 +45,7 @@
 	>
 		<RegexBlockContainer bind:workspace bind:codeOutput></RegexBlockContainer>
 	</Resizable.Pane>
-	<Resizable.Handle
-		collapseBeforePane={regexPane}
-		collapseAfterPane={inputPane}
-		onPaneToggle={r}
-	/>
+	<Resizable.Handle collapseBeforePane={regexPane} collapseAfterPane={inputPane} onPaneToggle={r} />
 	<Resizable.Pane bind:this={inputPane} defaultSize={50} collapsible collapsedSize={0}>
 		<RegexTokenTextAreaContainer bind:regexInput></RegexTokenTextAreaContainer>
 	</Resizable.Pane>

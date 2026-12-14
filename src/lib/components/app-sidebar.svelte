@@ -1,7 +1,7 @@
 <script lang="ts">
 	import * as Sidebar from '#lib/components/ui/sidebar/index.ts';
-	import * as Tooltip from '#lib/components/ui/tooltip/index.ts';
 	import * as BottomNav from '#lib/components/ui/bottom-nav/index.ts';
+	import * as Tooltip from '#lib/components/ui/tooltip/index.ts';
 
 	import {
 		Funnel,
@@ -30,7 +30,10 @@
 
 	let { openThemeSettings }: { openThemeSettings: () => void } = $props();
 
+<<<<<<< HEAD
 	const sidebar = Sidebar.useSidebar();
+=======
+>>>>>>> 7c678a9 (hopefully fixing merge conflicts)
 	const session = authClient.useSession();
 	const readTheme = getContext<(() => ActiveTheme) | undefined>(themeContext);
 	let activeTheme = $derived(readTheme?.());
@@ -38,12 +41,21 @@
 
 	type ITool = {
 		name: string;
+<<<<<<< HEAD
 		url: `/${string}`;
+=======
+		url: '/match' | '/substitution' | '/extraction' | '/pipeline' | '/explore' | '/library';
+>>>>>>> 7c678a9 (hopefully fixing merge conflicts)
 		icon: LucideIcon;
 		color: SidebarMenuButtonVariant;
 		blockStyle: keyof ActiveTheme['blocks'];
 	};
+<<<<<<< HEAD
 	const tools = [
+=======
+	type ISeperator = 'seperator';
+	const tools: (ITool | ISeperator)[] = [
+>>>>>>> 7c678a9 (hopefully fixing merge conflicts)
 		{ name: 'Match', url: '/match', icon: ScanSearch, color: 'red', blockStyle: 'assertion' },
 		{
 			name: 'Substitution',
@@ -60,7 +72,11 @@
 			blockStyle: 'character'
 		},
 		{ name: 'Pipeline', url: '/pipeline', icon: Workflow, color: 'cyan', blockStyle: 'atom' },
+<<<<<<< HEAD
 		'separator',
+=======
+		'seperator',
+>>>>>>> 7c678a9 (hopefully fixing merge conflicts)
 		{ name: 'Explore', url: '/explore', icon: Telescope, color: 'blue', blockStyle: 'flag' },
 		{
 			name: 'My Library',
@@ -69,6 +85,7 @@
 			color: 'magenta',
 			blockStyle: 'regex_def'
 		}
+<<<<<<< HEAD
 	] as const satisfies readonly (ITool | 'separator')[];
 
 	let currentToolName = $derived.by(() => {
@@ -86,6 +103,9 @@
 		closeMobileMenu();
 		openThemeSettings();
 	}
+=======
+	];
+>>>>>>> 7c678a9 (hopefully fixing merge conflicts)
 
 	async function signOut() {
 		const response = await fetch('/api/login', { method: 'DELETE' });
@@ -97,6 +117,16 @@
 			const { message } = await response.json();
 			alert(message);
 		}
+	}
+
+	function toolIsActive(tool: ITool) {
+		const route = page.route.id;
+		return route === tool.url || (route?.startsWith(`${tool.url}/`) ?? false);
+	}
+
+	function toolStyle(tool: ITool) {
+		if (!toolTheme) return undefined;
+		return `--tool-background: ${toolTheme.blocks[tool.blockStyle]}; --tool-foreground: ${toolTheme.blockText};`;
 	}
 </script>
 
@@ -121,8 +151,7 @@
 						<Sidebar.MenuItem>
 							<Sidebar.MenuButton
 								variant={tool.color}
-								isActive={page.url.pathname === `/${tool.url}` ||
-									page.url.pathname.startsWith(`/${tool.url}/`)}
+								isActive={toolIsActive(tool)}
 								tooltipContent={tool.name}
 							>
 								{#snippet child({ props })}
@@ -132,10 +161,15 @@
 										class="text-inherit"
 										href={resolve(tool.url)}
 										{...props}
+<<<<<<< HEAD
 										onclick={closeMobileMenu}
 										data-themed-tool={toolTheme ? '' : undefined}
 										style:--tool-background={toolTheme?.blocks[tool.blockStyle]}
 										style:--tool-foreground={toolTheme?.blockText}
+=======
+										data-themed-tool={toolTheme ? '' : undefined}
+										style={toolStyle(tool)}
+>>>>>>> 7c678a9 (hopefully fixing merge conflicts)
 									>
 										<Icon class="stroke-inherit" />
 										<span class="text-inherit">{tool.name}</span>
@@ -153,7 +187,11 @@
 	<Sidebar.Footer>
 		<Sidebar.Menu>
 			<Sidebar.MenuItem>
+<<<<<<< HEAD
 				<Sidebar.MenuButton tooltipContent="Theme settings" onclick={showThemeSettings}>
+=======
+				<Sidebar.MenuButton tooltipContent="Theme settings" onclick={openThemeSettings}>
+>>>>>>> 7c678a9 (hopefully fixing merge conflicts)
 					<Palette />
 					<span>Theme settings</span>
 				</Sidebar.MenuButton>
@@ -162,7 +200,7 @@
 				{#if $session?.data?.user}
 					<AccountInfo {session} />
 				{:else}
-					<Sidebar.MenuButton onclick={() => goto(resolve('/'))}>
+					<Sidebar.MenuButton onclick={() => goto(resolve('/login'))}>
 						<User /> Login
 					</Sidebar.MenuButton>
 				{/if}
@@ -176,7 +214,13 @@
 	{#each tools as tool (tool)}
 		{#if tool !== 'seperator'}
 			{@const Icon = tool.icon}
-			<BottomNav.Item href={tool.url} variant={tool.color}>
+			<BottomNav.Item
+				href={resolve(tool.url)}
+				variant={tool.color}
+				isActive={toolIsActive(tool)}
+				data-themed-tool={toolTheme ? '' : undefined}
+				style={toolStyle(tool)}
+			>
 				<Icon class="size-5 stroke-inherit" />
 				<span class="hidden sm:inline">{tool.name}</span>
 			</BottomNav.Item>
@@ -185,7 +229,7 @@
 	{#if $session?.data?.user}
 		<AccountInfo {session} bottomNav />
 	{:else}
-		<BottomNav.Item href={resolve('/')} variant="default">
+		<BottomNav.Item href={resolve('/login')} variant="default">
 			<User class="size-5" />
 			<span class="hidden sm:inline">Login</span>
 		</BottomNav.Item>
@@ -193,18 +237,30 @@
 </BottomNav.Root>
 
 <style>
+<<<<<<< HEAD
 	a[data-themed-tool] {
+=======
+	:global(a[data-themed-tool]) {
+>>>>>>> 7c678a9 (hopefully fixing merge conflicts)
 		background-color: var(--tool-background);
 		color: var(--tool-foreground);
 		stroke: currentColor;
 	}
 
+<<<<<<< HEAD
 	a[data-themed-tool]:hover {
+=======
+	:global(a[data-themed-tool]):hover {
+>>>>>>> 7c678a9 (hopefully fixing merge conflicts)
 		outline: 2px solid currentColor;
 		outline-offset: -2px;
 	}
 
+<<<<<<< HEAD
 	a[data-themed-tool]:active {
+=======
+	:global(a[data-themed-tool]):active {
+>>>>>>> 7c678a9 (hopefully fixing merge conflicts)
 		outline-width: 3px;
 	}
 </style>
