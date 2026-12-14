@@ -8,10 +8,12 @@
 	let {
 		ref = $bindable(null),
 		class: className,
+		label,
 		onclick,
 		...restProps
 	}: ComponentProps<typeof Button> & {
 		onclick?: (e: MouseEvent) => void;
+		label?: string;
 	} = $props();
 
 	const sidebar = useSidebar();
@@ -22,7 +24,7 @@
 	data-sidebar="trigger"
 	data-slot="sidebar-trigger"
 	variant="ghost"
-	size="icon-sm"
+	size={label ? 'default' : 'icon-sm'}
 	class={cn(className)}
 	type="button"
 	onclick={(e) => {
@@ -32,5 +34,9 @@
 	{...restProps}
 >
 	<PanelLeftIcon class="cn-rtl-flip" />
-	<span class="sr-only">Toggle Sidebar</span>
+	{#if label}
+		<span>{label}</span>
+	{:else}
+		<span class="sr-only">Toggle Sidebar</span>
+	{/if}
 </Button>

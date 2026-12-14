@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { setContext } from 'svelte';
+	import { page } from '$app/state';
 	import './layout.css';
 	import favicon from '#lib/assets/favicon.svg';
 	import type { LayoutProps } from './$types';
@@ -16,6 +17,8 @@
 		type ThemeSettings
 	} from '#lib/themes.ts';
 	import { Toaster } from '../lib/components/ui/sonner';
+
+	const editorRoutes = new Set(['/match', '/substitution', '/extraction']);
 
 	let { children, data }: LayoutProps = $props();
 	let settings = $state(loadThemeSettings());
@@ -69,26 +72,22 @@
 	<link rel="icon" href={favicon} />
 </svelte:head>
 
-{#snippet themeButton(className = '')}
-	<Button class={className} variant="outline" size="sm" onclick={openThemeSettings}>
-		Theme settings
-	</Button>
-{/snippet}
-
 <Toaster />
 <ThemeSettingsPanel bind:open={themeSettingsOpen} {settings} onChange={updateThemeSettings} />
 {#if !data.showSidebar}
-	{@render themeButton('absolute top-4 right-4')}
+	<Button class="absolute top-4 right-4" variant="outline" size="sm" onclick={openThemeSettings}>
+		Theme settings
+	</Button>
 	<main>
 		{@render children?.()}
 	</main>
 {:else}
-	<Sidebar.Provider open={false}>
+	<Sidebar.Provider
+		open={false}
+		class={['flex-col md:flex-row', editorRoutes.has(page.route.id ?? '') && 'max-md:h-dvh']}
+	>
 		<AppSidebar {openThemeSettings} />
-		<main class="flex flex-col md:block">
-			<div class="flex justify-end px-3 pt-2 md:hidden">
-				{@render themeButton()}
-			</div>
+		<main class="flex flex-col max-md:min-h-0 max-md:isolate md:block">
 			<div class="min-h-0 flex-1 md:contents">
 				{@render children?.()}
 			</div>

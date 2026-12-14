@@ -59,7 +59,7 @@
 	</Group>
 {/snippet}
 
-<div class="flex h-screen flex-col flex-nowrap p-3">
+<div class={['flex h-screen flex-col flex-nowrap p-3', props.class]}>
 	<DynamicTabBar consumer={() => TestStringDataConsumer} {ContextMenuItems}></DynamicTabBar>
 	<Separator class="my-1"></Separator>
 	<CodeMirrorEditor bind:this={codeMirrorEditor} bind:regexInput bind:value></CodeMirrorEditor>
