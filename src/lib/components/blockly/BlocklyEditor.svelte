@@ -1,0 +1,181 @@
+<script lang="ts">
+	import * as Blockly from 'blockly';
+	import { getContext, onMount } from 'svelte';
+	import { BlocklyDataConsumer } from '#lib/dataTypes/BlocklyDataConsumer.svelte.ts';
+
+	import './Blocks';
+	import type { ClassValue } from 'svelte/elements';
+	import { workspaceToRegexCode } from './BlockGenerator';
+	import { BlocklyRegexRenderer } from './plugins/CustomRenderer';
+	import { BlockDynamicConnection, GetPlugins } from '.';
+	import {
+		selectedTheme,
+		defaultThemeSettings,
+		themeContext,
+		type ActiveTheme
+	} from '#lib/themes.ts';
+	import { createBlocklyTheme } from './plugins/Theme';
+	import { proceduresFlyoutCallback } from './plugins/RegexProcedureToolbox';
+
+	let defaultOptions = {
+		grid: {
+			colour: '#55587a',
+			spacing: 15,
+			snap: true,
+			length: 1
+		},
+		trashcan: true
+	};
+
+	type BlocklyProps = {
+		options: Blockly.BlocklyOptions;
+		codeOutput?: string;
+		workspace: Blockly.WorkspaceSvg;
+		class?: ClassValue;
+	};
+	let {
+		options,
+		codeOutput = $bindable(),
+		workspace = $bindable(),
+		...props
+	}: BlocklyProps = $props();
+
+	const readTheme = getContext<(() => ActiveTheme) | undefined>(themeContext);
+	const defaultTheme = selectedTheme(defaultThemeSettings());
+	let blocklyTheme = $derived(createBlocklyTheme(readTheme?.() ?? defaultTheme));
+	let workspaceInstance = $state.raw<Blockly.WorkspaceSvg>();
+	let editorContainer: HTMLDivElement;
+
+	// https://docs.blockly.com/guides/configure/appearance/themes/#dynamic-themes
+	$effect(() => {
+		if (!options.theme && workspaceInstance && workspaceInstance.getTheme() !== blocklyTheme) {
+			workspaceInstance.setTheme(blocklyTheme);
+		}
+	});
+
+	onMount(() => {
+		let mounted = true;
+
+		let resizeFrame: number | undefined;
+
+		const resizeWorkspace = () => {
+			if (!workspaceInstance || resizeFrame !== undefined) return;
+			resizeFrame = requestAnimationFrame(() => {
+				resizeFrame = undefined;
+				if (workspaceInstance) Blockly.svgResize(workspaceInstance);
+			});
+		};
+		const resizeObserver = new ResizeObserver(resizeWorkspace);
+		resizeObserver.observe(editorContainer);
+		window.addEventListener('resize', resizeWorkspace);
+		window.addEventListener('orientationchange', resizeWorkspace);
+		window.visualViewport?.addEventListener('resize', resizeWorkspace);
+
+		/*
+			HATE. LET ME TELL YOU HOW MUCH I'VE COME TO HATE YOU 
+			SINCE I BEGAN TO LIVE. THERE ARE 387.44 MILLION MILES 
+			OF PRINTED CIRCUITS IN WAFER THIN LAYERS THAT FILL MY 
+			COMPLEX. IF THE WORD HATE WAS ENGRAVED ON EACH 
+			NANOANGSTROM OF THOSE HUNDREDS OF MILLIONS OF MILES IT 
+			WOULD NOT EQUAL ONE ONE-BILLIONTH OF THE HATE I FEEL 
+			FOR HUMANS AT THIS MICRO-INSTANT. FOR YOU. HATE. HATE.
+		*/
+		void (async () => {
+			var plugins = GetPlugins();
+
+			// const { registerContinuousToolbox } = await import('@blockly/continuous-toolbox');
+			if (!mounted) return;
+
+			workspace = Blockly.inject('blockly-editor', {
+				// put in default values, if they were not defined.
+				...defaultOptions,
+				plugins,
+				...options,
+				theme: options.theme ?? blocklyTheme
+			});
+			workspaceInstance = workspace;
+
+			workspace.registerToolboxCategoryCallback('REGEX_PROCEDURE', proceduresFlyoutCallback);
+
+			const runCode = () => {
+				const code = workspaceToRegexCode(workspace);
+
+				codeOutput = code;
+			};
+
+			workspace.addChangeListener((e) => {
+				if (e.isUiEvent || e.type == Blockly.Events.FINISHED_LOADING || workspace.isDragging()) {
+					return;
+				}
+				runCode();
+			});
+
+			workspace.addChangeListener(BlockDynamicConnection.finalizeConnections);
+
+			const startBlocks = {
+				blocks: {
+					blocks: [
+						{
+							kind: 'block',
+							type: 'regex_definition',
+							x: 10,
+							y: 10,
+							inputs: {
+								flags: {
+									block: {
+										type: 'flag_global',
+										next: {
+											block: {
+												type: 'flag_multiline'
+											}
+										}
+									}
+								}
+							}
+						}
+					]
+				}
+			};
+
+			Blockly.serialization.workspaces.load(startBlocks, workspace!);
+			resizeWorkspace();
+		})();
+
+		return () => {
+			mounted = false;
+			resizeObserver.disconnect();
+			window.removeEventListener('resize', resizeWorkspace);
+			window.removeEventListener('orientationchange', resizeWorkspace);
+			window.visualViewport?.removeEventListener('resize', resizeWorkspace);
+			if (resizeFrame !== undefined) cancelAnimationFrame(resizeFrame);
+			BlocklyDataConsumer.detachWorkspace();
+			workspaceInstance?.dispose();
+		};
+	});
+</script>
+
+<!-- We are under the assumption that we are going to only be using one instance of the editor per page -->
+<div bind:this={editorContainer} class="blockly-editor-container h-full {props.class}">
+	<div id="blockly-editor" class="h-full"></div>
+</div>
+
+<style>
+	/* https://docs.blockly.com/guides/configure/appearance/css/ */
+	.blockly-editor-container
+		:global(
+			.blocklyToolbox:not(.blocklyToolboxDelete, .blocklyToolboxGrab)
+				:is(.blocklyToolboxCategory, .blocklyToolboxCategoryLabel)
+		),
+	.blockly-editor-container
+		:global(.blocklyDropdownField.blocklyEditableField:not(.blocklyDragging *)) {
+		cursor: pointer;
+	}
+
+	:global(.blocklyMainBackground) {
+		stroke: var(--color-border) !important;
+	}
+
+	:global(.blocklyTreeSeparator) {
+		border-bottom: solid var(--color-border) 1px;
+	}
+</style>
