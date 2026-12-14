@@ -2,7 +2,8 @@
 	import { setContext } from 'svelte';
 	import { page } from '$app/state';
 	import './layout.css';
-	import favicon from '#lib/assets/favicon.svg';
+	import favicon from '#lib/assets/icon.svg';
+	import { resolve } from '$app/paths';
 	import type { LayoutProps } from './$types';
 
 	import * as Sidebar from '#lib/components/ui/sidebar/index.ts';
@@ -68,6 +69,7 @@
 </script>
 
 <svelte:head>
+	<link rel="manifest" href={resolve('/manifest.webmanifest')} />
 	<title>RegExtra</title>
 	<link rel="icon" href={favicon} />
 </svelte:head>

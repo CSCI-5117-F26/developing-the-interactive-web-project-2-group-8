@@ -2,7 +2,6 @@
 	import RegexEditorPanes from '#lib/components/RegexEditorPanes.svelte';
 
 	let { paneSize }: { paneSize: number } = $props();
-
 	let codeOutput: string = $state('//');
 
 	let regexInput = $derived.by(() => {

@@ -48,6 +48,7 @@
 	let workspaceInstance = $state.raw<Blockly.WorkspaceSvg>();
 	const isMobile = new IsMobile();
 	let categoriesOpen = $state(false);
+	let editorContainer: HTMLDivElement;
 
 	// https://docs.blockly.com/guides/configure/appearance/themes/#dynamic-themes
 	$effect(() => {
@@ -70,6 +71,27 @@
 
 	onMount(() => {
 		let mounted = true;
+
+		let resizeFrame: number | undefined;
+
+		const resizeWorkspace = () => {
+			if (!workspaceInstance || resizeFrame !== undefined) return;
+			resizeFrame = requestAnimationFrame(() => {
+				resizeFrame = undefined;
+				if (
+					workspaceInstance &&
+					editorContainer.clientWidth > 0 &&
+					editorContainer.clientHeight > 0
+				) {
+					Blockly.svgResize(workspaceInstance);
+				}
+			});
+		};
+		const resizeObserver = new ResizeObserver(resizeWorkspace);
+		resizeObserver.observe(editorContainer);
+		window.addEventListener('resize', resizeWorkspace);
+		window.addEventListener('orientationchange', resizeWorkspace);
+		window.visualViewport?.addEventListener('resize', resizeWorkspace);
 
 		/*
 			HATE. LET ME TELL YOU HOW MUCH I'VE COME TO HATE YOU 
@@ -138,10 +160,16 @@
 			};
 
 			Blockly.serialization.workspaces.load(startBlocks, workspace!);
+			resizeWorkspace();
 		})();
 
 		return () => {
 			mounted = false;
+			resizeObserver.disconnect();
+			window.removeEventListener('resize', resizeWorkspace);
+			window.removeEventListener('orientationchange', resizeWorkspace);
+			window.visualViewport?.removeEventListener('resize', resizeWorkspace);
+			if (resizeFrame !== undefined) cancelAnimationFrame(resizeFrame);
 			BlocklyDataConsumer.detachWorkspace();
 			workspaceInstance?.dispose();
 		};
@@ -157,7 +185,7 @@
 			</Button>
 		</div>
 	{/if}
-	<div id="blockly-editor" class="min-h-0 flex-1"></div>
+	<div bind:this={editorContainer} id="blockly-editor" class="min-h-0 flex-1"></div>
 </div>
 
 <style>

@@ -2,8 +2,6 @@
 	import RegexEditorPanes from '#lib/components/RegexEditorPanes.svelte';
 	import SubstitutionTextAreaContainer from '#lib/components/SubstitutionTextAreaContainer.svelte';
 
-	let { paneSize }: { paneSize: number } = $props();
-
 	let codeOutput: string = $state('//');
 	let value: string = $state('');
 

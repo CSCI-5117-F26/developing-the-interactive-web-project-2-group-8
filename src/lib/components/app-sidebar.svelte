@@ -72,7 +72,7 @@
 
 	let currentToolName = $derived.by(() => {
 		for (const tool of tools) {
-			if (tool !== 'separator' && tool.url === page.route.id) return tool.name;
+			if (tool !== 'separator' && toolIsActive(tool)) return tool.name;
 		}
 		return 'RegExtra';
 	});
@@ -96,6 +96,16 @@
 			const { message } = await response.json();
 			alert(message);
 		}
+	}
+
+	function toolIsActive(tool: ITool) {
+		const route = page.route.id;
+		return route === tool.url || (route?.startsWith(`${tool.url}/`) ?? false);
+	}
+
+	function toolStyle(tool: ITool) {
+		if (!toolTheme) return undefined;
+		return `--tool-background: ${toolTheme.blocks[tool.blockStyle]}; --tool-foreground: ${toolTheme.blockText};`;
 	}
 </script>
 
@@ -121,6 +131,7 @@
 							<Sidebar.MenuButton
 								variant={tool.color}
 								class="max-md:min-h-11"
+								isActive={toolIsActive(tool)}
 								tooltipContent={tool.name}
 							>
 								{#snippet child({ props })}
@@ -132,8 +143,7 @@
 										{...props}
 										onclick={closeMobileMenu}
 										data-themed-tool={toolTheme ? '' : undefined}
-										style:--tool-background={toolTheme?.blocks[tool.blockStyle]}
-										style:--tool-foreground={toolTheme?.blockText}
+										style={toolStyle(tool)}
 									>
 										<Icon class="stroke-inherit" />
 										<span class="text-inherit">{tool.name}</span>
