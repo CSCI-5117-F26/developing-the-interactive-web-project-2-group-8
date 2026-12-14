@@ -25,9 +25,11 @@
 	import { Button } from './ui/button';
 	import { resolve } from '$app/paths';
 	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
 
 	let { openThemeSettings }: { openThemeSettings: () => void } = $props();
 
+	const sidebar = Sidebar.useSidebar();
 	const session = authClient.useSession();
 	const readTheme = getContext<(() => ActiveTheme) | undefined>(themeContext);
 	let activeTheme = $derived(readTheme?.());
@@ -35,39 +37,54 @@
 
 	type ITool = {
 		name: string;
-		url: string;
+		url: `/${string}`;
 		icon: LucideIcon;
 		color: SidebarMenuButtonVariant;
 		blockStyle: keyof ActiveTheme['blocks'];
 	};
-	type ISeperator = 'seperator';
-	const tools: (ITool | ISeperator)[] = [
-		{ name: 'Match', url: 'match', icon: ScanSearch, color: 'red', blockStyle: 'assertion' },
+	const tools = [
+		{ name: 'Match', url: '/match', icon: ScanSearch, color: 'red', blockStyle: 'assertion' },
 		{
 			name: 'Substitution',
-			url: 'substitution',
+			url: '/substitution',
 			icon: Replace,
 			color: 'yellow',
 			blockStyle: 'stub'
 		},
 		{
 			name: 'Extraction',
-			url: 'extraction',
+			url: '/extraction',
 			icon: Funnel,
 			color: 'green',
 			blockStyle: 'character'
 		},
-		{ name: 'Pipeline', url: 'pipeline', icon: Workflow, color: 'cyan', blockStyle: 'atom' },
-		'seperator',
-		{ name: 'Explore', url: 'explore', icon: Telescope, color: 'blue', blockStyle: 'flag' },
+		{ name: 'Pipeline', url: '/pipeline', icon: Workflow, color: 'cyan', blockStyle: 'atom' },
+		'separator',
+		{ name: 'Explore', url: '/explore', icon: Telescope, color: 'blue', blockStyle: 'flag' },
 		{
 			name: 'My Library',
-			url: 'library',
+			url: '/library',
 			icon: Library,
 			color: 'magenta',
 			blockStyle: 'regex_def'
 		}
-	];
+	] as const satisfies readonly (ITool | 'separator')[];
+
+	let currentToolName = $derived.by(() => {
+		for (const tool of tools) {
+			if (tool !== 'separator' && tool.url === page.route.id) return tool.name;
+		}
+		return 'RegExtra';
+	});
+
+	function closeMobileMenu() {
+		sidebar.setOpenMobile(false);
+	}
+
+	function showThemeSettings() {
+		closeMobileMenu();
+		openThemeSettings();
+	}
 
 	async function signOut() {
 		const response = await fetch('/api/login', { method: 'DELETE' });
@@ -80,25 +97,30 @@
 			alert(message);
 		}
 	}
-
-	// let currentUrl = window.location.pathname;
 </script>
 
+<header class="flex items-center gap-3 border-b border-border px-3 py-2 md:hidden">
+	<Sidebar.Trigger label="Menu" variant="outline" class="min-h-11" />
+	<span class="truncate font-semibold">{currentToolName}</span>
+</header>
+
 <Sidebar.Root collapsible="icon">
-	<!-- <Sidebar.Header> -->
-	<!-- </Sidebar.Header> -->
+	<Sidebar.Header class="flex-row items-center justify-between px-3 md:hidden">
+		<span class="font-semibold">Tools</span>
+		<Button variant="ghost" size="sm" class="min-h-11" onclick={closeMobileMenu}>Close</Button>
+	</Sidebar.Header>
 	<Sidebar.Content>
 		<Sidebar.Group>
 			<!-- <Sidebar.GroupLabel>Application</Sidebar.GroupLabel> -->
 			<Sidebar.Menu>
-				{#each tools as tool (tool.name)}
-					{#if tool == 'seperator'}
+				{#each tools as tool (tool)}
+					{#if tool === 'separator'}
 						<Sidebar.Separator></Sidebar.Separator>
 					{:else}
 						<Sidebar.MenuItem>
 							<Sidebar.MenuButton
 								variant={tool.color}
-								// isActive={currentUrl.includes(tool.url)}
+								class="max-md:min-h-11"
 								tooltipContent={tool.name}
 							>
 								{#snippet child({ props })}
@@ -106,8 +128,9 @@
 
 									<a
 										class="text-inherit"
-										href={tool.url}
+										href={resolve(tool.url)}
 										{...props}
+										onclick={closeMobileMenu}
 										data-themed-tool={toolTheme ? '' : undefined}
 										style:--tool-background={toolTheme?.blocks[tool.blockStyle]}
 										style:--tool-foreground={toolTheme?.blockText}
@@ -128,7 +151,7 @@
 	<Sidebar.Footer>
 		<Sidebar.Menu>
 			<Sidebar.MenuItem>
-				<Sidebar.MenuButton tooltipContent="Theme settings" onclick={openThemeSettings}>
+				<Sidebar.MenuButton tooltipContent="Theme settings" onclick={showThemeSettings}>
 					<Palette />
 					<span>Theme settings</span>
 				</Sidebar.MenuButton>
