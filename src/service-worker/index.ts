@@ -8,11 +8,14 @@ const scope = new URL(self.registration.scope);
 const CACHE_PREFIX = `regextra-offline:${scope.pathname}:`;
 const CACHE = CACHE_PREFIX + version;
 const OFFLINE_PAGE = asset('offline.html');
+const OFFLINE_MATCH = new URL('offline-match', scope).pathname;
+const MATCH = new URL('match', scope).pathname;
 const API_PATH = new URL('api', scope).pathname;
 
 const ASSETS = [
 	...immutable.map(({ path }) => new URL(path.replace(/^\//, ''), scope).pathname),
-	...assets.map(({ path }) => asset(path))
+	...assets.map(({ path }) => asset(path)),
+	OFFLINE_MATCH
 ];
 
 self.addEventListener('install', (event) => {
@@ -42,11 +45,11 @@ self.addEventListener('fetch', (event) => {
 	if (url.origin !== scope.origin) return;
 	if (url.pathname === API_PATH || url.pathname.startsWith(API_PATH + '/')) return;
 
-	const isAsset = ASSETS.includes(url.pathname);
-	if (!isAsset && event.request.mode !== 'navigate') return;
+	const isPrecached = ASSETS.includes(url.pathname);
+	if (!isPrecached && event.request.mode !== 'navigate') return;
 
 	async function respond() {
-		if (isAsset) {
+		if (isPrecached) {
 			const cache = await caches.open(CACHE);
 			const response = await cache.match(url.pathname);
 
@@ -59,6 +62,11 @@ self.addEventListener('fetch', (event) => {
 			return await fetch(event.request);
 		} catch (error) {
 			if (event.request.mode !== 'navigate') throw error;
+
+			const pathname = url.pathname.replace(/\/$/, '');
+			if (pathname === scope.pathname.replace(/\/$/, '') || pathname === MATCH) {
+				return Response.redirect(new URL(OFFLINE_MATCH, scope.origin), 302);
+			}
 
 			const response = await caches.match(OFFLINE_PAGE, { cacheName: CACHE });
 			if (!response) throw error;

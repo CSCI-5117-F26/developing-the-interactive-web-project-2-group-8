@@ -24,7 +24,7 @@
 
 	type RegexBlockProps = {
 		codeOutput: string;
-		workspace: Blockly.WorkspaceSvg;
+		workspace?: Blockly.WorkspaceSvg;
 		class?: ClassValue;
 		localOnly?: boolean;
 		// Tab Bar actions
@@ -115,12 +115,12 @@
 
 	// Loads the active tab (possibly one the library just opened) into this editor.
 	onMount(() => {
-		BlocklyDataConsumer.initializeWorkspace(workspace);
+		if (!localOnly && workspace) BlocklyDataConsumer.initializeWorkspace(workspace);
 	});
 
 	// BlocklyEditor already detaches before disposing the workspace; this is a harmless no-op then.
 	onDestroy(() => {
-		BlocklyDataConsumer.detachWorkspace();
+		if (!localOnly) BlocklyDataConsumer.detachWorkspace();
 	});
 
 	let options: Blockly.BlocklyOptions = {
@@ -145,25 +145,19 @@
 	<Group>
 		<Label>{item.name}</Label>
 		<Separator />
-		{#if !localOnly}
-			<Item onclick={() => consumer().rename(item.uuid)}><SquarePen />Rename</Item>
-		{/if}
+		<Item onclick={() => consumer().rename(item.uuid)}><SquarePen />Rename</Item>
 		<Item onclick={() => consumer().close(item.uuid)}><X />Close</Item>
 	</Group>
 	<Separator />
 	<Group>
-		{#if !localOnly}
-			<Item onclick={() => gate?.run(() => consumer().save(item.uuid))}><Save />Save</Item>
-			<Item onclick={() => gate?.run(() => consumer().saveAs(item.uuid))}><SavePen />Save As</Item>
-		{/if}
+		<Item onclick={() => gate?.run(() => consumer().save(item.uuid))}><Save />Save</Item>
+		<Item onclick={() => gate?.run(() => consumer().saveAs(item.uuid))}><SavePen />Save As</Item>
 		<Item onSelect={() => consumer().export(item.uuid)}><Upload />Export Workspace</Item>
-		{#if !localOnly}
-			<Separator />
-			<!-- TODO: Only make this appear when the item is saved on the backend -->
-			<Item onclick={() => gate?.run(() => consumer().delete(item.uuid))} variant="destructive"
-				><Trash />Delete</Item
-			>
-		{/if}
+		<Separator />
+		<!-- TODO: Only make this appear when the item is saved on the backend -->
+		<Item onclick={() => gate?.run(() => consumer().delete(item.uuid))} variant="destructive"
+			><Trash />Delete</Item
+		>
 	</Group>
 {/snippet}
 
@@ -185,10 +179,12 @@
 {/snippet}
 
 <div class="flex h-full min-w-0 flex-col flex-nowrap p-3">
-	<DynamicTabBar consumer={() => BlocklyDataConsumer} {ContextMenuItems}></DynamicTabBar>
-	<Separator class="my-1"></Separator>
+	{#if !localOnly}
+		<DynamicTabBar consumer={() => BlocklyDataConsumer} {ContextMenuItems}></DynamicTabBar>
+		<Separator class="my-1"></Separator>
+	{/if}
 
-	<BlocklyEditor {options} bind:codeOutput bind:workspace></BlocklyEditor>
+	<BlocklyEditor {options} {localOnly} bind:codeOutput bind:workspace></BlocklyEditor>
 
 	<Separator class="my-1"></Separator>
 

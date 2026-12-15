@@ -33,11 +33,11 @@
 	}: TokenViewerProps = $props();
 
 	onMount(() => {
-		TestStringDataConsumer.initializeWorkspace(codeMirrorEditor);
+		if (!localOnly) TestStringDataConsumer.initializeWorkspace(codeMirrorEditor);
 	});
 
 	onDestroy(() => {
-		TestStringDataConsumer.detachWorkspace();
+		if (!localOnly) TestStringDataConsumer.detachWorkspace();
 	});
 
 	let consumer = () => TestStringDataConsumer;
@@ -47,28 +47,31 @@
 	<Group>
 		<Label>{item.name}</Label>
 		<Separator />
-		{#if !localOnly}
-			<Item onclick={() => consumer().rename(item.uuid)}><SquarePen />Rename</Item>
-		{/if}
+		<Item onclick={() => consumer().rename(item.uuid)}><SquarePen />Rename</Item>
 		<Item onclick={() => consumer().close(item.uuid)}><X />Close</Item>
 	</Group>
-	{#if !localOnly}
+	<Separator />
+	<Group>
+		<Item onclick={() => consumer().save(item.uuid)}><Save />Save</Item>
+		<Item onclick={() => consumer().saveAs(item.uuid)}><SavePen />Save As</Item>
+		<Item onclick={() => consumer().export(item.uuid)}><Upload />Export</Item>
 		<Separator />
-		<Group>
-			<Item onclick={() => consumer().save(item.uuid)}><Save />Save</Item>
-			<Item onclick={() => consumer().saveAs(item.uuid)}><SavePen />Save As</Item>
-			<Item onclick={() => consumer().export(item.uuid)}><Upload />Export</Item>
-			<Separator />
-			<!-- TODO: Only make this appear when the item is saved on the backend -->
-			<Item onclick={() => consumer().delete(item.uuid)} variant="destructive"><Trash />Delete</Item>
-		</Group>
-	{/if}
+		<!-- TODO: Only make this appear when the item is saved on the backend -->
+		<Item onclick={() => consumer().delete(item.uuid)} variant="destructive"><Trash />Delete</Item>
+	</Group>
 {/snippet}
 
-<div class="flex h-full min-h-0 flex-col flex-nowrap p-3">
-	<DynamicTabBar consumer={() => TestStringDataConsumer} {ContextMenuItems}></DynamicTabBar>
-	<Separator class="my-1"></Separator>
-	<CodeMirrorEditor bind:this={codeMirrorEditor} bind:regexInput bind:value></CodeMirrorEditor>
+<div class={['flex h-screen flex-col flex-nowrap p-3', props.class]}>
+	{#if !localOnly}
+		<DynamicTabBar consumer={() => TestStringDataConsumer} {ContextMenuItems}></DynamicTabBar>
+		<Separator class="my-1"></Separator>
+	{/if}
+	<CodeMirrorEditor
+		bind:this={codeMirrorEditor}
+		bind:regexInput
+		bind:value
+		nodebounce={localOnly}
+	/>
 </div>
 
 <style>

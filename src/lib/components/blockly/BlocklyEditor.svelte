@@ -35,13 +35,15 @@
 	type BlocklyProps = {
 		options: Blockly.BlocklyOptions;
 		codeOutput?: string;
-		workspace: Blockly.WorkspaceSvg;
+		workspace?: Blockly.WorkspaceSvg;
+		localOnly?: boolean;
 		class?: ClassValue;
 	};
 	let {
 		options,
 		codeOutput = $bindable(),
 		workspace = $bindable(),
+		localOnly = false,
 		...props
 	}: BlocklyProps = $props();
 
@@ -67,7 +69,11 @@
 			if (!workspaceInstance || resizeFrame !== undefined) return;
 			resizeFrame = requestAnimationFrame(() => {
 				resizeFrame = undefined;
-				if (workspaceInstance && editorContainer.clientWidth > 0 && editorContainer.clientHeight > 0) {
+				if (
+					workspaceInstance &&
+					editorContainer.clientWidth > 0 &&
+					editorContainer.clientHeight > 0
+				) {
 					Blockly.svgResize(workspaceInstance);
 				}
 			});
@@ -93,31 +99,32 @@
 			// const { registerContinuousToolbox } = await import('@blockly/continuous-toolbox');
 			if (!mounted) return;
 
-			workspace = Blockly.inject('blockly-editor', {
+			const editor = Blockly.inject('blockly-editor', {
 				// put in default values, if they were not defined.
 				...defaultOptions,
 				plugins,
 				...options,
 				theme: options.theme ?? blocklyTheme
 			});
-			workspaceInstance = workspace;
+			workspace = editor;
+			workspaceInstance = editor;
 
-			workspace.registerToolboxCategoryCallback('REGEX_PROCEDURE', proceduresFlyoutCallback);
+			editor.registerToolboxCategoryCallback('REGEX_PROCEDURE', proceduresFlyoutCallback);
 
 			const runCode = () => {
-				const code = workspaceToRegexCode(workspace);
+				const code = workspaceToRegexCode(editor);
 
 				codeOutput = code;
 			};
 
-			workspace.addChangeListener((e) => {
-				if (e.isUiEvent || e.type == Blockly.Events.FINISHED_LOADING || workspace.isDragging()) {
+			editor.addChangeListener((e) => {
+				if (e.isUiEvent || e.type == Blockly.Events.FINISHED_LOADING || editor.isDragging()) {
 					return;
 				}
 				runCode();
 			});
 
-			workspace.addChangeListener(BlockDynamicConnection.finalizeConnections);
+			editor.addChangeListener(BlockDynamicConnection.finalizeConnections);
 
 			const startBlocks = {
 				blocks: {
@@ -144,7 +151,7 @@
 				}
 			};
 
-			Blockly.serialization.workspaces.load(startBlocks, workspace!);
+			Blockly.serialization.workspaces.load(startBlocks, editor);
 			resizeWorkspace();
 		})();
 
@@ -155,7 +162,7 @@
 			window.removeEventListener('orientationchange', resizeWorkspace);
 			window.visualViewport?.removeEventListener('resize', resizeWorkspace);
 			if (resizeFrame !== undefined) cancelAnimationFrame(resizeFrame);
-			BlocklyDataConsumer.detachWorkspace();
+			if (!localOnly) BlocklyDataConsumer.detachWorkspace();
 			workspaceInstance?.dispose();
 		};
 	});

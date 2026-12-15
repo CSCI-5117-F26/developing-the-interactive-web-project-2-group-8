@@ -1,7 +1,12 @@
 <script lang="ts">
+	import type { WorkspaceSvg } from 'blockly';
 	import RegexEditorPanes from '#lib/components/RegexEditorPanes.svelte';
 
-	let { localOnly = false }: { localOnly?: boolean } = $props();
+	let {
+		localOnly = false,
+		workspace = $bindable(),
+		testText = $bindable('')
+	}: { localOnly?: boolean; workspace?: WorkspaceSvg; testText?: string } = $props();
 	let codeOutput: string = $state('//');
 
 	let regexInput = $derived.by(() => {
@@ -22,4 +27,10 @@
 	});
 </script>
 
-<RegexEditorPanes bind:codeOutput bind:regexInput {localOnly} />
+<RegexEditorPanes
+	bind:codeOutput
+	bind:regexInput
+	bind:workspace
+	bind:value={testText}
+	{localOnly}
+/>

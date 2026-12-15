@@ -10,12 +10,14 @@
 		codeOutput = $bindable('//'),
 		regexInput = $bindable(new RegExp('')),
 		value = $bindable(''),
+		workspace = $bindable(),
 		output,
 		localOnly = false
 	}: {
 		codeOutput: string;
 		regexInput: RegExp;
 		value?: string;
+		workspace?: Blockly.WorkspaceSvg;
 		output?: Snippet;
 		localOnly?: boolean;
 	} = $props();
@@ -27,20 +29,6 @@
 	] as const;
 	let mobileView = $state<(typeof views)[number]['id']>('blocks');
 	let mobileViews = $derived(output ? views : views.slice(0, 2));
-	let blocksPane = $state<HTMLElement | null>(null);
-	let workspace: Blockly.WorkspaceSvg;
-
-	$effect(() => {
-		if (!blocksPane) return;
-
-		const observer = new ResizeObserver(([entry]) => {
-			const { width, height } = entry.contentRect;
-			if (workspace && width > 0 && height > 0) Blockly.svgResize(workspace);
-		});
-		observer.observe(blocksPane);
-
-		return () => observer.disconnect();
-	});
 </script>
 
 <div class="flex h-full min-h-0 flex-col md:contents">

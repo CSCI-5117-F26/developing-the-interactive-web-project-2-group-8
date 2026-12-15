@@ -14,11 +14,13 @@
 	type RichRegexTokenViewer = {
 		regexInput?: RegExp;
 		value?: string;
+		nodebounce?: boolean;
 		class?: ClassValue;
 	};
 	let {
 		value = $bindable(''),
 		regexInput = $bindable(),
+		nodebounce = false,
 		...props
 	}: RichRegexTokenViewer = $props();
 
@@ -132,6 +134,7 @@
 	onready={onEditorReady}
 	bind:this={codeMirror}
 	bind:value
+	{nodebounce}
 />
 
 {#if tokenHighlight.error}
