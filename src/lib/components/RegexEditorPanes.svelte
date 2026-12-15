@@ -10,12 +10,14 @@
 		codeOutput = $bindable('//'),
 		regexInput = $bindable(new RegExp('')),
 		value = $bindable(''),
+		workspace = $bindable(),
 		output,
 		localOnly = false
 	}: {
 		codeOutput: string;
 		regexInput: RegExp;
 		value?: string;
+		workspace?: Blockly.WorkspaceSvg;
 		output?: Snippet;
 		localOnly?: boolean;
 	} = $props();
@@ -27,7 +29,6 @@
 	] as const;
 	let mobileView = $state<(typeof views)[number]['id']>('blocks');
 	let mobileViews = $derived(output ? views : views.slice(0, 2));
-	let workspace: Blockly.WorkspaceSvg;
 </script>
 
 <div class="flex h-full min-h-0 flex-col md:contents">
