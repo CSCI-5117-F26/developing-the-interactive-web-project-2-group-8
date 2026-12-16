@@ -4,15 +4,7 @@ import { building } from '$app/env';
 import { resolve as resolveRoute } from '$app/paths';
 import { redirect, type Handle } from '@sveltejs/kit';
 
-const PRIVATE_ROUTES = new Set([
-	'/match',
-	'/substitution',
-	'/extraction',
-	'/pipeline',
-	'/explore',
-	'/library'
-]);
-const ENTRY_ROUTES = new Set(['/', '/login']);
+const PRIVATE_ROUTES = new Set(['/pipeline', '/library']);
 
 export const handle: Handle = async ({ event, resolve }) => {
 	const session = await auth.api.getSession({
@@ -26,9 +18,9 @@ export const handle: Handle = async ({ event, resolve }) => {
 
 	const routeId = event.route.id ?? '';
 	if (!event.locals.user && PRIVATE_ROUTES.has(routeId)) {
-		redirect(303, resolveRoute('/'));
+		redirect(303, resolveRoute('/login'));
 	}
-	if (event.locals.user && ENTRY_ROUTES.has(routeId)) {
+	if (event.locals.user && routeId === '/login') {
 		redirect(303, resolveRoute('/match'));
 	}
 

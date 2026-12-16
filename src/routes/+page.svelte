@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { Button } from '#lib/components/ui/button';
@@ -41,3 +42,6 @@
 	<Button href={resolve('/login')} variant="outline">Login</Button>
 </div>
 >>>>>>> 7c678a9 (hopefully fixing merge conflicts)
+=======
+<!-- The root page redirects to Match in +page.ts. -->
+>>>>>>> 2f68c28 (removing splash page + login reqs for match, substitution, extraction, and explore)
