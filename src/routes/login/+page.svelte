@@ -6,5 +6,5 @@
 <div class="flex min-h-svh flex-col items-center justify-center gap-6 px-6 py-12">
 	<h1 class="text-2xl font-semibold text-primary-foreground">Log in to RegExtra</h1>
 	<Login callback="/match" class="flex w-full justify-center" />
-	<a href={resolve('/')} class="text-sm underline">Back to home</a>
+	<a href={resolve('/match')} class="text-sm underline">Back to Match</a>
 </div>
