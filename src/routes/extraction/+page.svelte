@@ -1,44 +1,10 @@
 <script lang="ts">
-	import RegexBlockContainer from '#lib/components/RegexBlockContainer.svelte';
-	import * as Blockly from 'blockly';
-	import * as Resizable from '#lib/components/ui/resizable/index.ts';
-	import RegexTokenTextAreaContainer from '#lib/components/RegexTokenTextAreaContainer.svelte';
-	import SubstitutionTextAreaContainer from '#lib/components/SubstitutionTextAreaContainer.svelte';
-	import { IsMobile } from '#lib/hooks/is-mobile.svelte.js';
-	import type { PaneAPI } from 'paneforge';
+	import RegexToolPage from '#lib/components/RegexToolPage.svelte';
 
-	const isMobile = new IsMobile();
-	let paneDirection: 'vertical' | 'horizontal' = $derived(
-		isMobile.current ? 'vertical' : 'horizontal'
-	);
-	let regexPane: PaneAPI | undefined = $state();
-	let inputPane: PaneAPI | undefined = $state();
-	let outputPane: PaneAPI | undefined = $state();
-
-	let codeOutput: string = $state('//');
-	let value: string = $state('');
-
-	let regexInput = $derived.by(() => {
-		try {
-			if (codeOutput.startsWith('/')) {
-				const closingSlash = codeOutput.lastIndexOf('/');
-				if (closingSlash > 0) {
-					const pattern = codeOutput.slice(1, closingSlash);
-					const flags = codeOutput.slice(closingSlash + 1);
-					return new RegExp(pattern, flags);
-				}
-			}
-
-			return new RegExp(codeOutput);
-		} catch {
-			return new RegExp('');
-		}
-	});
-
-	let modifier = (input: string, mod: string) => {
-		const matches = regexInput.global
-			? [...input.matchAll(regexInput)]
-			: [input.match(regexInput)].filter((match): match is RegExpMatchArray => match !== null);
+	function modifier(regex: RegExp, input: string, mod: string) {
+		const matches = regex.global
+			? [...input.matchAll(regex)]
+			: [input.match(regex)].filter((match): match is RegExpMatchArray => match !== null);
 
 		const extracted = matches.map((match) =>
 			mod.replace(/\$(\$|&|`|'|<[^>]+>|\d{1,2})/g, (token, specifier: string) => {
@@ -73,6 +39,7 @@
 		);
 
 		return extracted.join('');
+<<<<<<< HEAD
 <<<<<<< HEAD
 =======
 	};
@@ -113,3 +80,9 @@
 		<SubstitutionTextAreaContainer {modifier} bind:value></SubstitutionTextAreaContainer>
 	</Resizable.Pane>
 </Resizable.PaneGroup>
+=======
+	}
+</script>
+
+<RegexToolPage tool="Extraction" {modifier} />
+>>>>>>> 22a9ced (extend offline to both substitution and extraction and remove old offline-match route)

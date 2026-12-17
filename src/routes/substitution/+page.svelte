@@ -1,4 +1,5 @@
 <script lang="ts">
+<<<<<<< HEAD
 	import RegexBlockContainer from '#lib/components/RegexBlockContainer.svelte';
 	import * as Blockly from 'blockly';
 	import * as Resizable from '#lib/components/ui/resizable/index.ts';
@@ -78,3 +79,14 @@
 		<SubstitutionTextAreaContainer {modifier} bind:value></SubstitutionTextAreaContainer>
 	</Resizable.Pane>
 </Resizable.PaneGroup>
+=======
+	import RegexToolPage from '#lib/components/RegexToolPage.svelte';
+
+	function modifier(regex: RegExp, input: string, mod: string) {
+		if (regex.global) return input.replaceAll(regex, mod);
+		else return input.replace(regex, mod);
+	}
+</script>
+
+<RegexToolPage tool="Substitution" {modifier} />
+>>>>>>> 22a9ced (extend offline to both substitution and extraction and remove old offline-match route)

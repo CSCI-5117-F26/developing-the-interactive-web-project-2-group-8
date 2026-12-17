@@ -8,20 +8,25 @@ const scope = new URL(self.registration.scope);
 const CACHE_PREFIX = `regextra-offline:${scope.pathname}:`;
 const CACHE = CACHE_PREFIX + version;
 const OFFLINE_PAGE = asset('offline.html');
-const OFFLINE_MATCH = new URL('offline-match', scope).pathname;
 const MATCH = new URL('match', scope).pathname;
 const API_PATH = new URL('api', scope).pathname;
+const OFFLINE_TOOLS = [
+	MATCH,
+	new URL('substitution', scope).pathname,
+	new URL('extraction', scope).pathname
+];
 
 const CACHE_FIRST = [
 	...immutable.map(({ path }) => new URL(path.replace(/^\//, ''), scope).pathname),
 	...assets.map(({ path }) => asset(path)),
-	OFFLINE_MATCH
+	// https://svelte.dev/docs/kit/load#Rerunning-load-functions
+	...OFFLINE_TOOLS.map((path) => path + '/__data.json')
 ];
 
 self.addEventListener('install', (event) => {
 	async function addFilesToCache() {
 		const cache = await caches.open(CACHE);
-		await cache.addAll([...CACHE_FIRST, MATCH]);
+		await cache.addAll([...CACHE_FIRST, ...OFFLINE_TOOLS]);
 	}
 
 	event.waitUntil(addFilesToCache());
@@ -65,17 +70,23 @@ self.addEventListener('fetch', (event) => {
 
 			const pathname = url.pathname.replace(/\/$/, '');
 			if (pathname === scope.pathname.replace(/\/$/, '')) {
+				// https://developer.mozilla.org/en-US/docs/Web/API/Response/redirect_static
 				return Response.redirect(new URL(MATCH, scope.origin), 302);
 			}
-			if (pathname === MATCH) {
-				const match = await caches.match(MATCH, { cacheName: CACHE });
-				if (match) return match;
+			if (OFFLINE_TOOLS.includes(pathname)) {
+				const page = await caches.match(pathname, { cacheName: CACHE });
+				if (page) return page;
 			}
 
 			const response = await caches.match(OFFLINE_PAGE, { cacheName: CACHE });
 			if (!response) throw error;
 
-			return new Response(response.body, {
+			const baseHref = scope.href.replaceAll('&', '&amp;');
+			const html = (await response.text()).replace(
+				'<base href="./" />',
+				() => `<base href="${baseHref}" />`
+			);
+			return new Response(html, {
 				status: 503,
 				headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }
 			});

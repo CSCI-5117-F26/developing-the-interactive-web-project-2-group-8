@@ -3,6 +3,7 @@
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<base href="./" />
 		<title>RegExtra | You're Offline</title>
 		<style>
 			body {
@@ -21,7 +22,8 @@
 				text-align: center;
 			}
 
-			button {
+			button,
+			a {
 				min-height: 44px;
 				padding: 0.5rem 1rem;
 				border: 1px solid currentColor;
@@ -31,6 +33,20 @@
 				font: inherit;
 				cursor: pointer;
 			}
+
+			nav {
+				display: flex;
+				flex-wrap: wrap;
+				justify-content: center;
+				gap: 0.5rem;
+			}
+
+			a {
+				display: inline-flex;
+				align-items: center;
+				box-sizing: border-box;
+				text-decoration: none;
+			}
 		</style>
 	</head>
 	<body>
@@ -38,6 +54,12 @@
 			<h1>You're offline</h1>
 			<p>Reconnect and try again.</p>
 			<button type="button" id="retry">Try again</button>
+			<p>You can still use these editors:</p>
+			<nav>
+				<a href="match">Match</a>
+				<a href="substitution">Substitution</a>
+				<a href="extraction">Extraction</a>
+			</nav>
 		</main>
 		<script>
 			document.getElementById('retry').addEventListener('click', () => location.reload());

@@ -22,7 +22,7 @@
 
 	const session = authClient.useSession();
 	let open = $state(false);
-	let completeSignIn = $state<(() => Promise<void>)>();
+	let completeSignIn = $state<() => Promise<void>>();
 
 	// Run action if logged in, else run after login.
 	export async function run(action: Action) {
@@ -52,7 +52,7 @@
 		<AlertDialog.Title class="sr-only">Log in to save</AlertDialog.Title>
 		<Login class="w-full" onSuccess={completeSignIn}>
 			{#snippet footer()}
-			<AlertDialog.Cancel type="button">Cancel</AlertDialog.Cancel>
+				<AlertDialog.Cancel type="button">Cancel</AlertDialog.Cancel>
 			{/snippet}
 		</Login>
 	</AlertDialog.Content>
