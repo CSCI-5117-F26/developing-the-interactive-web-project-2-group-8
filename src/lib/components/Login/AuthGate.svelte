@@ -22,7 +22,7 @@
 
 	const session = authClient.useSession();
 	let open = $state(false);
-	let pending: Action | null = null;
+	let completeSignIn = $state<(() => Promise<void>)>();
 
 	// Run action if logged in, else run after login.
 	export async function run(action: Action) {
@@ -31,19 +31,18 @@
 			await action();
 			return;
 		}
-		pending = action;
+		async function finish() {
+			if (completeSignIn !== finish) return;
+			completeSignIn = undefined;
+			open = false;
+			await action();
+		}
+		completeSignIn = finish;
 		open = true;
 	}
 
-	async function onSuccess() {
-		open = false;
-		const action = pending;
-		pending = null;
-		await action?.();
-	}
-
 	function onOpenChange(isOpen: boolean) {
-		if (!isOpen) pending = null;
+		if (!isOpen) completeSignIn = undefined;
 	}
 </script>
 
@@ -51,9 +50,9 @@
 	<AlertDialog.Content class="bg-transparent p-0 ring-0 sm:max-w-md">
 		<!-- The dialog needs a title for screen readers; the card shows its own visible one. -->
 		<AlertDialog.Title class="sr-only">Log in to save</AlertDialog.Title>
-		<Login class="w-full" {onSuccess}>
+		<Login class="w-full" onSuccess={completeSignIn}>
 			{#snippet footer()}
-				<AlertDialog.Cancel>Cancel</AlertDialog.Cancel>
+			<AlertDialog.Cancel type="button">Cancel</AlertDialog.Cancel>
 			{/snippet}
 		</Login>
 	</AlertDialog.Content>

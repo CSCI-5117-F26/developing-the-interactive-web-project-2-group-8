@@ -3,6 +3,7 @@
 	import CodeMirrorEditor from './codemirror/CodeMirrorEditor.svelte';
 	import Separator from './ui/separator/separator.svelte';
 	import DynamicTabBar from './DynamicTabBar/DynamicTabBar.svelte';
+	import AuthGate from '#lib/components/Login/AuthGate.svelte';
 
 	import {
 		Content,
@@ -41,6 +42,7 @@
 	});
 
 	let consumer = () => TestStringDataConsumer;
+	let gate = $state<AuthGate>();
 </script>
 
 {#snippet ContextMenuItems({ item }: { item: IData })}
@@ -52,8 +54,8 @@
 	</Group>
 	<Separator />
 	<Group>
-		<Item onclick={() => consumer().save(item.uuid)}><Save />Save</Item>
-		<Item onclick={() => consumer().saveAs(item.uuid)}><SavePen />Save As</Item>
+		<Item onSelect={() => gate?.run(() => consumer().save(item.uuid))}><Save />Save</Item>
+		<Item onSelect={() => gate?.run(() => consumer().saveAs(item.uuid))}><SavePen />Save As</Item>
 		<Item onclick={() => consumer().export(item.uuid)}><Upload />Export</Item>
 		<Separator />
 		<!-- TODO: Only make this appear when the item is saved on the backend -->
@@ -63,6 +65,7 @@
 
 <div class={['flex h-screen flex-col flex-nowrap p-3', props.class]}>
 	{#if !localOnly}
+		<AuthGate bind:this={gate} />
 		<DynamicTabBar consumer={() => TestStringDataConsumer} {ContextMenuItems}></DynamicTabBar>
 		<Separator class="my-1"></Separator>
 	{/if}

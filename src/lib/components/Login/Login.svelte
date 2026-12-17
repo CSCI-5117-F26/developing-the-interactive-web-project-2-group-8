@@ -37,6 +37,7 @@
 
 	async function submit(event: SubmitEvent) {
 		event.preventDefault();
+		const complete = onSuccess;
 		const response = await fetch('/api/login', {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json' },
@@ -46,7 +47,7 @@
 			// Login happened server-side, so tell the client session store to reload.
 			await $session.refetch();
 			password = '';
-			await onSuccess?.();
+			await complete?.();
 			if (callback) {
 				goto(resolve(callback as PathnameWithSearchOrHash), { refreshAll: true });
 			}

@@ -12,7 +12,7 @@ const OFFLINE_MATCH = new URL('offline-match', scope).pathname;
 const MATCH = new URL('match', scope).pathname;
 const API_PATH = new URL('api', scope).pathname;
 
-const ASSETS = [
+const CACHE_FIRST = [
 	...immutable.map(({ path }) => new URL(path.replace(/^\//, ''), scope).pathname),
 	...assets.map(({ path }) => asset(path)),
 	OFFLINE_MATCH
@@ -21,7 +21,7 @@ const ASSETS = [
 self.addEventListener('install', (event) => {
 	async function addFilesToCache() {
 		const cache = await caches.open(CACHE);
-		await cache.addAll(ASSETS);
+		await cache.addAll([...CACHE_FIRST, MATCH]);
 	}
 
 	event.waitUntil(addFilesToCache());
@@ -45,11 +45,11 @@ self.addEventListener('fetch', (event) => {
 	if (url.origin !== scope.origin) return;
 	if (url.pathname === API_PATH || url.pathname.startsWith(API_PATH + '/')) return;
 
-	const isPrecached = ASSETS.includes(url.pathname);
-	if (!isPrecached && event.request.mode !== 'navigate') return;
+	const useCacheFirst = CACHE_FIRST.includes(url.pathname);
+	if (!useCacheFirst && event.request.mode !== 'navigate') return;
 
 	async function respond() {
-		if (isPrecached) {
+		if (useCacheFirst) {
 			const cache = await caches.open(CACHE);
 			const response = await cache.match(url.pathname);
 
@@ -64,8 +64,12 @@ self.addEventListener('fetch', (event) => {
 			if (event.request.mode !== 'navigate') throw error;
 
 			const pathname = url.pathname.replace(/\/$/, '');
-			if (pathname === scope.pathname.replace(/\/$/, '') || pathname === MATCH) {
-				return Response.redirect(new URL(OFFLINE_MATCH, scope.origin), 302);
+			if (pathname === scope.pathname.replace(/\/$/, '')) {
+				return Response.redirect(new URL(MATCH, scope.origin), 302);
+			}
+			if (pathname === MATCH) {
+				const match = await caches.match(MATCH, { cacheName: CACHE });
+				if (match) return match;
 			}
 
 			const response = await caches.match(OFFLINE_PAGE, { cacheName: CACHE });
