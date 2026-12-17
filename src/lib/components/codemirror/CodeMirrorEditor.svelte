@@ -14,11 +14,13 @@
 	type RichRegexTokenViewer = {
 		regexInput?: RegExp;
 		value?: string;
+		readonly?: boolean;
 		class?: ClassValue;
 	};
 	let {
 		value = $bindable(''),
 		regexInput = $bindable(),
+		readonly = false,
 		...props
 	}: RichRegexTokenViewer = $props();
 
@@ -116,6 +118,7 @@
 	class="min-h-0 flex-1 rounded-2xl bg-(--code-editor-background) p-2"
 	{extensions}
 	{keybindings}
+	{readonly}
 	tabSize={4}
 	lineWrapping={true}
 	highlight={{

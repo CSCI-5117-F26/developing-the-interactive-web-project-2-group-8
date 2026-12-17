@@ -18,7 +18,10 @@
 	console.log(file);
 </script>
 
-<li data-selection={selected} class="flex items-center gap-3 rounded-md border py-2">
+<li
+	data-selection={selected}
+	class="flex items-center gap-3 rounded-md border py-2 data-[selection=true]:border-ring data-[selection=true]:bg-accent"
+>
 	<FileText class="size-4 shrink-0 text-muted-foreground" />
 
 	<button type="button" class="min-w-0 flex-1 truncate hover:underline" onclick={onopen}>

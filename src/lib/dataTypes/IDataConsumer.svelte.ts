@@ -19,11 +19,11 @@ class ApiError extends Error {
 	}
 }
 
-const isNotFound = (e: unknown) => e instanceof ApiError && e.status === 404;
+export const isNotFound = (e: unknown) => e instanceof ApiError && e.status === 404;
 const isUnauthorized = (e: unknown) => e instanceof ApiError && e.status === 401;
 
 //Error handler on failure.
-async function apiRequest(method: string, url: string, body?: unknown): Promise<Response> {
+export async function apiRequest(method: string, url: string, body?: unknown): Promise<Response> {
 	const res = await fetch(url, {
 		method,
 		headers: {
@@ -336,6 +336,11 @@ export class IDataConsumer<T extends IData, U = any> {
 	// if the source was active. saveAs() opens SaveAsPopup, which calls confirmSaveAs().
 	saveAs(uuid: string): void {
 		this.openPopup('saveAs', uuid);
+	}
+
+	// Name SaveAsPopup starts with.
+	suggestedSaveAsName(): string {
+		return `${this.popupTarget?.name ?? ''} (copy)`;
 	}
 
 	// Called by SaveAsPopup with the chosen name.

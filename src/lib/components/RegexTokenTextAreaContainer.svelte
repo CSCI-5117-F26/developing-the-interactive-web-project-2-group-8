@@ -23,10 +23,13 @@
 		regexInput?: RegExp;
 		value?: string;
 		class?: ClassValue;
+		// Smaller text and padding, for use in a small pane.
+		compact?: boolean;
 	};
 	let {
 		value = $bindable(''),
 		regexInput = $bindable(new RegExp('')),
+		compact = false,
 		...props
 	}: TokenViewerProps = $props();
 
@@ -59,7 +62,7 @@
 	</Group>
 {/snippet}
 
-<div class="flex h-full min-h-0 flex-col flex-nowrap p-3">
+<div class={['flex h-full min-h-0 flex-col flex-nowrap', compact ? 'p-2 text-xs' : 'p-3']}>
 	<DynamicTabBar consumer={() => TestStringDataConsumer} {ContextMenuItems}></DynamicTabBar>
 	<Separator class="my-1"></Separator>
 	<CodeMirrorEditor bind:this={codeMirrorEditor} bind:regexInput bind:value></CodeMirrorEditor>

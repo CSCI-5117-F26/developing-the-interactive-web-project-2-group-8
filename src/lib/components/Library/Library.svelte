@@ -3,17 +3,22 @@
 	import * as Field from '#lib/components/ui/field/index.ts';
 	import { Input } from '#lib/components/ui/input/index.ts';
 	import * as Pagination from '#lib/components/ui/pagination/index.ts';
+	import { cn } from '#lib/utils.ts';
 
 	let {
 		files,
 		selected_id = null,
 		onpreview,
-		onopen
+		onopen,
+		emptyMessage = 'Nothing saved yet. Use Save on a workspace tab and it will show up here.',
+		class: className
 	}: {
 		files: { id: string; name: string; updated_at: Date | null }[];
 		selected_id: string | null;
 		onpreview?: (id: string) => void;
 		onopen: (id: string) => void;
+		emptyMessage?: string;
+		class?: string;
 	} = $props();
 
 	let search = $state('');
@@ -24,15 +29,15 @@
 	let page_items = $derived(filtered.slice((page - 1) * per_page, page * per_page));
 </script>
 
-<div class="flex h-176 flex-col">
+<div class={cn('flex h-176 flex-col', className)}>
 	<Field.Field orientation="horizontal">
 		<Input type="search" placeholder="Search..." bind:value={search} />
 	</Field.Field>
 	<br />
-	<ul class="gap-2">
+	<ul class="min-h-0 gap-2 overflow-y-auto">
 		{#if files.length === 0}
 			<p class="text-sm text-muted-foreground">
-				Nothing saved yet. Use Save on a workspace tab and it will show up here.
+				{emptyMessage}
 			</p>
 		{:else}
 			{#each page_items as file (file.id)}

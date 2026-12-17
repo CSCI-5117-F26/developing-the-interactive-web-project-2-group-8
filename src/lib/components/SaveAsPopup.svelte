@@ -12,7 +12,7 @@
 	let draft = $state('');
 
 	$effect(() => {
-		if (consumer().popupState.saveAs) draft = `${consumer().popupTarget?.name ?? ''} (copy)`;
+		if (consumer().popupState.saveAs) draft = consumer().suggestedSaveAsName();
 	});
 
 	function save() {
@@ -37,7 +37,7 @@
 					autocomplete="off"
 					maxlength={120}
 					autofocus
-					aria-label="Name for the copy"
+					aria-label="Name to save as"
 					onkeydown={(event) => {
 						if (event.key === 'Enter' && draft.trim()) save();
 					}}
