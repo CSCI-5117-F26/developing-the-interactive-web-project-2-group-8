@@ -1,4 +1,5 @@
 <script lang="ts">
+<<<<<<< HEAD
 	import RegexToolPage from '#lib/components/RegexToolPage.svelte';
 
 	function modifier(regex: RegExp, input: string, mod: string) {
@@ -43,6 +44,32 @@
 <<<<<<< HEAD
 =======
 	};
+=======
+	import RegexBlockContainer from '#lib/components/RegexBlockContainer.svelte';
+	import * as Blockly from 'blockly';
+	import * as Resizable from '#lib/components/ui/resizable/index.ts';
+	import RegexTokenTextAreaContainer from '#lib/components/RegexTokenTextAreaContainer.svelte';
+	import SubstitutionTextAreaContainer from '#lib/components/SubstitutionTextAreaContainer.svelte';
+	import { IsMobile } from '#lib/hooks/is-mobile.svelte.js';
+	import type { PaneAPI } from 'paneforge';
+	import { extractMatches, parseRegexCode } from '#lib/regexOperations.ts';
+
+	const isMobile = new IsMobile();
+	let paneDirection: 'vertical' | 'horizontal' = $derived(
+		isMobile.current ? 'vertical' : 'horizontal'
+	);
+	let regexPane: PaneAPI | undefined = $state();
+	let inputPane: PaneAPI | undefined = $state();
+	let outputPane: PaneAPI | undefined = $state();
+
+	let workspace: Blockly.WorkspaceSvg;
+	let codeOutput: string = $state('//');
+	let value: string = $state('');
+
+	let regexInput = $derived(parseRegexCode(codeOutput));
+
+	let modifier = (input: string, mod: string) => extractMatches(regexInput, input, mod);
+>>>>>>> 1a45f4e (Input > Settings > Output)
 
 	let r = () => {
 		if (workspace) Blockly.svgResize(workspace);

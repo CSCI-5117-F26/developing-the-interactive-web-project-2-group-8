@@ -24,12 +24,13 @@
 		regexInput?: RegExp;
 		value?: string;
 		class?: ClassValue;
-		localOnly?: boolean;
+		// Smaller text and padding, for use in a small pane.
+		compact?: boolean;
 	};
 	let {
 		value = $bindable(''),
 		regexInput = $bindable(new RegExp('')),
-		localOnly = false,
+		compact = false,
 		...props
 	}: TokenViewerProps = $props();
 
@@ -63,18 +64,10 @@
 	</Group>
 {/snippet}
 
-<div class={['flex h-screen flex-col flex-nowrap p-3', props.class]}>
-	{#if !localOnly}
-		<AuthGate bind:this={gate} />
-		<DynamicTabBar consumer={() => TestStringDataConsumer} {ContextMenuItems}></DynamicTabBar>
-		<Separator class="my-1"></Separator>
-	{/if}
-	<CodeMirrorEditor
-		bind:this={codeMirrorEditor}
-		bind:regexInput
-		bind:value
-		nodebounce={localOnly}
-	/>
+<div class={['flex h-full min-h-0 flex-col flex-nowrap', compact ? 'p-2 text-xs' : 'p-3']}>
+	<DynamicTabBar consumer={() => TestStringDataConsumer} {ContextMenuItems}></DynamicTabBar>
+	<Separator class="my-1"></Separator>
+	<CodeMirrorEditor bind:this={codeMirrorEditor} bind:regexInput bind:value></CodeMirrorEditor>
 </div>
 
 <style>

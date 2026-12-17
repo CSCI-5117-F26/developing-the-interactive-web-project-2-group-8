@@ -4,14 +4,21 @@
 	import * as Field from '#lib/components/ui/field/index.ts';
 	import { Input } from '#lib/components/ui/input/index.ts';
 	import * as Pagination from '#lib/components/ui/pagination/index.ts';
+	import { cn } from '#lib/utils.ts';
 
 	let {
 		files,
 		selected_id = null,
 		onpreview,
+<<<<<<< HEAD
 		publishHref,
 		actions,
 		onopen
+=======
+		onopen,
+		emptyMessage = 'Nothing saved yet. Use Save on a workspace tab and it will show up here.',
+		class: className
+>>>>>>> 1a45f4e (Input > Settings > Output)
 	}: {
 		files: { id: string; name: string; updated_at: Date | null }[];
 		selected_id: string | null;
@@ -19,6 +26,8 @@
 		publishHref?: (id: string) => string;
 		actions?: Snippet<[{ id: string; name: string }]>;
 		onopen: (id: string) => void;
+		emptyMessage?: string;
+		class?: string;
 	} = $props();
 
 
@@ -31,10 +40,15 @@
 	});
 </script>
 
+<<<<<<< HEAD
 <div class="flex min-w-0 flex-col gap-3">
+=======
+<div class={cn('flex h-176 flex-col', className)}>
+>>>>>>> 1a45f4e (Input > Settings > Output)
 	<Field.Field orientation="horizontal">
 		<Input type="search" placeholder="Search..." bind:value={search} oninput={() => (page = 1)} />
 	</Field.Field>
+<<<<<<< HEAD
 	{#if files.length === 0}
 		<p class="text-sm text-muted-foreground">
 			Nothing saved yet. Use Save on a workspace tab and it will show up here.
@@ -43,6 +57,15 @@
 		<p class="text-sm text-muted-foreground">No matching items.</p>
 	{:else}
 		<ul class="flex min-w-0 flex-col gap-2">
+=======
+	<br />
+	<ul class="min-h-0 gap-2 overflow-y-auto">
+		{#if files.length === 0}
+			<p class="text-sm text-muted-foreground">
+				{emptyMessage}
+			</p>
+		{:else}
+>>>>>>> 1a45f4e (Input > Settings > Output)
 			{#each page_items as file (file.id)}
 				<LibraryFile
 					{file}

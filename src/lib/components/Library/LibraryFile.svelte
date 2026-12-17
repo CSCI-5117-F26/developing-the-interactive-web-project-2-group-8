@@ -22,7 +22,11 @@
 
 <li
 	data-selection={selected}
+<<<<<<< HEAD
 	class="flex min-w-0 items-center gap-3 rounded-md border bg-card p-3 text-card-foreground"
+=======
+	class="flex items-center gap-3 rounded-md border py-2 data-[selection=true]:border-ring data-[selection=true]:bg-accent"
+>>>>>>> 1a45f4e (Input > Settings > Output)
 >
 	<FileText class="size-4 shrink-0 text-muted-foreground" />
 

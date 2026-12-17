@@ -7,6 +7,7 @@
 	import SubstitutionTextAreaContainer from '#lib/components/SubstitutionTextAreaContainer.svelte';
 	import { IsMobile } from '#lib/hooks/is-mobile.svelte.js';
 	import type { PaneAPI } from 'paneforge';
+	import { substituteMatches, parseRegexCode } from '#lib/regexOperations.ts';
 
 	const isMobile = new IsMobile();
 	let paneDirection: 'vertical' | 'horizontal' = $derived(
@@ -19,17 +20,9 @@
 	let codeOutput: string = $state('//');
 	let value: string = $state('');
 
-	let regexInput = $derived.by(() => {
-		try {
-			if (codeOutput.startsWith('/')) {
-				const closingSlash = codeOutput.lastIndexOf('/');
-				if (closingSlash > 0) {
-					const pattern = codeOutput.slice(1, closingSlash);
-					const flags = codeOutput.slice(closingSlash + 1);
-					return new RegExp(pattern, flags);
-				}
-			}
+	let regexInput = $derived(parseRegexCode(codeOutput));
 
+<<<<<<< HEAD
 			return new RegExp(codeOutput);
 		} catch {
 			return new RegExp('');
@@ -42,6 +35,9 @@
 <<<<<<< HEAD
 =======
 	};
+=======
+	let modifier = (input: string, mod: string) => substituteMatches(regexInput, input, mod);
+>>>>>>> 1a45f4e (Input > Settings > Output)
 
 	let r = () => {
 		if (workspace) Blockly.svgResize(workspace);
