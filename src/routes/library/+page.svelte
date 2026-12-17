@@ -64,7 +64,16 @@
 				<h1 class="text-xl font-semibold">Saved Regexes</h1>
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 				<Library files={data.regexes} selected_id={null} onopen={openRegex}/>
+=======
+				<Library
+					files={data.regexes}
+					selected_id={null}
+					onopen={openRegex}
+					publishHref={(id) => resolve('/library/publish/[id]', { id })}
+				/>
+>>>>>>> d8cadbd (add basic ability to view and publish regexes)
 			</Tabs.Content>
 			<Tabs.Content value="test_string">
 				<h1 class="text-xl font-semibold">Saved Test Strings</h1>

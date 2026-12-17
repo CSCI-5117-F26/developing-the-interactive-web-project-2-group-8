@@ -3,12 +3,19 @@
     import { Button } from "#lib/components/ui/button/index.ts";
     import { FileText, Eye } from "@lucide/svelte"
 
-    let { file, selected = false, onpreview, onopen}: {
-        file: {id:string, name:string, updated_at: Date};
-        selected?: boolean;
-        onpreview: () => void;
-        onopen: () => void;
-    } = $props();
+	let {
+		file,
+		selected = false,
+		onpreview,
+		publishHref,
+		onopen
+	}: {
+		file: { id: string; name: string; updated_at: Date | null };
+		selected?: boolean;
+		onpreview?: () => void;
+		publishHref?: string;
+		onopen: () => void;
+	} = $props();
 
     console.log(file)
 </script>
@@ -28,9 +35,18 @@
 					})}
         {/if}
 
-    </span>
-
-    <Button onclick={onpreview} aria-pressed={selected} variant="ghost" class="size-8 shrink-0" aria-label={`Preview: ${file.name}`}>
-        <Eye/>
-    </Button>
+	{#if onpreview}
+		<Button
+			onclick={onpreview}
+			aria-pressed={selected}
+			variant="ghost"
+			class="size-8 shrink-0"
+			aria-label={`Preview: ${file.name}`}
+		>
+			<Eye />
+		</Button>
+	{/if}
+	{#if publishHref}
+		<Button href={publishHref} variant="outline" size="sm">Publish...</Button>
+	{/if}
 </li>

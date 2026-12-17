@@ -90,5 +90,5 @@
 		<RegexToolEditor {modifier} bind:template />
 	{/if}
 {:else}
-	<p class="p-3 text-sm text-muted-foreground">Opening {tool}…</p>
+	<p class="p-3 text-sm text-muted-foreground">Opening {tool}...</p>
 {/if}

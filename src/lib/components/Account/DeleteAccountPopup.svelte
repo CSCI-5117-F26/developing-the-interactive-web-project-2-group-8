@@ -111,7 +111,7 @@
 			<AlertDialog.Footer>
 				<AlertDialog.Cancel type="button" disabled={pending}>Cancel</AlertDialog.Cancel>
 				<Button type="submit" variant="destructive" disabled={pending || !password.trim()}>
-					{pending ? 'Deleting…' : 'Delete Account'}
+					{pending ? 'Deleting...' : 'Delete Account'}
 				</Button>
 			</AlertDialog.Footer>
 		</form>

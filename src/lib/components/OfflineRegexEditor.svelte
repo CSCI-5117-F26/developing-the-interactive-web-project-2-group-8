@@ -165,7 +165,7 @@
 		</div>
 		{#if online.current}
 			<Button variant="outline" disabled={!blocks || connecting} onclick={continueOnline}>
-				{connecting ? 'Connecting…' : `Continue in ${tool}`}
+				{connecting ? 'Connecting...' : `Continue in ${tool}`}
 			</Button>
 		{/if}
 	</header>
