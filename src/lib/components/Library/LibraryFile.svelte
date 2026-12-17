@@ -7,11 +7,13 @@
 		file,
 		selected = false,
 		onpreview,
+		publishHref,
 		onopen
 	}: {
 		file: { id: string; name: string; updated_at: Date | null };
 		selected?: boolean;
 		onpreview?: () => void;
+		publishHref?: string;
 		onopen: () => void;
 	} = $props();
 
@@ -44,5 +46,8 @@
 		>
 			<Eye />
 		</Button>
+	{/if}
+	{#if publishHref}
+		<Button href={publishHref} variant="outline" size="sm">Publish...</Button>
 	{/if}
 </li>

@@ -8,11 +8,13 @@
 		files,
 		selected_id = null,
 		onpreview,
+		publishHref,
 		onopen
 	}: {
 		files: { id: string; name: string; updated_at: Date | null }[];
 		selected_id: string | null;
 		onpreview?: (id: string) => void;
+		publishHref?: (id: string) => string;
 		onopen: (id: string) => void;
 	} = $props();
 
@@ -41,6 +43,7 @@
 					selected={file.id === selected_id}
 					onopen={() => onopen(file.id)}
 					onpreview={onpreview ? () => onpreview(file.id) : undefined}
+					publishHref={publishHref?.(file.id)}
 				/>
 			{/each}
 		{/if}

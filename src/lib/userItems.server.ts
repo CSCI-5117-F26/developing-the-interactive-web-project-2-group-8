@@ -93,6 +93,17 @@ export async function listItems(userId: ObjectId, type: ItemType): Promise<ItemS
 		.sort((a, b) => (b.updated_at?.getTime() ?? 0) - (a.updated_at?.getTime() ?? 0));
 }
 
+export async function getItem(userId: ObjectId, type: ItemType, id: string): Promise<SavedItem> {
+	const field = ITEM_FIELDS[type];
+	const doc = await users().findOne(
+		{ _id: userId, [`${field}.id`]: id },
+		{ projection: { [`${field}.$`]: 1 } }
+	);
+	const item = doc?.[field]?.[0];
+	if (!item) error(404, 'Item not found');
+	return item;
+}
+
 //GET / PATCH / DELETE handlers for one item in the given user-document array.
 export function itemHandlers(type: ItemType): Record<'GET' | 'PATCH' | 'DELETE', RequestHandler> {
 	const field = ITEM_FIELDS[type];
@@ -102,14 +113,7 @@ export function itemHandlers(type: ItemType): Record<'GET' | 'PATCH' | 'DELETE',
 			const userId = requireUserId(locals);
 			const id = requireId(params.id);
 
-			const doc = await users().findOne(
-				{ _id: userId, [`${field}.id`]: id },
-				{ projection: { [`${field}.$`]: 1 } }
-			);
-			const item = doc?.[field]?.[0];
-			if (!item) error(404, 'Item not found');
-
-			return Response.json(item);
+			return Response.json(await getItem(userId, type, id));
 		},
 
 		PATCH: async ({ params, locals, request }) => {

@@ -63,7 +63,12 @@
 			<Tabs.Content value="regex">
 				<h1 class="text-xl font-semibold">Saved Regexes</h1>
 
-				<Library files={data.regexes} selected_id={null} onopen={openRegex} />
+				<Library
+					files={data.regexes}
+					selected_id={null}
+					onopen={openRegex}
+					publishHref={(id) => resolve('/library/publish/[id]', { id })}
+				/>
 			</Tabs.Content>
 			<Tabs.Content value="test_string">
 				<h1 class="text-xl font-semibold">Saved Test Strings</h1>

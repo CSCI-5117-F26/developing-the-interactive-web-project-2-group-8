@@ -4,7 +4,7 @@ import { building } from '$app/env';
 import { resolve as resolveRoute } from '$app/paths';
 import { redirect, type Handle } from '@sveltejs/kit';
 
-const PRIVATE_ROUTES = new Set(['/pipeline', '/library']);
+const PRIVATE_ROUTES = new Set(['/pipeline', '/library', '/library/publish/[id]']);
 
 export const handle: Handle = async ({ event, resolve }) => {
 	const session = await auth.api.getSession({
