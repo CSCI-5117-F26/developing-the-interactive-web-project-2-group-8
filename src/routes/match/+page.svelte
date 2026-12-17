@@ -1,13 +1,30 @@
 <script lang="ts">
-	import { onMount, tick } from 'svelte';
+	import { onDestroy, onMount, tick } from 'svelte';
 	import { toast } from 'svelte-sonner';
 	import MatchEditor from '#lib/components/MatchEditor.svelte';
+	import OfflineMatchEditor from '#lib/components/OfflineMatchEditor.svelte';
+	import { canReachMatch } from '#lib/matchConnection.ts';
 	import { BlocklyDataConsumer } from '#lib/dataTypes/BlocklyDataConsumer.svelte.ts';
 	import { TestStringDataConsumer } from '#lib/dataTypes/TestStringDataConsumer.svelte.ts';
 	import { parseScratchDraft, scratchTransferKey } from '#lib/dataTypes/OfflineMatchDraft.ts';
 
+	let ready = $state(false);
+	let offline = $state(false);
+	let disposed = false;
+
+	onDestroy(() => {
+		disposed = true;
+	});
+
 	onMount(async () => {
+		const reachable = await canReachMatch();
+		if (disposed) return;
+		offline = !reachable;
+		ready = true;
+		if (offline) return;
+
 		await tick();
+		if (disposed) return;
 
 		let pending: string | null;
 		try {
@@ -55,4 +72,14 @@
 	});
 </script>
 
-<MatchEditor />
+{#if ready}
+	{#if offline}
+		<div class="flex h-full min-h-0 flex-col md:h-dvh">
+			<OfflineMatchEditor />
+		</div>
+	{:else}
+		<MatchEditor />
+	{/if}
+{:else}
+	<p class="p-3 text-sm text-muted-foreground">Opening Match…</p>
+{/if}

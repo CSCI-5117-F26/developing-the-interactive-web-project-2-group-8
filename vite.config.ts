@@ -48,6 +48,8 @@ export default defineConfig({
 		// require( '@tailwindcss/postcss' ), require( 'postcss-each' ),
 		tailwindcss(),
 		sveltekit({
+			// https://svelte.dev/docs/kit/configuration#prerender
+			prerender: { crawl: false },
 			preprocess: vitePreprocess({
 				style: true, // default value
 				script: true // default value
