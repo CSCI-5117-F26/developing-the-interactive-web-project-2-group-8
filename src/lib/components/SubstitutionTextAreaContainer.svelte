@@ -25,6 +25,8 @@
 	type TokenViewerProps = {
 		value: string;
 		modifier: (item: string, mod: string) => string;
+		template?: string;
+		localOnly?: boolean;
 		// regexInput?: RegExp;
 		class?: ClassValue;
 	};
@@ -32,17 +34,22 @@
 		modifier,
 		// regexInput = $bindable(new RegExp('')),
 		value = $bindable(''),
+		template = $bindable(''),
+		localOnly = false,
 		...props
 	}: TokenViewerProps = $props();
 
-	let mod = $state('');
-
 	let out = $derived.by(() => {
-		return modifier(value, mod);
+		return modifier(value, template);
 	});
 </script>
 
-<div class="flex h-screen flex-col flex-nowrap p-3 max-md:h-full max-md:min-h-0">
+<div
+	class={[
+		'flex flex-col flex-nowrap p-3',
+		localOnly ? 'h-full min-h-0' : 'h-screen max-md:h-full max-md:min-h-0'
+	]}
+>
 	<!-- TODO: would be REALLY nice if this could be blockly as well.
 	https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/replace#specifying_a_string_as_the_replacement
 	 -->
@@ -52,7 +59,7 @@
 			autocomplete={'off'}
 			id="input-button-group"
 			placeholder="..."
-			bind:value={mod}
+			bind:value={template}
 		/>
 	</ButtonGroup>
 	<Separator class="my-1"></Separator>

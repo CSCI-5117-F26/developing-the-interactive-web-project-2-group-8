@@ -1,31 +1,10 @@
 <script lang="ts">
-	import RegexEditorPanes from '#lib/components/RegexEditorPanes.svelte';
-	import SubstitutionTextAreaContainer from '#lib/components/SubstitutionTextAreaContainer.svelte';
+	import RegexToolPage from '#lib/components/RegexToolPage.svelte';
 
-	let codeOutput: string = $state('//');
-	let value: string = $state('');
-
-	let regexInput = $derived.by(() => {
-		try {
-			if (codeOutput.startsWith('/')) {
-				const closingSlash = codeOutput.lastIndexOf('/');
-				if (closingSlash > 0) {
-					const pattern = codeOutput.slice(1, closingSlash);
-					const flags = codeOutput.slice(closingSlash + 1);
-					return new RegExp(pattern, flags);
-				}
-			}
-
-			return new RegExp(codeOutput);
-		} catch {
-			return new RegExp('');
-		}
-	});
-
-	let modifier = (input: string, mod: string) => {
-		const matches = regexInput.global
-			? [...input.matchAll(regexInput)]
-			: [input.match(regexInput)].filter((match): match is RegExpMatchArray => match !== null);
+	function modifier(regex: RegExp, input: string, mod: string) {
+		const matches = regex.global
+			? [...input.matchAll(regex)]
+			: [input.match(regex)].filter((match): match is RegExpMatchArray => match !== null);
 
 		const extracted = matches.map((match) =>
 			mod.replace(/\$(\$|&|`|'|<[^>]+>|\d{1,2})/g, (token, specifier: string) => {
@@ -60,11 +39,7 @@
 		);
 
 		return extracted.join('');
-	};
+	}
 </script>
 
-<RegexEditorPanes bind:codeOutput bind:regexInput bind:value>
-	{#snippet output()}
-		<SubstitutionTextAreaContainer {modifier} bind:value />
-	{/snippet}
-</RegexEditorPanes>
+<RegexToolPage tool="Extraction" {modifier} />
