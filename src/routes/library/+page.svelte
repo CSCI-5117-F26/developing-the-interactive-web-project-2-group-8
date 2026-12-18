@@ -1,19 +1,17 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import * as Item from '#lib/components/ui/item/index.ts';
 	import * as Tabs from '#lib/components/ui/tabs/index.ts';
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.ts';
 	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.ts';
 	import { Button, buttonVariants } from '#lib/components/ui/button/index.ts';
-	import { ChevronRight, Regex } from '@lucide/svelte';
 	import { resolve } from '$app/paths';
 	import { goto, invalidateAll } from '$app/navigation';
 	import { BlocklyDataConsumer } from '#lib/dataTypes/BlocklyDataConsumer.svelte.ts';
 	import { TestStringDataConsumer } from '#lib/dataTypes/TestStringDataConsumer.svelte.ts';
 	import Library from '#lib/components/Library/Library.svelte';
+	import DeletePopup from '#lib/components/DeletePopup.svelte';
 	import RenamePopup from '#lib/components/RenamePopup.svelte';
 	import type { PageProps } from './$types';
-	// import * as Resizable from '#lib/components/ui/resizable/index.ts';
 
 	let { data }: PageProps = $props();
 
@@ -47,17 +45,10 @@
 		}
 	}
 
-	// async function previewRegex(id: string) {
-	// 	const res = await fetch( `/api/regex/${id}`, {
-	// 	"GET",
-	// 	headers: { Accept: 'application/json', ...( body === undefined ? {} : { 'Content-Type': 'application/json' } ) },
-	// 	body: body === undefined ? undefined : JSON.stringify( body )
-	// } );
-	// if ( !res.ok ) {
-	// 	const message = await res.json().then( ( b ) => b?.message, () => undefined );
-	// 	throw new ApiError( res.status, message ?? `Request failed (${ res.status })` );
-	// }
-	// }
+	function openUnpublish(file: { id: string; name: string }) {
+		unpublishError = '';
+		unpublishTarget = file;
+	}
 </script>
 
 {#snippet workspaceActions(file: { id: string; name: string })}
@@ -69,7 +60,9 @@
 			</span>
 		{/if}
 		<DropdownMenu.Root>
-			<DropdownMenu.Trigger class={buttonVariants({ variant: 'outline', size: 'sm' })}>
+			<DropdownMenu.Trigger
+				class={buttonVariants({ variant: 'outline', size: 'sm', class: 'max-sm:min-h-11' })}
+			>
 				Actions
 			</DropdownMenu.Trigger>
 			<DropdownMenu.Content align="end">
@@ -80,21 +73,28 @@
 					Publish...
 				</DropdownMenu.Item>
 				{#if published}
-					<DropdownMenu.Item
-						onSelect={() => {
-							unpublishError = '';
-							unpublishTarget = file;
-						}}
-					>
-						Unpublish...
-					</DropdownMenu.Item>
+					<DropdownMenu.Item onSelect={() => openUnpublish(file)}>Unpublish...</DropdownMenu.Item>
 				{/if}
+				<DropdownMenu.Separator />
+				<DropdownMenu.Item
+					variant="destructive"
+					onSelect={() => BlocklyDataConsumer.deleteSavedItem(file.id, file.name)}
+				>
+					Delete...
+				</DropdownMenu.Item>
 			</DropdownMenu.Content>
 		</DropdownMenu.Root>
 	</div>
 {/snippet}
 
 <RenamePopup consumer={() => BlocklyDataConsumer} onsaved={invalidateAll} />
+<DeletePopup
+	consumer={() => BlocklyDataConsumer}
+	ondeleted={invalidateAll}
+	description={data.publishedWorkspaceIds.includes(BlocklyDataConsumer.popupTarget?.uuid ?? '')
+		? 'The public copy stays in Explore. You can remove it from Published listings.'
+		: undefined}
+/>
 
 <AlertDialog.Root
 	open={unpublishTarget !== null}
@@ -103,10 +103,10 @@
 	}}
 >
 	{#if unpublishTarget}
-		<AlertDialog.Content>
+		<AlertDialog.Content class="max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] overflow-y-auto">
 			<AlertDialog.Header>
 				<AlertDialog.Title>Unpublish regex?</AlertDialog.Title>
-				<AlertDialog.Description>
+				<AlertDialog.Description class="wrap-anywhere">
 					Remove the public listing for “{unpublishTarget.name}” from Explore.
 				</AlertDialog.Description>
 			</AlertDialog.Header>
@@ -143,35 +143,44 @@
 	{/if}
 </AlertDialog.Root>
 
-<div class="flex flex-row justify-between">
-	<div class="flex h-full w-full max-w-2xl flex-col gap-4 overflow-y-auto p-6">
-		<Tabs.Root bind:value={tab}>
-			<Tabs.List variant="line">
-				<Tabs.Trigger value="regex">Regexes</Tabs.Trigger>
-				<Tabs.Trigger value="test_string">Test Strings</Tabs.Trigger>
-				<Tabs.Trigger value="pipeline">Pipelines</Tabs.Trigger>
-			</Tabs.List>
-			<Tabs.Content value="regex">
-				<h1 class="text-xl font-semibold">Saved Regexes</h1>
+<div class="mx-auto w-full max-w-2xl p-3 sm:p-6">
+	<Tabs.Root bind:value={tab}>
+		<Tabs.List variant="line" class="h-auto max-w-full flex-wrap">
+			<Tabs.Trigger value="regex">Regexes</Tabs.Trigger>
+			<Tabs.Trigger value="test_string">Test Strings</Tabs.Trigger>
+			<Tabs.Trigger value="pipeline">Pipelines</Tabs.Trigger>
+		</Tabs.List>
+		<Tabs.Content value="regex" class="space-y-3">
+			<h1 class="text-xl font-semibold">Saved Regexes</h1>
 
-				<Library
-					files={data.regexes}
-					selected_id={null}
-					onopen={openRegex}
-					actions={workspaceActions}
-				/>
-			</Tabs.Content>
-			<Tabs.Content value="test_string">
-				<h1 class="text-xl font-semibold">Saved Test Strings</h1>
+			<Library
+				files={data.regexes}
+				selected_id={null}
+				onopen={openRegex}
+				actions={workspaceActions}
+			/>
+			{#if data.publishedCopies.length > 0}
+				<section class="mt-3 grid gap-2">
+					<h2 class="font-semibold">Published listings</h2>
+					<ul class="grid grid-cols-1 gap-2">
+						{#each data.publishedCopies as publication (publication.id)}
+							<li
+								class="flex items-center gap-3 rounded-md border bg-card p-3 text-card-foreground"
+							>
+								<span class="min-w-0 flex-1 wrap-anywhere">{publication.name}</span>
+								<Button size="sm" variant="outline" onclick={() => openUnpublish(publication)}>
+									Unpublish...
+								</Button>
+							</li>
+						{/each}
+					</ul>
+				</section>
+			{/if}
+		</Tabs.Content>
+		<Tabs.Content value="test_string" class="space-y-3">
+			<h1 class="text-xl font-semibold">Saved Test Strings</h1>
 
-				<Library files={data.test_strings} selected_id={null} onopen={openTestString} />
-			</Tabs.Content>
-		</Tabs.Root>
-	</div>
-	<div style="border-left: 1px solid var(--foreground); height: vh"></div>
-	<div class="flex h-full w-full max-w-2xl flex-col gap-4 overflow-y-auto p-6">
-		<textarea>
-			The preview data goes here
-		</textarea>
-	</div>
+			<Library files={data.test_strings} selected_id={null} onopen={openTestString} />
+		</Tabs.Content>
+	</Tabs.Root>
 </div>

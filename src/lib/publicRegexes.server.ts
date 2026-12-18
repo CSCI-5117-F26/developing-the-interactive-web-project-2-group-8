@@ -53,8 +53,16 @@ export async function getPublicWorkspace(id: ObjectId) {
 	return { name: published.name, data: published.workspace_data };
 }
 
-export async function listPublishedWorkspaceIds(ownerId: ObjectId) {
-	return publicRegexes().distinct('workspace_id', { owner_id: ownerId });
+export async function listOwnedPublicRegexes(ownerId: ObjectId) {
+	const regexes = await publicRegexes()
+		.find<{ workspace_id: string; name: string }>(
+			{ owner_id: ownerId, workspace_id: { $type: 'string' } },
+			{ projection: { _id: 0, workspace_id: 1, name: 1 } }
+		)
+		.sort({ published_at: -1, _id: -1 })
+		.toArray();
+
+	return regexes.map(({ workspace_id, name }) => ({ id: workspace_id, name }));
 }
 
 export async function publishRegex(

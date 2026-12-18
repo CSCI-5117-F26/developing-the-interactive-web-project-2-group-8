@@ -1,21 +1,23 @@
 import { fail } from '@sveltejs/kit';
-import { listPublishedWorkspaceIds, unpublishRegex } from '#lib/publicRegexes.server.ts';
+import { listOwnedPublicRegexes, unpublishRegex } from '#lib/publicRegexes.server.ts';
 import { listItems, requireUserId } from '#lib/userItems.server.ts';
 import { requireId } from '#lib/validation.server.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals }) => {
 	const userId = requireUserId(locals);
-	const [regexes, test_strings, publishedWorkspaceIds] = await Promise.all([
+	const [regexes, test_strings, publications] = await Promise.all([
 		listItems(userId, 'regex'),
 		listItems(userId, 'test_string'),
-		listPublishedWorkspaceIds(userId)
+		listOwnedPublicRegexes(userId)
 	]);
+	const savedWorkspaceIds = new Set(regexes.map((regex) => regex.id));
 
 	return {
 		regexes,
 		test_strings,
-		publishedWorkspaceIds
+		publishedWorkspaceIds: publications.map((publication) => publication.id),
+		publishedCopies: publications.filter((publication) => !savedWorkspaceIds.has(publication.id))
 	};
 };
 
