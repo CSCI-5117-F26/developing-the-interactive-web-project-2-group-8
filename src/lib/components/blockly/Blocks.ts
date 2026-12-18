@@ -1,4 +1,5 @@
 import * as Blockly from 'blockly';
+import { browser } from '$app/env';
 import { SingleAlphaFieldInput } from './plugins/SingleAlphaFieldInput';
 import { HexFieldInput } from './plugins/HexFieldInput';
 import {
@@ -12,6 +13,8 @@ import {
 	getRegexFlagModifierRows
 } from './plugins/RegexFlagModifierMutator';
 import * as BlocklySharedProcedures from '@blockly/block-shareable-procedures';
+
+if (browser) BlocklySharedProcedures.registerProcedureSerializer();
 
 /* TODO
   - character class.
@@ -180,10 +183,15 @@ Blockly.Blocks['regex_stub_call'] = {
 
 	onchange(this: RegexProcedureBlock, event: Blockly.Events.Abstract) {
 		const procedureId = this.model?.getId() ?? this.pendingProcedureId;
-		if (procedureId && this.workspace.getProcedureMap().has(procedureId)) {
-			this.model = this.workspace
-				.getProcedureMap()
-				.get(procedureId) as BlocklySharedProcedures.ObservableProcedureModel;
+		const map = this.workspace.getProcedureMap();
+		let model = procedureId ? map.get(procedureId) : undefined;
+		if (!model && event.type === Blockly.Events.FINISHED_LOADING) {
+			model = map
+				.getProcedures()
+				.find((procedure) => procedure.getName() === this.getFieldValue('NAME'));
+		}
+		if (model) {
+			this.model = model as BlocklySharedProcedures.ObservableProcedureModel;
 			this.doProcedureUpdate();
 			return;
 		}
@@ -195,7 +203,7 @@ Blockly.Blocks['regex_stub_call'] = {
 				deletedJson?.type === 'regex_stub_def' &&
 				deletedJson.extraState?.procedureId === procedureId
 			) {
-				this.dispose();
+				this.dispose(true);
 			}
 		}
 	}

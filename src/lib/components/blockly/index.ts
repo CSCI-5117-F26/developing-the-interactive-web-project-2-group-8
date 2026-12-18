@@ -1,5 +1,4 @@
 import * as Blockly from 'blockly/core';
-import { browser } from '$app/env';
 
 import BlocklyEditor from './BlocklyEditor.svelte';
 // import "./Blocks";
@@ -12,7 +11,6 @@ import { registerNegateBlocks as registerNegateBlocks } from './plugins/NegateCo
 import { registerWrapBlock } from './plugins/WrapBlockContextMenu';
 import * as BlockDynamicConnection from '@blockly/block-dynamic-connection';
 import { registerMakeCharacterAtom } from './plugins/MakeCharacterAtom';
-import * as BlocklySharedProcedures from '@blockly/block-shareable-procedures';
 
 // import '@blockly/continuous-toolbox';
 // import { ContinuousFlyout, ContinuousMetrics, ContinuousToolbox, registerContinuousToolbox } from '@blockly/continuous-toolbox';
@@ -27,8 +25,6 @@ if (Blockly.ContextMenuRegistry) {
 
 	// unregisterProcedureBlocks();
 	// Blockly.common.defineBlocks( blocks );
-
-	if (browser) BlocklySharedProcedures.registerProcedureSerializer();
 
 	Blockly.ContextMenuItems.registerCommentOptions();
 }

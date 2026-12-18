@@ -11,7 +11,8 @@
 		onpreview,
 		publishHref,
 		actions,
-		onopen
+		onopen,
+		emptyMessage = 'Nothing saved yet. Use Save on a workspace tab and it will show up here.'
 	}: {
 		files: { id: string; name: string; updated_at: Date | null }[];
 		selected_id: string | null;
@@ -19,6 +20,7 @@
 		publishHref?: (id: string) => string;
 		actions?: Snippet<[{ id: string; name: string }]>;
 		onopen: (id: string) => void;
+		emptyMessage?: string;
 	} = $props();
 
 	let search = $state('');
@@ -39,9 +41,7 @@
 		<Input type="search" placeholder="Search..." bind:value={search} oninput={() => (page = 1)} />
 	</Field.Field>
 	{#if files.length === 0}
-		<p class="text-sm text-muted-foreground">
-			Nothing saved yet. Use Save on a workspace tab and it will show up here.
-		</p>
+		<p class="text-sm text-muted-foreground">{emptyMessage}</p>
 	{:else if filtered.length === 0}
 		<p class="text-sm text-muted-foreground">No matching items.</p>
 	{:else}

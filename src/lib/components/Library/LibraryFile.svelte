@@ -22,7 +22,7 @@
 
 <li
 	data-selection={selected}
-	class="flex min-w-0 items-center gap-3 rounded-md border bg-card p-3 text-card-foreground"
+	class="flex min-w-0 items-center gap-3 rounded-md border bg-card p-3 text-card-foreground data-[selection=true]:bg-tab-active"
 >
 	<FileText class="size-4 shrink-0 text-muted-foreground" />
 

@@ -12,7 +12,7 @@
 	let draft = $state('');
 
 	$effect(() => {
-		if (consumer().popupState.saveAs) draft = `${consumer().popupTarget?.name ?? ''} (copy)`;
+		if (consumer().popupState.saveAs) draft = consumer().suggestedSaveAsName();
 	});
 
 	function save() {

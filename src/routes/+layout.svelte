@@ -23,7 +23,7 @@
 	} from '#lib/themes.ts';
 	import { Toaster } from '../lib/components/ui/sonner';
 
-	const editorRoutes = new Set(['/match', '/substitution', '/extraction']);
+	const editorRoutes = new Set(['/match', '/substitution', '/extraction', '/pipeline']);
 	const themeEndpoint = resolve('/api/account/theme');
 
 	let { children, data }: LayoutProps = $props();

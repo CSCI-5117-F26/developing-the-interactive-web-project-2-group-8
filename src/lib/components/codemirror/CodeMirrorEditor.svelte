@@ -15,12 +15,14 @@
 		regexInput?: RegExp;
 		value?: string;
 		nodebounce?: boolean;
+		readonly?: boolean;
 		class?: ClassValue;
 	};
 	let {
 		value = $bindable(''),
 		regexInput = $bindable(),
 		nodebounce = false,
+		readonly = false,
 		...props
 	}: RichRegexTokenViewer = $props();
 
@@ -82,6 +84,9 @@
 		'&': {
 			position: 'relative',
 			isolation: 'isolate'
+		},
+		'.cm-scroller': {
+			fontFamily: 'var(--font-mono)'
 		},
 		'.cm-selectionBackground': {
 			backgroundColor: 'var(--editor-selection)'
@@ -152,9 +157,11 @@
 </script>
 
 <CodeMirror
-	class="min-h-0 flex-1 bg-(--code-editor-background) p-2"
+	class="min-h-0 flex-1 bg-(--code-editor-background) p-2 text-base md:text-sm"
 	{extensions}
 	{keybindings}
+	editable={!readonly}
+	{readonly}
 	tabSize={4}
 	lineWrapping={true}
 	highlight={{

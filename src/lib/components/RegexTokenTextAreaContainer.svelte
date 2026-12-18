@@ -25,11 +25,13 @@
 		value?: string;
 		class?: ClassValue;
 		localOnly?: boolean;
+		compact?: boolean;
 	};
 	let {
 		value = $bindable(''),
 		regexInput = $bindable(new RegExp('')),
 		localOnly = false,
+		compact = false,
 		...props
 	}: TokenViewerProps = $props();
 
@@ -63,7 +65,13 @@
 	</Group>
 {/snippet}
 
-<div class={['flex h-screen flex-col flex-nowrap p-3', props.class]}>
+<div
+	class={[
+		'flex flex-col flex-nowrap',
+		compact ? 'h-full min-h-0 p-2' : 'h-screen p-3',
+		props.class
+	]}
+>
 	{#if !localOnly}
 		<AuthGate bind:this={gate} />
 		<DynamicTabBar consumer={() => TestStringDataConsumer} {ContextMenuItems}></DynamicTabBar>
