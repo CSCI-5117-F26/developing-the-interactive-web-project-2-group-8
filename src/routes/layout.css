@@ -47,8 +47,13 @@
 
 	--tab: #24242d;
 	--tab-active: #1f2029;
+	--editor-divider: color-mix(in srgb, var(--foreground) 28%, var(--background));
+	--editor-control-edge: color-mix(in srgb, var(--foreground) 84%, var(--background));
 
 	--blockly-workspace: #1a1b26;
+	--blockly-toolbox: var(--card);
+	--blockly-toolbox-divider: color-mix(in srgb, var(--foreground) 64%, var(--blockly-toolbox));
+	--blockly-grid: color-mix(in srgb, var(--foreground) 32%, var(--blockly-workspace));
 	--code-editor-background: var(--background);
 	--blockly-flyout: #22232d;
 	--editor-scrollbar: #292b3f;
@@ -104,7 +109,7 @@
 	--secondary: var(--theme-selection);
 	--secondary-foreground: var(--foreground);
 	--muted: var(--card);
-	--muted-foreground: var(--foreground);
+	--muted-foreground: color-mix(in srgb, var(--foreground) 84%, var(--card));
 	--accent: var(--secondary);
 	--accent-foreground: var(--foreground);
 	--destructive: var(--theme-error, var(--foreground));
@@ -120,36 +125,98 @@
 	--sidebar-border: var(--border);
 	--sidebar-ring: var(--ring);
 	--tab: var(--theme-tab, var(--card));
-	--tab-active: var(--theme-active-tab, var(--secondary));
+	--tab-active: color-mix(
+		in srgb,
+		var(--theme-active-tab, var(--secondary)),
+		var(--foreground) 14%
+	);
 	--blockly-workspace: var(--background);
 	--blockly-flyout: var(--card);
-	--editor-scrollbar: var(--border);
-	--editor-scrollbar-hover: var(--foreground);
+	--editor-scrollbar: var(--editor-divider);
+	--editor-scrollbar-hover: color-mix(in srgb, var(--foreground) 52%, var(--background));
 	--editor-selection: var(--theme-selection);
 	--editor-cursor: var(--theme-cursor, var(--foreground));
 }
 
-:root[data-theme='custom'] {
-	--code-editor-background: var(--primary);
+:root[data-theme-scheme='light'] [data-draggable-tab][aria-current='page'] {
+	font-weight: 400;
 }
 
-:root[data-theme='github-light-colorblind'] .cm-regex-match {
+:root[data-theme='custom'] {
+	--tab-active: var(--theme-selection);
+	--muted-foreground: var(--foreground);
+	--blockly-toolbox-divider: var(--editor-control-edge);
+}
+
+:root[data-theme='dracula'] {
+	--blockly-toolbox-divider: color-mix(in srgb, var(--foreground) 42%, var(--blockly-toolbox));
+}
+
+:root[data-theme='github-light-colorblind'] {
+	--tab-active: var(--theme-active-tab);
+}
+
+:root[data-theme] .cm-regex-match {
 	text-decoration: underline;
-	text-decoration-thickness: 2px;
+	text-decoration-thickness: 1px;
 	text-underline-offset: 2px;
 }
 
-:root[data-theme] .blocklyToolboxSelected .blocklyToolboxCategoryLabel {
-	color: var(--blockly-block-text, #261f16);
+:root[data-theme='everforest-dark'] .cm-regex-highlight-canvas {
+	opacity: 0.75;
 }
 
-:root[data-theme] .blocklyText {
+:root[data-regex-underline-only] .cm-regex-highlight-canvas {
+	visibility: hidden;
+}
+
+/* https://docs.blockly.com/guides/configure/appearance/css/ */
+:root[data-theme] .blocklyToolboxSelected .blocklyToolboxCategoryLabel {
+	color: var(--blockly-category-selection-text, #261f16);
+}
+
+:root[data-theme] .blocklyBlockCanvas .blocklyText {
 	fill: var(--blockly-block-text, #261f16);
 }
 
-:root[data-theme='github-light-colorblind'] .blocklySelected > .blocklyPath {
+:root[data-theme] .blocklyHtmlInput:not(.blocklyInvalidInput) {
+	background-color: var(--background);
+	color: var(--foreground);
+}
+
+:root[data-theme] .blocklySelected > .blocklyPath {
 	stroke: var(--blockly-block-text);
 	stroke-width: 3px;
+}
+
+:root[data-theme] .blocklyContextMenu {
+	background-color: var(--popover);
+	border-color: var(--editor-divider);
+	color: var(--popover-foreground);
+}
+
+:root[data-theme] .blocklyContextMenu .blocklyMenuItem,
+:root[data-theme] .blocklyContextMenu .blocklyMenuItemContent {
+	color: inherit;
+}
+
+:root[data-theme] .blocklyContextMenu .blocklyMenuItemHighlight {
+	background-color: var(--accent);
+	color: var(--accent-foreground);
+	outline: 1px solid var(--editor-control-edge);
+	outline-offset: -1px;
+}
+
+:root[data-theme] .blocklyContextMenu .blocklyMenuItemDisabled {
+	opacity: 0.65;
+}
+
+:root[data-theme] .blocklyContextMenu .blocklyShortcut {
+	color: inherit;
+}
+
+:root[data-theme] .blocklyContextMenu .blocklyMenuSeparator {
+	background-color: var(--editor-divider);
 }
 
 @theme inline {

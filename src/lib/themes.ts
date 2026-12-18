@@ -16,6 +16,12 @@ export type ThemeSettings = {
 	savedThemes: SavedTheme[];
 };
 
+export type AccountThemeSettings = {
+	userId: string;
+	revision: string | null;
+	settings: ThemeSettings;
+};
+
 type BlockColors = {
 	flag: string;
 	assertion: string;
@@ -42,16 +48,18 @@ export type ActiveTheme = {
 	colors: ThemeColors;
 	chrome?: ThemeChrome;
 	blocks: BlockColors;
+	accents?: { colors: BlockColors; text: string };
 	blockText: string;
+	blockOutline?: string;
 };
 
 type ThemePreset = ActiveTheme & { name: string; source: string };
 
 export const defaultCustomColors: ThemeColors = {
-	background: '#fdf6e3',
-	text: '#261f16',
-	panel: '#eee8d5',
-	selection: '#ddc794'
+	background: '#faf9f6',
+	text: '#292e33',
+	panel: '#e6e2da',
+	selection: '#c8d8e8'
 };
 
 export const themePresets: ThemePreset[] = [
@@ -71,7 +79,7 @@ export const themePresets: ThemePreset[] = [
 			'sidebar-text': '#787c99',
 			border: '#101014',
 			input: '#0f0f14',
-			ring: '#545c7e33',
+			ring: '#7aa2f7',
 			cursor: '#c0caf5',
 			error: '#db4b4b',
 			tab: '#16161e',
@@ -103,7 +111,7 @@ export const themePresets: ThemePreset[] = [
 			'sidebar-text': '#859289',
 			border: '#2d353b',
 			input: '#4f585e',
-			ring: '#2d353b00',
+			ring: '#a7c080',
 			cursor: '#d3c6aa',
 			error: '#da6362',
 			tab: '#2d353b',
@@ -135,7 +143,7 @@ export const themePresets: ThemePreset[] = [
 			'sidebar-text': '#d8dee9',
 			border: '#3b4252',
 			input: '#3b4252',
-			ring: '#3b4252',
+			ring: '#88c0d0',
 			cursor: '#d8dee9',
 			error: '#bf616a',
 			tab: '#2e3440',
@@ -159,7 +167,7 @@ export const themePresets: ThemePreset[] = [
 		colors: {
 			background: '#ffffff',
 			text: '#1f2328',
-			panel: '#ffffff',
+			panel: '#f6f8fa',
 			selection: '#54aeff40'
 		},
 		chrome: {
@@ -171,16 +179,28 @@ export const themePresets: ThemePreset[] = [
 			cursor: '#0969da',
 			error: '#bc4c00',
 			tab: '#f6f8fa',
-			'active-tab': '#ffffff'
+			'active-tab': '#ddf4ff'
 		},
 		blockText: '#1f2328',
+		blockOutline: '#59636e',
+		accents: {
+			text: '#ffffff',
+			colors: {
+				flag: '#bc4c00',
+				assertion: '#8250df',
+				character: '#0969da',
+				atom: '#59636e',
+				stub: '#9a6700',
+				regex_def: '#0550ae'
+			}
+		},
 		blocks: {
-			flag: '#ddf4ff',
+			flag: '#fff1e5',
 			assertion: '#a475f9',
-			character: '#eff2f5',
+			character: '#b6e3ff',
 			atom: '#d1d9e0',
-			stub: '#e6eaef',
-			regex_def: '#f6f8fa'
+			stub: '#fff8c5',
+			regex_def: '#ddf4ff'
 		}
 	},
 	{
@@ -197,8 +217,8 @@ export const themePresets: ThemePreset[] = [
 		chrome: {
 			sidebar: '#21222C',
 			'sidebar-text': '#F8F8F2',
-			border: '#BD93F9',
-			input: '#191A21',
+			border: '#44475A',
+			input: '#6272A4',
 			ring: '#6272A4',
 			cursor: '#F8F8F2',
 			error: '#FF5555',
@@ -221,6 +241,17 @@ export const themeContext = Symbol('regextra-theme');
 
 export const themeStorageKey = 'regextra-theme-settings';
 
+export function saveBrowserThemeSettings(settings: ThemeSettings, accountId?: string) {
+	localStorage.setItem(themeStorageKey, JSON.stringify({ ...settings, accountId }));
+}
+
+export function clearBrowserThemesForAccount(accountId: string) {
+	try {
+		const stored = JSON.parse(localStorage.getItem(themeStorageKey) ?? 'null');
+		if (stored?.accountId === accountId) localStorage.removeItem(themeStorageKey);
+	} catch {}
+}
+
 const previousPresetIds: Record<string, string> = {
 	forest: 'everforest-dark',
 	ocean: 'nord',
@@ -237,17 +268,44 @@ export function selectedTheme(settings: ThemeSettings): ActiveTheme {
 		return themePresets.find((preset) => preset.id === settings.selected) ?? themePresets[0];
 
 	const { colors } = saved;
+	const light = nativeColorScheme(colors) === 'light';
+	const accentText = light ? '#ffffff' : '#000000';
+	const defaults = light
+		? {
+				flag: '#3e657a',
+				assertion: '#984933',
+				character: '#336b61',
+				atom: '#5c5968',
+				stub: '#765718',
+				regex_def: '#4d5890'
+			}
+		: themePresets[0].blocks;
+
+	function visibleAccent(color: string) {
+		return (
+			contrastRatio(color, colors.panel) >= 3 &&
+			contrastRatio(color, accentText) >= minimumTextContrast
+		);
+	}
+
+	const accentColors = { ...defaults };
+	if (visibleAccent(colors.selection)) accentColors.flag = colors.selection;
+	for (const name of Object.keys(accentColors) as (keyof BlockColors)[]) {
+		if (!visibleAccent(accentColors[name])) accentColors[name] = colors.text;
+	}
+
 	return {
 		id: 'custom',
 		colors,
 		blockText: colors.text,
+		accents: { text: accentText, colors: accentColors },
 		blocks: {
 			flag: colors.selection,
 			assertion: colors.panel,
 			character: colors.background,
 			atom: colors.panel,
-			stub: colors.selection,
-			regex_def: colors.selection
+			stub: colors.background,
+			regex_def: colors.panel
 		}
 	};
 }
@@ -268,13 +326,17 @@ export function nativeColorScheme(colors: ThemeColors): 'light' | 'dark' {
 }
 
 export function paletteContrast(colors: ThemeColors): number {
-	const text = luminance(colors.text);
 	return Math.min(
-		...[colors.background, colors.panel, colors.selection].map((color) => {
-			const surface = luminance(color);
-			return (Math.max(text, surface) + 0.05) / (Math.min(text, surface) + 0.05);
-		})
+		...[colors.background, colors.panel, colors.selection].map((color) =>
+			contrastRatio(colors.text, color)
+		)
 	);
+}
+
+function contrastRatio(firstColor: string, secondColor: string): number {
+	const first = luminance(firstColor);
+	const second = luminance(secondColor);
+	return (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05);
 }
 
 function isHexColor(value: unknown): value is string {
@@ -297,6 +359,29 @@ function isSavedTheme(value: unknown): value is SavedTheme {
 		isHexColor(colors.selection) &&
 		paletteContrast(colors) >= minimumTextContrast
 	);
+}
+
+export function parseAccountThemeSettings(value: unknown): ThemeSettings | null {
+	if (!value || typeof value !== 'object') return null;
+	const { selected, savedThemes } = value as Partial<ThemeSettings>;
+	if (typeof selected !== 'string' || !Array.isArray(savedThemes)) return null;
+	if (savedThemes.length > 100 || !savedThemes.every(isSavedTheme)) return null;
+
+	const ids = new Set(savedThemes.map((theme) => theme.id));
+	if (ids.size !== savedThemes.length || savedThemes.some((theme) => theme.id.length > 64))
+		return null;
+	if (!ids.has(selected) && !themePresets.some((theme) => theme.id === selected)) return null;
+
+	return {
+		selected,
+		savedThemes: savedThemes.map(
+			({ id, name, colors: { background, text, panel, selection } }) => ({
+				id,
+				name: name.trim(),
+				colors: { background, text, panel, selection }
+			})
+		)
+	};
 }
 
 // https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage

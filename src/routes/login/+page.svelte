@@ -1,10 +1,19 @@
 <script lang="ts">
+	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import { Button } from '#lib/components/ui/button/index.js';
 	import Login from '#lib/components/Login/Login.svelte';
 </script>
 
-<div class="flex min-h-svh flex-col items-center justify-center gap-6 px-6 py-12">
-	<h1 class="text-2xl font-semibold text-primary-foreground">Log in to RegExtra</h1>
-	<Login callback="/match" class="flex w-full justify-center" />
-	<a href={resolve('/match')} class="text-sm underline">Back to Match</a>
+<div class="flex min-h-svh items-center justify-center px-4 pt-18 pb-6">
+	<Login
+		class="w-full max-w-md"
+		onSuccess={() => goto(resolve('/match'), { refreshAll: true, replaceState: true })}
+	>
+		{#snippet footer()}
+			<Button href={resolve('/match')} variant="outline" class="max-sm:min-h-11">
+				Continue as guest
+			</Button>
+		{/snippet}
+	</Login>
 </div>

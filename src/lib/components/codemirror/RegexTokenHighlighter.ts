@@ -330,6 +330,7 @@ export function regexTokenHighlighter(regexInput: RegExp): Extension {
 					view.dom.style.position = 'relative';
 				}
 				this.canvas = document.createElement('canvas');
+				this.canvas.className = 'cm-regex-highlight-canvas';
 				this.canvas.setAttribute('aria-hidden', 'true');
 				this.canvas.style.position = 'absolute';
 				this.canvas.style.inset = '0';

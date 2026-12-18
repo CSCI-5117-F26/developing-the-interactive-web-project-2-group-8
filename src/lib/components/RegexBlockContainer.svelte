@@ -184,13 +184,13 @@
 					readonly
 					title="Generated regex"
 					value={codeOutput}
-					class="bg-background font-mono text-foreground max-md:h-11"
+					class="border-(--editor-control-edge) bg-card font-mono text-card-foreground max-md:h-11 dark:bg-card"
 				/>
 				<Button
 					variant="outline"
 					size="icon"
 					title="Copy regex"
-					class="max-md:h-11 max-md:w-auto max-md:px-2.5"
+					class="border-(--editor-control-edge) bg-card text-card-foreground max-md:h-11 max-md:w-auto max-md:px-2.5 dark:border-(--editor-control-edge) dark:bg-card"
 					onclick={copyRegexText}
 				>
 					<ClipboardCopy class="hidden md:block" />
@@ -199,7 +199,11 @@
 			</ButtonGroup>
 			<Sheet.Trigger>
 				{#snippet child({ props })}
-					<Button {...props} variant="outline" class="max-md:min-h-11">Export</Button>
+					<Button
+						{...props}
+						variant="outline"
+						class="border-(--editor-control-edge) max-md:min-h-11">Export</Button
+					>
 				{/snippet}
 			</Sheet.Trigger>
 		</div>
@@ -219,7 +223,7 @@
 					<select
 						id="export-language"
 						bind:value={exportLanguage}
-						class="h-11 cursor-pointer rounded border border-input bg-background px-2 text-base text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+						class="h-11 cursor-pointer rounded border border-(--editor-control-edge) bg-background px-2 text-base text-foreground focus-visible:ring-2 focus-visible:ring-ring"
 					>
 						<option value="JavaScript">JavaScript</option>
 						<optgroup label="Corvus">

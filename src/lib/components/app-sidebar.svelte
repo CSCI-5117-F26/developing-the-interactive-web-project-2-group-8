@@ -30,10 +30,6 @@
 
 	let { openThemeSettings }: { openThemeSettings: () => void } = $props();
 
-<<<<<<< HEAD
-	const sidebar = Sidebar.useSidebar();
-=======
->>>>>>> 7c678a9 (hopefully fixing merge conflicts)
 	const session = authClient.useSession();
 	const readTheme = getContext<(() => ActiveTheme) | undefined>(themeContext);
 	let activeTheme = $derived(readTheme?.());
@@ -41,21 +37,13 @@
 
 	type ITool = {
 		name: string;
-<<<<<<< HEAD
-		url: `/${string}`;
-=======
 		url: '/match' | '/substitution' | '/extraction' | '/pipeline' | '/explore' | '/library';
->>>>>>> 7c678a9 (hopefully fixing merge conflicts)
 		icon: LucideIcon;
 		color: SidebarMenuButtonVariant;
 		blockStyle: keyof ActiveTheme['blocks'];
 	};
-<<<<<<< HEAD
-	const tools = [
-=======
 	type ISeperator = 'seperator';
 	const tools: (ITool | ISeperator)[] = [
->>>>>>> 7c678a9 (hopefully fixing merge conflicts)
 		{ name: 'Match', url: '/match', icon: ScanSearch, color: 'red', blockStyle: 'assertion' },
 		{
 			name: 'Substitution',
@@ -72,11 +60,7 @@
 			blockStyle: 'character'
 		},
 		{ name: 'Pipeline', url: '/pipeline', icon: Workflow, color: 'cyan', blockStyle: 'atom' },
-<<<<<<< HEAD
-		'separator',
-=======
 		'seperator',
->>>>>>> 7c678a9 (hopefully fixing merge conflicts)
 		{ name: 'Explore', url: '/explore', icon: Telescope, color: 'blue', blockStyle: 'flag' },
 		{
 			name: 'My Library',
@@ -85,27 +69,7 @@
 			color: 'magenta',
 			blockStyle: 'regex_def'
 		}
-<<<<<<< HEAD
-	] as const satisfies readonly (ITool | 'separator')[];
-
-	let currentToolName = $derived.by(() => {
-		for (const tool of tools) {
-			if (tool !== 'separator' && tool.url === page.route.id) return tool.name;
-		}
-		return 'RegExtra';
-	});
-
-	function closeMobileMenu() {
-		sidebar.setOpenMobile(false);
-	}
-
-	function showThemeSettings() {
-		closeMobileMenu();
-		openThemeSettings();
-	}
-=======
 	];
->>>>>>> 7c678a9 (hopefully fixing merge conflicts)
 
 	async function signOut() {
 		const response = await fetch('/api/login', { method: 'DELETE' });
@@ -126,7 +90,9 @@
 
 	function toolStyle(tool: ITool) {
 		if (!toolTheme) return undefined;
-		return `--tool-background: ${toolTheme.blocks[tool.blockStyle]}; --tool-foreground: ${toolTheme.blockText};`;
+		const colors = toolTheme.accents?.colors ?? toolTheme.blocks;
+		const text = toolTheme.accents?.text ?? toolTheme.blockText;
+		return `--tool-background: ${colors[tool.blockStyle]}; --tool-foreground: ${text};`;
 	}
 </script>
 
@@ -164,10 +130,14 @@
 <<<<<<< HEAD
 										onclick={closeMobileMenu}
 										data-themed-tool={toolTheme ? '' : undefined}
+<<<<<<< HEAD
 										style:--tool-background={toolTheme?.blocks[tool.blockStyle]}
 										style:--tool-foreground={toolTheme?.blockText}
 =======
 										data-themed-tool={toolTheme ? '' : undefined}
+=======
+										data-accent-tool={toolTheme?.accents ? '' : undefined}
+>>>>>>> e85926b (finally finish theme polish)
 										style={toolStyle(tool)}
 >>>>>>> 7c678a9 (hopefully fixing merge conflicts)
 									>
@@ -238,6 +208,18 @@
 
 <style>
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+	a:not([data-themed-tool]) {
+		color: var(--blockly-block-text, #1a1b26);
+		stroke: currentColor;
+	}
+
+	a:not([data-themed-tool], [data-active]):active {
+		color: white;
+	}
+
+>>>>>>> e85926b (finally finish theme polish)
 	a[data-themed-tool] {
 =======
 	:global(a[data-themed-tool]) {
@@ -248,19 +230,39 @@
 	}
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 	a[data-themed-tool]:hover {
 =======
 	:global(a[data-themed-tool]):hover {
 >>>>>>> 7c678a9 (hopefully fixing merge conflicts)
+=======
+	a[data-themed-tool][data-active] {
+		--tw-ring-color: var(--tool-foreground);
+	}
+
+	a[data-themed-tool]:not([data-accent-tool]):hover {
+>>>>>>> e85926b (finally finish theme polish)
 		outline: 2px solid currentColor;
 		outline-offset: -2px;
 	}
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 	a[data-themed-tool]:active {
 =======
 	:global(a[data-themed-tool]):active {
 >>>>>>> 7c678a9 (hopefully fixing merge conflicts)
+=======
+	a[data-themed-tool]:not([data-accent-tool]):active {
+>>>>>>> e85926b (finally finish theme polish)
 		outline-width: 3px;
+	}
+
+	a[data-accent-tool]:hover {
+		background-color: color-mix(in srgb, var(--tool-background) 87%, var(--tool-hover-tint, white));
+	}
+
+	:global(:root[data-theme-scheme='light']) a[data-accent-tool] {
+		--tool-hover-tint: black;
 	}
 </style>

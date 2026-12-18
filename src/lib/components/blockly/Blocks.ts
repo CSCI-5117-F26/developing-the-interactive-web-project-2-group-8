@@ -116,9 +116,16 @@ Blockly.Blocks['regex_stub_def'] = {
 		const id = state['procedureId'];
 		const map = this.workspace.getProcedureMap();
 
-		if (id && map.has(id) && !state['createNewModel']) {
+		if (id && !state.createNewModel && this.model?.getId() !== id) {
+			const savedModel = map.get(id) as
+				BlocklySharedProcedures.ObservableProcedureModel | undefined;
+			const name = state.name ?? this.model?.getName() ?? 'stub';
 			if (this.model) map.delete(this.model.getId());
-			this.model = map.get(id) as BlocklySharedProcedures.ObservableProcedureModel;
+
+			this.model =
+				savedModel ??
+				new BlocklySharedProcedures.ObservableProcedureModel(this.workspace, name, id);
+			if (!savedModel) map.add(this.model);
 			this.doProcedureUpdate();
 			return;
 		}

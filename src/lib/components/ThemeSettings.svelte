@@ -15,11 +15,17 @@
 	let {
 		open = $bindable(false),
 		settings,
+		signedIn,
+		disabled,
+		message,
 		onChange
 	}: {
 		open?: boolean;
 		settings: ThemeSettings;
-		onChange: (settings: ThemeSettings) => boolean;
+		signedIn: boolean;
+		disabled: boolean;
+		message: string;
+		onChange: (settings: ThemeSettings) => Promise<boolean>;
 	} = $props();
 
 	const colorFields: { key: keyof ThemeColors; label: string }[] = [
@@ -31,23 +37,19 @@
 
 	let draft = $state<SavedTheme>();
 	let error = $state('');
-	let storageMessage = $state('');
 	let activePreset = $derived(themePresets.find((preset) => preset.id === settings.selected));
 	let activeCustom = $derived(settings.savedThemes.find((theme) => theme.id === settings.selected));
-
-	function updateSettings(next: ThemeSettings) {
-		storageMessage = onChange(next)
-			? ''
-			: 'Browser storage is unavailable. Changes will reset on reload.';
-	}
 
 	function closeSettings(isOpen: boolean) {
 		if (!isOpen) draft = undefined;
 	}
 
-	function selectTheme(event: Event & { currentTarget: HTMLSelectElement }) {
+	async function selectTheme(event: Event & { currentTarget: HTMLSelectElement }) {
+		const select = event.currentTarget;
 		draft = undefined;
-		updateSettings({ ...settings, selected: event.currentTarget.value });
+		if (!(await onChange({ ...settings, selected: select.value }))) {
+			select.value = settings.selected;
+		}
 	}
 
 	function editTheme(theme?: SavedTheme) {
@@ -57,7 +59,7 @@
 			: { id: '', name: '', colors: { ...defaultCustomColors } };
 	}
 
-	function saveTheme(event: SubmitEvent) {
+	async function saveTheme(event: SubmitEvent) {
 		event.preventDefault();
 		if (!draft) return;
 
@@ -79,14 +81,12 @@
 		const savedThemes = draft.id
 			? settings.savedThemes.map((theme) => (theme.id === saved.id ? saved : theme))
 			: [...settings.savedThemes, saved];
-		updateSettings({ selected: saved.id, savedThemes });
-		draft = undefined;
+		if (await onChange({ selected: saved.id, savedThemes })) draft = undefined;
 	}
 
-	function removeTheme(theme: SavedTheme) {
+	async function removeTheme(theme: SavedTheme) {
 		const savedThemes = settings.savedThemes.filter((saved) => saved.id !== theme.id);
-		updateSettings({ selected: 'tokyo-night', savedThemes });
-		draft = undefined;
+		if (await onChange({ selected: 'tokyo-night', savedThemes })) draft = undefined;
 	}
 </script>
 
@@ -96,11 +96,20 @@
 	>
 		<Sheet.Header class="shrink-0 border-b pr-16">
 			<Sheet.Title>Theme settings</Sheet.Title>
-			<Sheet.Description>Choose a preset or save your own colors in this browser.</Sheet.Description
-			>
+			<Sheet.Description>
+				{signedIn
+					? 'Your themes sync across devices and stay in this browser when you sign out.'
+					: 'Guest themes are saved in this browser. Create an account to sync them.'}
+			</Sheet.Description>
 		</Sheet.Header>
 
-		<div class="grid min-h-0 grid-cols-1 gap-4 overflow-y-auto overscroll-contain p-4">
+		<fieldset
+			{disabled}
+			class="grid min-h-0 min-w-0 grid-cols-1 gap-4 overflow-y-auto overscroll-contain p-4"
+		>
+			{#if message}
+				<p>{message}</p>
+			{/if}
 			<div class="grid gap-1">
 				<label for="theme-picker">Theme</label>
 				<select
@@ -142,10 +151,6 @@
 				{/if}
 			</div>
 
-			{#if storageMessage}
-				<p>{storageMessage}</p>
-			{/if}
-
 			{#if draft}
 				<form class="grid gap-3 border-t pt-4" onsubmit={saveTheme}>
 					<label class="grid gap-1">
@@ -182,6 +187,6 @@
 					</div>
 				</form>
 			{/if}
-		</div>
+		</fieldset>
 	</Sheet.Content>
 </Sheet.Root>

@@ -4,6 +4,7 @@
 	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import Input from '#lib/components/ui/input/input.svelte';
+	import { clearBrowserThemesForAccount } from '#lib/themes.ts';
 
 	let { open = $bindable(false), session } = $props();
 
@@ -26,6 +27,7 @@
 
 		pending = true;
 		errorMessage = '';
+		const accountId = $session.data.user.id;
 
 		const fallbackMessage = 'Could not delete your account. Please try again.';
 		try {
@@ -36,6 +38,7 @@
 			});
 
 			if (response.ok) {
+				clearBrowserThemesForAccount(accountId);
 				window.location.replace(resolve('/'));
 				return;
 			}
