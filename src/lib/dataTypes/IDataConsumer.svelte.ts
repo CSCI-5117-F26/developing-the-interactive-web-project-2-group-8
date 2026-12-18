@@ -230,9 +230,13 @@ export class IDataConsumer<T extends IData, U = any> {
 
 	// My Library can rename a saved workspace without opening an editor tab.
 	renameSavedItem(uuid: string, name: string): void {
+		this.openSavedItemPopup('rename', uuid, name);
+	}
+
+	private openSavedItemPopup(popup: 'rename' | 'delete', uuid: string, name: string): void {
 		this.closeAllPopups();
 		this.popupTarget = { uuid, name, savedOnly: true };
-		this.popupState.rename = true;
+		this.popupState[popup] = true;
 	}
 
 	// Rename the popup's target locally, and on the server if it exists there and we're logged in.
@@ -378,22 +382,26 @@ export class IDataConsumer<T extends IData, U = any> {
 		this.openPopup('delete', uuid);
 	}
 
+	deleteSavedItem(uuid: string, name: string): void {
+		this.openSavedItemPopup('delete', uuid, name);
+	}
+
 	// Called by DeletePopup once the user confirms.
 	async confirmDelete(): Promise<boolean> {
-		const item = this.takePopupTarget();
-		if (!item) return false;
-		const uuid = item.uuid;
+		const target = this.popupTarget;
+		this.closeAllPopups();
+		if (!target || (!target.savedOnly && !this.getDataByUUID(target.uuid))) return false;
 
 		try {
-			await apiRequest('DELETE', this.itemUrl(uuid));
+			await apiRequest('DELETE', this.itemUrl(target.uuid));
 		} catch (e) {
 			if (!isNotFound(e)) {
 				reportError('delete', e);
 				return false;
 			}
 		}
-		this.close(uuid);
-		toast.success(`Deleted "${item.name}"`);
+		this.close(target.uuid);
+		toast.success(`Deleted "${target.name}"`);
 		return true;
 	}
 

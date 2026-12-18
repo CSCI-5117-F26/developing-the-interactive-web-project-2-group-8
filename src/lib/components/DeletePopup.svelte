@@ -4,36 +4,44 @@
 
 	type DeletePopupProps = {
 		consumer: () => IDataConsumer<IData>;
+		description?: string;
+		ondeleted?: () => void | Promise<void>;
 	};
 
-	let { consumer }: DeletePopupProps = $props();
+	let { consumer, description, ondeleted }: DeletePopupProps = $props();
 
 	// Kept while the dialog animates closed (closing clears popupTarget).
 	let name = $state('');
+	let detail = $state('');
 
 	$effect(() => {
-		if (consumer().popupState.delete) name = consumer().popupTarget?.name ?? '';
+		if (consumer().popupState.delete) {
+			name = consumer().popupTarget?.name ?? '';
+			detail = description ?? '';
+		}
 	});
 
 	function handleOpenChange(isOpen: boolean) {
 		if (!isOpen) consumer().closeAllPopups();
 	}
+
+	async function confirm() {
+		if (await consumer().confirmDelete()) await ondeleted?.();
+	}
 </script>
 
 <AlertDialog.Root open={consumer().popupState.delete} onOpenChange={handleOpenChange}>
-	<AlertDialog.Content class="p-3">
-		<div class="flex min-w-0 items-center gap-1">
-			<AlertDialog.Title class="min-w-0 flex-1 truncate px-1 text-sm font-normal">
-				Delete <span class="font-medium">"{name}"</span>? This cannot be undone.
-			</AlertDialog.Title>
-			<AlertDialog.Action
-				class="shrink-0 whitespace-nowrap"
-				variant="destructive"
-				onclick={() => consumer().confirmDelete()}
-			>
-				Delete
-			</AlertDialog.Action>
-			<AlertDialog.Cancel class="shrink-0 whitespace-nowrap">Cancel</AlertDialog.Cancel>
-		</div>
+	<AlertDialog.Content class="max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] overflow-y-auto">
+		<AlertDialog.Header>
+			<AlertDialog.Title class="wrap-anywhere">Delete "{name}"?</AlertDialog.Title>
+			<AlertDialog.Description>
+				This action is permanent.
+				{detail}
+			</AlertDialog.Description>
+		</AlertDialog.Header>
+		<AlertDialog.Footer>
+			<AlertDialog.Cancel>Cancel</AlertDialog.Cancel>
+			<AlertDialog.Action variant="destructive" onclick={confirm}>Delete</AlertDialog.Action>
+		</AlertDialog.Footer>
 	</AlertDialog.Content>
 </AlertDialog.Root>

@@ -1,14 +1,7 @@
 <script lang="ts">
-<<<<<<< HEAD
-    // import * as Item from '#lib/components/ui/item/index.ts';
-    import { Button } from "#lib/components/ui/button/index.ts";
-    import { FileText, Eye } from "@lucide/svelte"
-=======
 	import type { Snippet } from 'svelte';
-	// import * as Item from '#lib/components/ui/item/index.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { FileText, Eye } from '@lucide/svelte';
->>>>>>> b70dc70 (publishing/saving regex)
 
 	let {
 		file,
@@ -25,24 +18,31 @@
 		children?: Snippet;
 		onopen: () => void;
 	} = $props();
-
-    console.log(file)
 </script>
 
-<li data-selection={selected} class="flex items-center gap-3 rounded-md border py-2">
-    <FileText class="size-4 shrink-0 text-muted-foreground"/>
+<li
+	data-selection={selected}
+	class="flex min-w-0 items-center gap-3 rounded-md border bg-card p-3 text-card-foreground"
+>
+	<FileText class="size-4 shrink-0 text-muted-foreground" />
 
-    <button type="button" class="min-w-0 flex-1 truncate hover:underline" onclick={onopen}>
-        {file.name}
-    </button>
-
-    <span class="min-w-0 flex-1 text-muted-foreground">
-        {#if file.updated_at}
-            Updated: {file.updated_at.toLocaleString(undefined, {
-						dateStyle: 'medium',
-						timeStyle: 'short'
-					})}
-        {/if}
+	<div class="min-w-0 flex-1">
+		<button
+			type="button"
+			class="block max-w-full cursor-pointer truncate text-left hover:underline"
+			onclick={onopen}
+		>
+			{file.name}
+		</button>
+		{#if file.updated_at}
+			<p class="text-xs text-muted-foreground">
+				Updated {file.updated_at.toLocaleString(undefined, {
+					dateStyle: 'medium',
+					timeStyle: 'short'
+				})}
+			</p>
+		{/if}
+	</div>
 
 	{#if onpreview}
 		<Button

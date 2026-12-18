@@ -22,19 +22,27 @@
 	} = $props();
 
 
+	let filtered = $derived(files.filter((f) => f.name.toLowerCase().includes(search.toLowerCase())));
+	let page_items = $derived(filtered.slice((page - 1) * per_page, page * per_page));
+
+	$effect(() => {
+		const lastPage = Math.max(1, Math.ceil(filtered.length / per_page));
+		if (page > lastPage) page = lastPage;
+	});
 </script>
 
-<div class="flex h-176 flex-col">
+<div class="flex min-w-0 flex-col gap-3">
 	<Field.Field orientation="horizontal">
-		<Input type="search" placeholder="Search..." bind:value={search} />
+		<Input type="search" placeholder="Search..." bind:value={search} oninput={() => (page = 1)} />
 	</Field.Field>
-	<br />
-	<ul class="gap-2">
-		{#if files.length === 0}
-			<p class="text-sm text-muted-foreground">
-				Nothing saved yet. Use Save on a workspace tab and it will show up here.
-			</p>
-		{:else}
+	{#if files.length === 0}
+		<p class="text-sm text-muted-foreground">
+			Nothing saved yet. Use Save on a workspace tab and it will show up here.
+		</p>
+	{:else if filtered.length === 0}
+		<p class="text-sm text-muted-foreground">No matching items.</p>
+	{:else}
+		<ul class="flex min-w-0 flex-col gap-2">
 			{#each page_items as file (file.id)}
 				<LibraryFile
 					{file}
@@ -46,7 +54,34 @@
 					{@render actions?.(file)}
 				</LibraryFile>
 			{/each}
-		{/if}
-	</ul>
+		</ul>
+	{/if}
 
+	{#if filtered.length > per_page}
+		<Pagination.Root count={filtered.length} perPage={per_page} bind:page>
+			{#snippet children({ pages, currentPage })}
+				<Pagination.Content class="flex-wrap">
+					<Pagination.Item>
+						<Pagination.Previous />
+					</Pagination.Item>
+					{#each pages as page (page.key)}
+						{#if page.type === 'ellipsis'}
+							<Pagination.Item>
+								<Pagination.Ellipsis />
+							</Pagination.Item>
+						{:else}
+							<Pagination.Item>
+								<Pagination.Link {page} isActive={currentPage === page.value}>
+									{page.value}
+								</Pagination.Link>
+							</Pagination.Item>
+						{/if}
+					{/each}
+					<Pagination.Item>
+						<Pagination.Next />
+					</Pagination.Item>
+				</Pagination.Content>
+			{/snippet}
+		</Pagination.Root>
+	{/if}
 </div>
