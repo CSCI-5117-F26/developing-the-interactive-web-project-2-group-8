@@ -1,20 +1,23 @@
 <script lang="ts">
-    import LibraryFile from "#lib/components/Library/LibraryFile.svelte";
-    import * as Field from "#lib/components/ui/field/index.ts"; 
-    import { Input } from "#lib/components/ui/input/index.ts";
-    import * as Pagination from "#lib/components/ui/pagination/index.ts";
+	import type { Snippet } from 'svelte';
+	import LibraryFile from '#lib/components/Library/LibraryFile.svelte';
+	import * as Field from '#lib/components/ui/field/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
+	import * as Pagination from '#lib/components/ui/pagination/index.ts';
 
 	let {
 		files,
 		selected_id = null,
 		onpreview,
 		publishHref,
+		actions,
 		onopen
 	}: {
 		files: { id: string; name: string; updated_at: Date | null }[];
 		selected_id: string | null;
 		onpreview?: (id: string) => void;
 		publishHref?: (id: string) => string;
+		actions?: Snippet<[{ id: string; name: string }]>;
 		onopen: (id: string) => void;
 	} = $props();
 
@@ -39,7 +42,9 @@
 					onopen={() => onopen(file.id)}
 					onpreview={onpreview ? () => onpreview(file.id) : undefined}
 					publishHref={publishHref?.(file.id)}
-				/>
+				>
+					{@render actions?.(file)}
+				</LibraryFile>
 			{/each}
 		{/if}
 	</ul>

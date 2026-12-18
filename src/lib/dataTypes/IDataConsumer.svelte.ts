@@ -115,7 +115,7 @@ export class IDataConsumer<T extends IData, U = any> {
 		delete: false,
 		saveAs: false
 	});
-	popupTarget = $state<{ uuid: string; name: string } | null>(null);
+	popupTarget = $state<{ uuid: string; name: string; savedOnly?: boolean } | null>(null);
 
 	static DefaultData: string = '';
 
@@ -228,37 +228,47 @@ export class IDataConsumer<T extends IData, U = any> {
 		this.openPopup('rename', uuid);
 	}
 
+	// My Library can rename a saved workspace without opening an editor tab.
+	renameSavedItem(uuid: string, name: string): void {
+		this.closeAllPopups();
+		this.popupTarget = { uuid, name, savedOnly: true };
+		this.popupState.rename = true;
+	}
+
 	// Rename the popup's target locally, and on the server if it exists there and we're logged in.
 	async saveRename(name: string): Promise<boolean> {
-		const item = this.popupTarget ? this.getDataByUUID(this.popupTarget.uuid) : undefined;
-		if (!item) {
-			throw new Error('Cannot rename a tab that no longer exists.');
-		}
+		const target = this.popupTarget;
+		if (!target) return false;
+		const item = this.getDataByUUID(target.uuid);
+		if (!item && !target.savedOnly) return false;
 
 		const trimmedName = name.trim().slice(0, 120);
 		if (!trimmedName) {
 			throw new Error('A tab name cannot be empty.');
 		}
 		this.closeAllPopups();
-		if (trimmedName === item.name) return false;
+		const currentName = target.savedOnly ? target.name : item?.name;
+		if (trimmedName === currentName) return false;
 
 		// The PATCH only carries the name, so the item is only in sync afterwards if it was before.
-		const wasSaved = item.saved;
 		let patched = true;
 		try {
-			await apiRequest('PATCH', this.itemUrl(item.uuid), { name: trimmedName });
+			await apiRequest('PATCH', this.itemUrl(target.uuid), { name: trimmedName });
 		} catch (e) {
 			patched = false;
 			// 404 => never saved, 401 => not logged in, so only rename locally.
-			if (!isNotFound(e) && !isUnauthorized(e)) {
+			if (target.savedOnly || (!isNotFound(e) && !isUnauthorized(e))) {
 				reportError('rename', e);
 				return false;
 			}
 		}
 
-		item.name = trimmedName;
-		if (patched && wasSaved) item.markSaved();
-		this._data = [...this._data];
+		if (item) {
+			const wasSaved = item.saved;
+			item.name = trimmedName;
+			if (patched && wasSaved) item.markSaved();
+			this._data = [...this._data];
+		}
 		return true;
 	}
 

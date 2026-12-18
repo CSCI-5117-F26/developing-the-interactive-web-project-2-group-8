@@ -50,7 +50,16 @@ export const actions: Actions = {
 			return fail(400, { message: 'This regular expression is invalid.' });
 		}
 
-		await publishRegex(userId, id, { name: item.name ?? 'Untitled', pattern, flags });
+		try {
+			const snapshot = JSON.parse(item.data);
+			if (!Array.isArray(snapshot?.blocks?.blocks) || snapshot.blocks.blocks.length === 0) {
+				return fail(400, { message: 'This saved workspace has no blocks to publish.' });
+			}
+		} catch {
+			return fail(400, { message: 'The saved workspace is invalid.' });
+		}
+
+		await publishRegex(userId, id, { name: item.name ?? 'Untitled', pattern, flags }, item.data);
 		redirect(303, resolve('/explore'));
 	}
 };

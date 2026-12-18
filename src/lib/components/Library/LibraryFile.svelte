@@ -1,19 +1,28 @@
 <script lang="ts">
+<<<<<<< HEAD
     // import * as Item from '#lib/components/ui/item/index.ts';
     import { Button } from "#lib/components/ui/button/index.ts";
     import { FileText, Eye } from "@lucide/svelte"
+=======
+	import type { Snippet } from 'svelte';
+	// import * as Item from '#lib/components/ui/item/index.ts';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { FileText, Eye } from '@lucide/svelte';
+>>>>>>> b70dc70 (publishing/saving regex)
 
 	let {
 		file,
 		selected = false,
 		onpreview,
 		publishHref,
+		children,
 		onopen
 	}: {
 		file: { id: string; name: string; updated_at: Date | null };
 		selected?: boolean;
 		onpreview?: () => void;
 		publishHref?: string;
+		children?: Snippet;
 		onopen: () => void;
 	} = $props();
 
@@ -49,4 +58,5 @@
 	{#if publishHref}
 		<Button href={publishHref} variant="outline" size="sm">Publish...</Button>
 	{/if}
+	{@render children?.()}
 </li>
