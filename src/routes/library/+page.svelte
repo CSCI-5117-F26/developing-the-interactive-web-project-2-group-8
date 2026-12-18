@@ -61,29 +61,37 @@
 </script>
 
 {#snippet workspaceActions(file: { id: string; name: string })}
-	<DropdownMenu.Root>
-		<DropdownMenu.Trigger class={buttonVariants({ variant: 'outline', size: 'sm' })}>
-			Actions
-		</DropdownMenu.Trigger>
-		<DropdownMenu.Content align="end">
-			<DropdownMenu.Item onSelect={() => BlocklyDataConsumer.renameSavedItem(file.id, file.name)}>
-				Rename...
-			</DropdownMenu.Item>
-			<DropdownMenu.Item onSelect={() => goto(resolve('/library/publish/[id]', { id: file.id }))}>
-				Publish...
-			</DropdownMenu.Item>
-			{#if data.publishedWorkspaceIds.includes(file.id)}
-				<DropdownMenu.Item
-					onSelect={() => {
-						unpublishError = '';
-						unpublishTarget = file;
-					}}
-				>
-					Unpublish...
+	{@const published = data.publishedWorkspaceIds.includes(file.id)}
+	<div class="flex shrink-0 flex-col items-end gap-1">
+		{#if published}
+			<span class="rounded bg-secondary px-2 py-0.5 text-xs text-secondary-foreground">
+				Published
+			</span>
+		{/if}
+		<DropdownMenu.Root>
+			<DropdownMenu.Trigger class={buttonVariants({ variant: 'outline', size: 'sm' })}>
+				Actions
+			</DropdownMenu.Trigger>
+			<DropdownMenu.Content align="end">
+				<DropdownMenu.Item onSelect={() => BlocklyDataConsumer.renameSavedItem(file.id, file.name)}>
+					Rename...
 				</DropdownMenu.Item>
-			{/if}
-		</DropdownMenu.Content>
-	</DropdownMenu.Root>
+				<DropdownMenu.Item onSelect={() => goto(resolve('/library/publish/[id]', { id: file.id }))}>
+					Publish...
+				</DropdownMenu.Item>
+				{#if published}
+					<DropdownMenu.Item
+						onSelect={() => {
+							unpublishError = '';
+							unpublishTarget = file;
+						}}
+					>
+						Unpublish...
+					</DropdownMenu.Item>
+				{/if}
+			</DropdownMenu.Content>
+		</DropdownMenu.Root>
+	</div>
 {/snippet}
 
 <RenamePopup consumer={() => BlocklyDataConsumer} onsaved={invalidateAll} />

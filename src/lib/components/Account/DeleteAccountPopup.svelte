@@ -8,29 +8,31 @@
 	let { open = $bindable(false), session } = $props();
 
 	let password = $state('');
+	let deletePublicRegexes = $state(false);
 	let pending = $state(false);
 	let errorMessage = $state('');
 
 	function resetOnClose(isOpen: boolean) {
 		if (!isOpen) {
 			password = '';
+			deletePublicRegexes = false;
 			errorMessage = '';
 		}
 	}
 
 	async function deleteAccount(event: SubmitEvent) {
 		event.preventDefault();
-		if (pending || !password.trim()) return;
+		if (pending || !password) return;
 
 		pending = true;
 		errorMessage = '';
 
 		const fallbackMessage = 'Could not delete your account. Please try again.';
 		try {
-			const response = await fetch('/api/account', {
+			const response = await fetch(resolve('/api/account'), {
 				method: 'DELETE',
 				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ password })
+				body: JSON.stringify({ password, deletePublicRegexes })
 			});
 
 			if (response.ok) {
@@ -86,12 +88,22 @@
 >>>>>>> 7c678a9 (hopefully fixing merge conflicts)
 			<AlertDialog.Description>
 				This permanently deletes your account and your private saved regexes, test strings, and
-				pipelines.
+				pipelines. By default, your published regexes and blocks stay in Explore without a link to
+				your account.
 			</AlertDialog.Description>
 		</AlertDialog.Header>
 <<<<<<< HEAD
 
 		<form class="grid gap-4" onsubmit={deleteAccount}>
+			<label class="flex items-start gap-2 text-sm">
+				<input
+					type="checkbox"
+					class="mt-0.5 size-4 shrink-0 accent-primary"
+					bind:checked={deletePublicRegexes}
+					disabled={pending}
+				/>
+				Also permanently delete my published regexes and blocks from Explore
+			</label>
 			<div class="grid gap-2">
 				<label for="delete-account-password">Password for {$session.data.user.name}</label>
 				<Input
@@ -110,7 +122,7 @@
 
 			<AlertDialog.Footer>
 				<AlertDialog.Cancel type="button" disabled={pending}>Cancel</AlertDialog.Cancel>
-				<Button type="submit" variant="destructive" disabled={pending || !password.trim()}>
+				<Button type="submit" variant="destructive" disabled={pending || !password}>
 					{pending ? 'Deleting...' : 'Delete Account'}
 				</Button>
 			</AlertDialog.Footer>

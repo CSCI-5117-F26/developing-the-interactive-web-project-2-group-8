@@ -1,5 +1,6 @@
-import type { ObjectId } from 'mongodb';
-import { db } from '#lib/mongo.server.ts';
+import { error } from '@sveltejs/kit';
+import type { ClientSession, ObjectId } from 'mongodb';
+import { db, mongo_client } from '#lib/mongo.server.ts';
 
 type PublicRegex = {
 	name: string;
@@ -72,10 +73,41 @@ export async function publishRegex(
 		}
 	);
 
-	await collection.updateOne(
-		{ owner_id: ownerId, workspace_id: workspaceId },
-		{ $set: { ...regex, workspace_data: workspaceData, published_at: new Date() } },
-		{ upsert: true }
+	await mongo_client.withSession((session) =>
+		session.withTransaction(async () => {
+			const owner = await db
+				.collection('user')
+				.updateOne(
+					{ _id: ownerId, 'regex.id': workspaceId },
+					{ $currentDate: { updatedAt: true } },
+					{ session }
+				);
+			if (owner.matchedCount === 0) error(404, 'Saved workspace not found');
+
+			await collection.updateOne(
+				{ owner_id: ownerId, workspace_id: workspaceId },
+				{ $set: { ...regex, workspace_data: workspaceData, published_at: new Date() } },
+				{ upsert: true, session }
+			);
+		})
+	);
+}
+
+export async function removePublicRegexOwnership(
+	ownerId: ObjectId,
+	deletePublicRegexes: boolean,
+	session: ClientSession
+) {
+	const filter = { owner_id: ownerId };
+	if (deletePublicRegexes) {
+		await publicRegexes().deleteMany(filter, { session });
+		return;
+	}
+
+	await publicRegexes().updateMany(
+		filter,
+		{ $unset: { owner_id: '', workspace_id: '' } },
+		{ session }
 	);
 }
 
