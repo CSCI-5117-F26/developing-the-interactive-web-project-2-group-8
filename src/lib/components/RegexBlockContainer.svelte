@@ -50,12 +50,14 @@
 	import { BlocklyDataConsumer } from '#lib/dataTypes/BlocklyDataConsumer.svelte.ts';
 	import { IData, IDataConsumer } from '#lib/dataTypes/IDataConsumer.svelte.ts';
 
+	const copyToastOptions = { position: 'top-center' } as const;
+
 	async function copyRegexText() {
 		try {
 			await navigator.clipboard.writeText(codeOutput);
-			toast.success('Regex copied to clipboard.');
+			toast.success('Regex copied to clipboard.', copyToastOptions);
 		} catch {
-			toast.error('Could not copy the regex to the clipboard.');
+			toast.error('Could not copy the regex to the clipboard.', copyToastOptions);
 		}
 	}
 
@@ -65,7 +67,7 @@
 	async function copyRegexCode() {
 		const language = exportLanguage;
 		if (!workspace) {
-			toast.error('The Blockly workspace is still loading.');
+			toast.error('The Blockly workspace is still loading.', copyToastOptions);
 			return;
 		}
 
@@ -74,16 +76,19 @@
 			const { pattern, flags } = workspaceToRegexParts(workspace);
 			snippet = createRegexSnippet(pattern, flags, language);
 		} catch (error) {
-			toast.error(error instanceof Error ? error.message : `Could not generate ${language}.`);
+			toast.error(
+				error instanceof Error ? error.message : `Could not generate ${language}.`,
+				copyToastOptions
+			);
 			return;
 		}
 
 		try {
 			await navigator.clipboard.writeText(snippet);
 			exportOpen = false;
-			toast.success(`${language} copied to clipboard.`);
+			toast.success(`${language} copied to clipboard.`, copyToastOptions);
 		} catch {
-			toast.error(`Could not copy ${language} to the clipboard.`);
+			toast.error(`Could not copy ${language} to the clipboard.`, copyToastOptions);
 		}
 	}
 
@@ -161,23 +166,6 @@
 	</Group>
 {/snippet}
 
-{#snippet languagePicker(selectClass: string)}
-	<label class="flex min-w-0 flex-col gap-1 text-sm">
-		Export language
-		<select
-			bind:value={exportLanguage}
-			class={['rounded border border-input bg-background px-2', selectClass]}
-		>
-			<option value="JavaScript">JavaScript</option>
-			<optgroup label="Corvus">
-				{#each corvusExportLanguages as language (language)}
-					<option value={language}>{language}</option>
-				{/each}
-			</optgroup>
-		</select>
-	</label>
-{/snippet}
-
 <div class="flex h-full min-w-0 flex-col flex-nowrap p-3">
 	{#if !localOnly}
 		<DynamicTabBar consumer={() => BlocklyDataConsumer} {ContextMenuItems}></DynamicTabBar>
@@ -192,7 +180,12 @@
 	<Sheet.Root bind:open={exportOpen}>
 		<div class="flex shrink-0 items-center gap-2">
 			<ButtonGroup class="min-w-0 flex-1">
-				<Input disabled id="input-button-group" bind:value={codeOutput} class="max-md:h-11" />
+				<Input
+					readonly
+					title="Generated regex"
+					value={codeOutput}
+					class="bg-background font-mono text-foreground max-md:h-11"
+				/>
 				<Button
 					variant="outline"
 					size="icon"
@@ -206,29 +199,50 @@
 			</ButtonGroup>
 			<Sheet.Trigger>
 				{#snippet child({ props })}
-					<Button {...props} variant="outline" class="min-h-11 md:hidden">Export</Button>
+					<Button {...props} variant="outline" class="max-md:min-h-11">Export</Button>
 				{/snippet}
 			</Sheet.Trigger>
 		</div>
 
-		<Sheet.Content side="bottom" showCloseButton={false} class="max-h-dvh overflow-y-auto">
+		<Sheet.Content
+			side="bottom"
+			showCloseButton={false}
+			class="max-h-dvh overflow-y-auto md:mx-auto md:max-w-md md:rounded-t-lg md:border-x"
+		>
 			<Sheet.Header class="pb-0">
 				<Sheet.Title>Export regex</Sheet.Title>
 				<Sheet.Description>Copy a code snippet for the selected language.</Sheet.Description>
 			</Sheet.Header>
 			<div class="grid gap-3 px-4 pb-4">
-				{@render languagePicker('h-11 text-base')}
+				<div class="flex min-w-0 flex-col gap-1 text-sm">
+					<label for="export-language">Export language</label>
+					<select
+						id="export-language"
+						bind:value={exportLanguage}
+						class="h-11 cursor-pointer rounded border border-input bg-background px-2 text-base text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+					>
+						<option value="JavaScript">JavaScript</option>
+						<optgroup label="Corvus">
+							{#each corvusExportLanguages as language (language)}
+								<option value={language}>{language}</option>
+							{/each}
+						</optgroup>
+					</select>
+				</div>
 				<div class="grid grid-cols-2 gap-2">
 					<Sheet.Close>
 						{#snippet child({ props })}
 							<Button {...props} variant="outline" class="min-h-11">Cancel</Button>
 						{/snippet}
 					</Sheet.Close>
-					<Button class="min-h-11" onclick={copyRegexCode}>Copy code</Button>
+					<Button variant="secondary" class="min-h-11 border border-input" onclick={copyRegexCode}
+						>Copy code</Button
+					>
 				</div>
 			</div>
 		</Sheet.Content>
 	</Sheet.Root>
+<<<<<<< HEAD
 
 	<div class="mt-2 hidden flex-wrap items-end gap-2 md:flex">
 		{@render languagePicker('h-8')}
@@ -256,6 +270,8 @@
 		<Button variant="outline" size="sm" onclick={copyRegex}>Copy code</Button>
 >>>>>>> 7c678a9 (hopefully fixing merge conflicts)
 	</div>
+=======
+>>>>>>> 575cb58 (more ui polish for both mobile and desktop)
 </div>
 
 <style>

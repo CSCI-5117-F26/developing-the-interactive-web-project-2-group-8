@@ -139,8 +139,8 @@
 	text-underline-offset: 2px;
 }
 
-:root[data-theme='github-light-colorblind'] #input-button-group:disabled {
-	opacity: 1;
+:root[data-theme] .blocklyToolboxSelected .blocklyToolboxCategoryLabel {
+	color: var(--blockly-block-text, #261f16);
 }
 
 :root[data-theme] .blocklyText {
