@@ -38,8 +38,8 @@
 
 	{#if preview}
 		<p class="text-sm text-muted-foreground">
-			Anyone can see this name and expression in Explore. Publishing this workspace again updates
-			its listing.
+			Anyone can see this name and expression in Explore and open a copy of the saved blocks,
+			including their text and comments. Publishing again updates the listing.
 		</p>
 		<div class="flex min-w-0 flex-col gap-2 rounded-md border p-3">
 			<h2 class="font-semibold wrap-anywhere">{data.workspace.name}</h2>

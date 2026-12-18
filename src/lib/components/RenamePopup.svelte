@@ -5,9 +5,10 @@
 
 	type RenamePopupProps = {
 		consumer: () => IDataConsumer<IData>;
+		onsaved?: () => void | Promise<void>;
 	};
 
-	let { consumer }: RenamePopupProps = $props();
+	let { consumer, onsaved }: RenamePopupProps = $props();
 
 	let draft = $state('');
 
@@ -15,11 +16,11 @@
 		if (consumer().popupState.rename) draft = consumer().popupTarget?.name ?? '';
 	});
 
-	function save() {
+	async function save() {
 		const trimmedName = draft.trim();
 		if (!trimmedName) return;
 
-		consumer().saveRename(trimmedName);
+		if (await consumer().saveRename(trimmedName)) await onsaved?.();
 	}
 
 	function handleOpenChange(isOpen: boolean) {

@@ -1,9 +1,60 @@
 <script lang="ts">
+	import * as Blockly from 'blockly';
+	import { onDestroy } from 'svelte';
+	import { toast } from 'svelte-sonner';
+	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import '#lib/components/blockly/Blocks.ts';
+	import { BlocklyDataConsumer } from '#lib/dataTypes/BlocklyDataConsumer.svelte.ts';
+	import { TestStringDataConsumer } from '#lib/dataTypes/TestStringDataConsumer.svelte.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
+	let openingId = $state<string | null>(null);
+	let disposed = false;
+
+	onDestroy(() => {
+		disposed = true;
+	});
+
+	async function openWorkspace(id: string) {
+		if (openingId) return;
+		openingId = id;
+		let copyId: string | undefined;
+		let inputId: string | undefined;
+
+		try {
+			const response = await fetch(resolve('/api/public-regex/[id]', { id }));
+			if (response.status === 404) {
+				if (!disposed) toast.error('This shared workspace is no longer available.');
+				return;
+			}
+			if (!response.ok) throw new Error('Could not load the shared workspace');
+			const published: { name: string; data: string } = await response.json();
+			if (disposed) return;
+
+			const workspace = new Blockly.Workspace();
+			try {
+				Blockly.serialization.workspaces.load(JSON.parse(published.data), workspace);
+			} finally {
+				workspace.dispose();
+			}
+
+			// create() assigns a fresh ID to the unsaved copy.
+			copyId = BlocklyDataConsumer.create(published.name, published.data).uuid;
+			inputId = TestStringDataConsumer.create().uuid;
+			TestStringDataConsumer.activate(inputId);
+			BlocklyDataConsumer.activate(copyId);
+			await goto(resolve('/match'));
+		} catch {
+			if (copyId) BlocklyDataConsumer.close(copyId);
+			if (inputId) TestStringDataConsumer.close(inputId);
+			if (!disposed) toast.error('Could not open this shared workspace.');
+		} finally {
+			openingId = null;
+		}
+	}
 </script>
 
 <section class="mx-auto flex w-full max-w-2xl flex-col gap-4 p-6">
@@ -33,6 +84,17 @@
 						class="block min-w-0 rounded bg-muted px-2 py-1 text-sm wrap-anywhere whitespace-pre-wrap"
 						>/{regex.pattern}/{regex.flags}</code
 					>
+					{#if regex.hasWorkspace}
+						<Button
+							variant="outline"
+							size="sm"
+							class="self-start"
+							disabled={openingId !== null}
+							onclick={() => openWorkspace(regex.id)}
+						>
+							{openingId === regex.id ? 'Opening...' : 'Open in Match'}
+						</Button>
+					{/if}
 				</li>
 			{/each}
 		</ul>

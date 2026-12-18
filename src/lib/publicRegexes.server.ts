@@ -10,6 +10,7 @@ type PublicRegex = {
 type PublishedRegex = PublicRegex & {
 	owner_id?: ObjectId;
 	workspace_id?: string;
+	workspace_data?: string;
 	published_at?: Date;
 };
 
@@ -17,20 +18,50 @@ const publicRegexes = () => db.collection<PublishedRegex>('public_regexes');
 
 export async function listPublicRegexes(limit: number) {
 	const regexes = await publicRegexes()
-		.find({}, { projection: { _id: 1, name: 1, pattern: 1, flags: 1 } })
+		.find<PublicRegex & { _id: ObjectId; hasWorkspace: boolean }>(
+			{},
+			{
+				projection: {
+					_id: 1,
+					name: 1,
+					pattern: 1,
+					flags: 1,
+					hasWorkspace: { $eq: [{ $type: '$workspace_data' }, 'string'] }
+				}
+			}
+		)
 		.sort({ published_at: -1, _id: -1 })
 		.limit(limit)
 		.toArray();
 
-	return regexes.map(({ _id, name, pattern, flags }) => ({
+	return regexes.map(({ _id, name, pattern, flags, hasWorkspace }) => ({
 		id: _id.toHexString(),
 		name,
 		pattern,
-		flags
+		flags,
+		hasWorkspace
 	}));
 }
 
-export async function publishRegex(ownerId: ObjectId, workspaceId: string, regex: PublicRegex) {
+export async function getPublicWorkspace(id: ObjectId) {
+	const published = await publicRegexes().findOne<Pick<PublishedRegex, 'name' | 'workspace_data'>>(
+		{ _id: id, workspace_data: { $type: 'string' } },
+		{ projection: { _id: 0, name: 1, workspace_data: 1 } }
+	);
+	if (!published || typeof published.workspace_data !== 'string') return null;
+	return { name: published.name, data: published.workspace_data };
+}
+
+export async function listPublishedWorkspaceIds(ownerId: ObjectId) {
+	return publicRegexes().distinct('workspace_id', { owner_id: ownerId });
+}
+
+export async function publishRegex(
+	ownerId: ObjectId,
+	workspaceId: string,
+	regex: PublicRegex,
+	workspaceData: string
+) {
 	const collection = publicRegexes();
 
 	await collection.createIndex(
@@ -43,7 +74,12 @@ export async function publishRegex(ownerId: ObjectId, workspaceId: string, regex
 
 	await collection.updateOne(
 		{ owner_id: ownerId, workspace_id: workspaceId },
-		{ $set: { ...regex, published_at: new Date() } },
+		{ $set: { ...regex, workspace_data: workspaceData, published_at: new Date() } },
 		{ upsert: true }
 	);
+}
+
+export async function unpublishRegex(ownerId: ObjectId, workspaceId: string): Promise<boolean> {
+	const result = await publicRegexes().deleteOne({ owner_id: ownerId, workspace_id: workspaceId });
+	return result.deletedCount === 1;
 }
