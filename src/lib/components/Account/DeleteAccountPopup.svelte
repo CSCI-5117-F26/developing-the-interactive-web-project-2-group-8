@@ -61,19 +61,24 @@
 		</AlertDialog.Header>
 
 		<form class="grid gap-4" onsubmit={deleteAccount}>
-			<label class="flex items-start gap-2 text-sm">
+			<label
+				class="flex min-h-11 cursor-pointer items-start gap-2 rounded-md border border-input bg-background p-3 text-sm"
+			>
 				<input
 					type="checkbox"
-					class="mt-0.5 size-4 shrink-0 accent-primary"
+					class="mt-0.5 size-4 shrink-0 accent-foreground"
 					bind:checked={deletePublicRegexes}
 					disabled={pending}
 				/>
 				Also permanently delete my published regexes and blocks from Explore
 			</label>
-			<div class="grid gap-2">
-				<label for="delete-account-password">Password for {$session.data.user.name}</label>
+			<div class="grid min-w-0 gap-2">
+				<label for="delete-account-password" class="text-sm font-medium wrap-anywhere">
+					Password for {$session.data.user.name}
+				</label>
 				<Input
 					id="delete-account-password"
+					class="max-sm:min-h-11"
 					bind:value={password}
 					autocomplete="current-password"
 					maxlength={200}
@@ -82,13 +87,20 @@
 					disabled={pending}
 				/>
 				{#if errorMessage}
-					<p class="text-sm text-destructive">{errorMessage}</p>
+					<p class="text-sm wrap-anywhere text-destructive">{errorMessage}</p>
 				{/if}
 			</div>
 
 			<AlertDialog.Footer>
-				<AlertDialog.Cancel type="button" disabled={pending}>Cancel</AlertDialog.Cancel>
-				<Button type="submit" variant="destructive" disabled={pending || !password}>
+				<AlertDialog.Cancel type="button" disabled={pending} class="max-sm:min-h-11"
+					>Cancel</AlertDialog.Cancel
+				>
+				<Button
+					type="submit"
+					variant="destructive"
+					disabled={pending || !password}
+					class="max-sm:min-h-11"
+				>
 					{pending ? 'Deleting...' : 'Delete Account'}
 				</Button>
 			</AlertDialog.Footer>
