@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { asset } from '$app/paths';
 	import * as Blockly from 'blockly';
+	import { ChevronDown } from '@lucide/svelte';
 	import { getContext, onMount } from 'svelte';
 	import { BlocklyDataConsumer } from '#lib/dataTypes/BlocklyDataConsumer.svelte.ts';
 	import { IsMobile } from '#lib/hooks/is-mobile.svelte.js';
@@ -186,8 +187,13 @@
 <div class="blockly-editor-container flex h-full min-h-0 flex-col {props.class}">
 	{#if workspaceInstance?.getToolbox()}
 		<div class="shrink-0 pb-1 md:hidden">
-			<Button variant="outline" class="min-h-11" onclick={() => (categoriesOpen = !categoriesOpen)}>
-				{categoriesOpen ? 'Hide categories' : 'Categories'}
+			<Button
+				variant={categoriesOpen ? 'secondary' : 'outline'}
+				class="min-h-11 min-w-36 justify-between"
+				onclick={() => (categoriesOpen = !categoriesOpen)}
+			>
+				{categoriesOpen ? 'Hide categories' : 'Show categories'}
+				<ChevronDown class={categoriesOpen ? 'rotate-180' : ''} />
 			</Button>
 		</div>
 	{/if}

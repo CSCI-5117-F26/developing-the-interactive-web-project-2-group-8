@@ -91,20 +91,23 @@
 </script>
 
 <Sheet.Root bind:open onOpenChange={closeSettings}>
-	<Sheet.Content class="overflow-y-auto data-[side=right]:w-full data-[side=right]:sm:max-w-md">
-		<Sheet.Header>
+	<Sheet.Content
+		class="gap-0 overflow-hidden data-[side=right]:w-full data-[side=right]:sm:max-w-md max-md:[&>[data-slot=sheet-close]]:size-11"
+	>
+		<Sheet.Header class="shrink-0 border-b pr-16">
 			<Sheet.Title>Theme settings</Sheet.Title>
 			<Sheet.Description>Choose a preset or save your own colors in this browser.</Sheet.Description
 			>
 		</Sheet.Header>
 
-		<div class="grid gap-4 px-4 pb-4">
-			<label class="grid gap-1">
-				Theme
+		<div class="grid min-h-0 grid-cols-1 gap-4 overflow-y-auto overscroll-contain p-4">
+			<div class="grid gap-1">
+				<label for="theme-picker">Theme</label>
 				<select
+					id="theme-picker"
 					value={settings.selected}
 					onchange={selectTheme}
-					class="h-9 rounded-md border border-input bg-background px-2 text-foreground"
+					class="h-9 w-full min-w-0 cursor-pointer truncate rounded-md border border-input bg-background px-2 text-foreground focus-visible:ring-2 focus-visible:ring-ring max-md:h-11"
 				>
 					<optgroup label="Presets">
 						{#each themePresets as preset (preset.id)}
@@ -119,7 +122,7 @@
 						</optgroup>
 					{/if}
 				</select>
-			</label>
+			</div>
 			{#if activePreset}
 				<a class="underline" href={activePreset.source} target="_blank" rel="noreferrer">
 					Preset source
@@ -127,11 +130,15 @@
 			{/if}
 
 			<div class="flex flex-wrap gap-2">
-				<Button onclick={() => editTheme()}>Create theme</Button>
+				<Button class="max-md:min-h-11" onclick={() => editTheme()}>Create theme</Button>
 				{#if activeCustom}
 					{@const theme = activeCustom}
-					<Button variant="outline" onclick={() => editTheme(theme)}>Edit theme</Button>
-					<Button variant="destructive" onclick={() => removeTheme(theme)}>Delete theme</Button>
+					<Button variant="outline" class="max-md:min-h-11" onclick={() => editTheme(theme)}
+						>Edit theme</Button
+					>
+					<Button variant="destructive" class="max-md:min-h-11" onclick={() => removeTheme(theme)}
+						>Delete theme</Button
+					>
 				{/if}
 			</div>
 
@@ -143,12 +150,16 @@
 				<form class="grid gap-3 border-t pt-4" onsubmit={saveTheme}>
 					<label class="grid gap-1">
 						Theme name
-						<Input bind:value={draft.name} maxlength={40} required />
+						<Input bind:value={draft.name} maxlength={40} required class="max-md:min-h-11" />
 					</label>
 					{#each colorFields as field (field.key)}
 						<label class="flex items-center justify-between gap-2">
 							{field.label}
-							<input type="color" class="h-8 w-12" bind:value={draft.colors[field.key]} />
+							<input
+								type="color"
+								class="h-8 w-12 shrink-0 cursor-pointer max-md:h-11"
+								bind:value={draft.colors[field.key]}
+							/>
 						</label>
 					{/each}
 					<div
@@ -164,8 +175,10 @@
 						<p class="text-destructive">{error}</p>
 					{/if}
 					<div class="flex flex-wrap gap-2">
-						<Button type="submit">Save theme</Button>
-						<Button variant="outline" onclick={() => (draft = undefined)}>Cancel</Button>
+						<Button type="submit" class="max-md:min-h-11">Save theme</Button>
+						<Button variant="outline" class="max-md:min-h-11" onclick={() => (draft = undefined)}
+							>Cancel</Button
+						>
 					</div>
 				</form>
 			{/if}

@@ -161,7 +161,11 @@
 	<Sidebar.Footer>
 		<Sidebar.Menu>
 			<Sidebar.MenuItem>
-				<Sidebar.MenuButton tooltipContent="Theme settings" onclick={showThemeSettings}>
+				<Sidebar.MenuButton
+					tooltipContent="Theme settings"
+					class="max-md:min-h-11"
+					onclick={showThemeSettings}
+				>
 					<Palette />
 					<span>Theme settings</span>
 				</Sidebar.MenuButton>
@@ -170,7 +174,7 @@
 				{#if $session?.data?.user}
 					<AccountInfo {session} />
 				{:else}
-					<Sidebar.MenuButton onclick={() => goto(resolve('/login'))}>
+					<Sidebar.MenuButton class="max-md:min-h-11" onclick={() => goto(resolve('/login'))}>
 						<User /> Login
 					</Sidebar.MenuButton>
 				{/if}

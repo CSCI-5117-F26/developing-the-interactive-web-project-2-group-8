@@ -57,7 +57,7 @@
 		{ key: 'Shift-Enter', run: insertNewline }
 	];
 	let tokenHighlight = $derived.by(() => {
-		if (!regexInput) {
+		if (!regexInput || regexInput.source === '(?:)') {
 			return {
 				extension: [],
 				error: null
@@ -80,7 +80,8 @@
 
 	let editorTheme: Extension = EditorView.theme({
 		'&': {
-			position: 'relative'
+			position: 'relative',
+			isolation: 'isolate'
 		},
 		'.cm-selectionBackground': {
 			backgroundColor: 'var(--editor-selection)'
@@ -93,6 +94,31 @@
 		},
 		'.cm-cursor, .cm-dropCursor': {
 			borderLeftColor: 'var(--editor-cursor, #d0d0d0)'
+		},
+		'.cm-panels': {
+			backgroundColor: 'var(--card)',
+			color: 'var(--foreground)'
+		},
+		'.cm-panels-top, .cm-panels-bottom': {
+			borderColor: 'var(--border)'
+		},
+		'.cm-panel.cm-search': {
+			padding: '4px 2rem 4px 6px'
+		},
+		'.cm-panel.cm-search .cm-textfield, .cm-panel.cm-search .cm-button': {
+			background: 'var(--background)',
+			border: '1px solid var(--input)',
+			borderRadius: '4px',
+			color: 'inherit',
+			maxWidth: '100%'
+		},
+		'.cm-panel.cm-search button': {
+			cursor: 'pointer'
+		},
+		'.cm-panel.cm-search [name=close]': {
+			color: 'inherit',
+			height: '1.75rem',
+			width: '1.75rem'
 		},
 		'.cm-regex-empty-match': {
 			borderLeft: '2px dotted var(--destructive)',
