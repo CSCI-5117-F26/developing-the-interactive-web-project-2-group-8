@@ -123,6 +123,16 @@ Blockly.Blocks['regex_stub_def'] = {
 			return;
 		}
 
+		// If loading a saved workspace, keep saved id, since definitions refer to it.
+		if (id && !state['createNewModel'] && this.model) {
+			const name = this.model.getName();
+			Blockly.Events.disable();
+			map.delete(this.model.getId());
+			this.model = new BlocklySharedProcedures.ObservableProcedureModel(this.workspace, name, id);
+			map.add(this.model);
+			Blockly.Events.enable();
+		}
+
 		if (this.model && state['name']) {
 			this.model.setName(Blockly.Procedures.findLegalName(state['name'], this));
 		}
@@ -173,10 +183,13 @@ Blockly.Blocks['regex_stub_call'] = {
 
 	onchange(this: RegexProcedureBlock, event: Blockly.Events.Abstract) {
 		const procedureId = this.model?.getId() ?? this.pendingProcedureId;
-		if (procedureId && this.workspace.getProcedureMap().has(procedureId)) {
-			this.model = this.workspace
-				.getProcedureMap()
-				.get(procedureId) as BlocklySharedProcedures.ObservableProcedureModel;
+		const map = this.workspace.getProcedureMap();
+		// Fall back to the stub's unique name..
+		const model =
+			(procedureId ? map.get(procedureId) : undefined) ??
+			map.getProcedures().find((procedure) => procedure.getName() === this.getFieldValue('NAME'));
+		if (model) {
+			this.model = model as BlocklySharedProcedures.ObservableProcedureModel;
 			this.doProcedureUpdate();
 			return;
 		}
@@ -188,7 +201,8 @@ Blockly.Blocks['regex_stub_call'] = {
 				deletedJson?.type === 'regex_stub_def' &&
 				deletedJson.extraState?.procedureId === procedureId
 			) {
-				this.dispose();
+				// Fix stack relationships.
+				this.dispose(true);
 			}
 		}
 	}
