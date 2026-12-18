@@ -1,7 +1,10 @@
 import { error } from '@sveltejs/kit';
 import { APIError } from 'better-auth/api';
+import { ObjectId } from 'mongodb';
 import type { RequestHandler } from './$types';
 import { auth } from '#lib/auth.server.ts';
+import { saveAccountThemes } from '#lib/themeSettings.server.ts';
+import { parseAccountThemeSettings } from '#lib/themes.ts';
 import { readJsonBody, requireText } from '#lib/validation.server.ts';
 
 const MAX_FIELD_LENGTH = 200;
@@ -14,7 +17,18 @@ export const POST: RequestHandler = async ({ request }) => {
 	try {
 		if (body.create === true) {
 			const name = requireText(body.name, 'Username', MAX_FIELD_LENGTH);
-			await auth.api.signUpEmail({ body: { name, email, password } });
+			const account = await auth.api.signUpEmail({ body: { name, email, password } });
+			if (body.themeSettings !== undefined) {
+				const settings = parseAccountThemeSettings(body.themeSettings);
+				if (!settings || !account.token || !ObjectId.isValid(account.user.id)) {
+					return Response.json({ ok: true, themeImported: false });
+				}
+				try {
+					await saveAccountThemes(new ObjectId(account.user.id), null, settings);
+				} catch {
+					return Response.json({ ok: true, themeImported: false });
+				}
+			}
 		} else {
 			await auth.api.signInEmail({ body: { email, password } });
 		}

@@ -25,7 +25,7 @@
 		// https://docs.blockly.com/guides/configure/media/
 		media: asset('blockly-media/sprites.svg').replace(/sprites\.svg$/, ''),
 		grid: {
-			colour: '#55587a',
+			colour: 'var(--blockly-grid, #55587a)',
 			spacing: 15,
 			snap: true,
 			length: 1
@@ -219,11 +219,21 @@
 		}
 	}
 
-	:global(.blocklyMainBackground) {
-		stroke: var(--color-border) !important;
+	.blockly-editor-container :global(.blocklyMainBackground) {
+		stroke: none;
 	}
 
-	:global(.blocklyTreeSeparator) {
-		border-bottom: solid var(--color-border) 1px;
+	.blockly-editor-container :global(.blocklyToolbox[layout='v']) {
+		border-inline-end: 1px solid var(--blockly-toolbox-divider);
+		padding: 4px 6px;
+	}
+
+	.blockly-editor-container :global(.blocklyFlyoutBackground) {
+		stroke: var(--blockly-toolbox-divider);
+		stroke-width: 1px;
+	}
+
+	.blockly-editor-container :global(.blocklyTreeSeparator) {
+		border-bottom: 1px solid var(--editor-divider);
 	}
 </style>

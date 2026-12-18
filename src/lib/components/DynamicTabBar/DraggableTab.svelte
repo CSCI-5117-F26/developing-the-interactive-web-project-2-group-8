@@ -156,8 +156,10 @@
 				data-draggable-tab
 				data-context-menu-open={contextMenuOpen}
 				class={[
-					'flex h-8 w-38 cursor-pointer touch-pan-y items-center gap-2 rounded px-1 transition-colors select-none max-md:h-11 max-md:w-44',
-					active ? 'bg-tab-active ring-1 ring-ring ring-inset' : 'bg-tab'
+					'flex h-8 w-38 cursor-pointer touch-pan-y items-center gap-2 rounded px-1 ring-1 transition-colors select-none ring-inset max-md:h-11 max-md:w-44',
+					active
+						? 'bg-tab-active font-semibold ring-foreground/40'
+						: 'bg-tab ring-(--editor-divider)'
 				]}
 				onclick={() => consumer().activate(item.uuid)}
 				ondblclick={handleDoubleClick}
@@ -169,23 +171,26 @@
 				{@attach sortable.attach}
 			>
 				<span
-					class="pointer-events-none ml-1 size-2 shrink-0 rounded-full bg-blue-500"
+					class={[
+						'pointer-events-none ml-1 size-2 shrink-0 rounded-full bg-foreground',
+						!active && 'invisible'
+					]}
 					aria-hidden="true"
 				></span>
 				<span class="pointer-events-none min-w-0 flex-1 truncate text-left text-xs"
 					>{item.name}</span
 				>
 				<Separator orientation="vertical" class="my-1 " />
-				<ContextMenu.Trigger>
+				<ContextMenu.Trigger class="flex shrink-0 items-center">
 					<button
 						bind:this={menuButton}
 						type="button"
 						aria-label="Open tab options"
-						class="inline-flex size-6 shrink-0 items-center justify-center rounded hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none max-md:size-11"
+						class="inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none max-md:size-11"
 						onpointerdown={(event) => event.stopPropagation()}
 						onclick={openMenuFromButton}
 					>
-						<EllipsisVertical class="size-4" />
+						<EllipsisVertical class="pointer-events-none size-4" />
 					</button>
 				</ContextMenu.Trigger>
 			</div>

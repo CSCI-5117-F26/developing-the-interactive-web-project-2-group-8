@@ -42,6 +42,39 @@ class _BlocklyDataConsumer extends IDataConsumer<BlocklyWorkspaceData, Blockly.W
 		Blockly.serialization.workspaces.load(JSON.parse(data), this._workspace!);
 	}
 
+	override export(uuid: string): void {
+		const item = this.getDataByUUID(uuid);
+		if (!item) {
+			toast.error('Could not find the workspace to export.');
+			return;
+		}
+
+		try {
+			if (uuid === this.activeUUID) this.saveActiveWorkspace();
+			const json = JSON.stringify(JSON.parse(item.data), null, 2) + '\n';
+			const name =
+				item.name
+					.trim()
+					.replace(/[^\p{L}\p{M}\p{N} ._()-]/gu, '_')
+					.slice(0, 120)
+					.replace(/[ .]+$/, '') || 'Workspace';
+
+			const link = document.createElement('a');
+			const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+			try {
+				link.href = url;
+				link.download = `${name}.json`;
+				document.body.append(link);
+				link.click();
+			} finally {
+				link.remove();
+				setTimeout(() => URL.revokeObjectURL(url), 1000);
+			}
+		} catch {
+			toast.error('Could not export this workspace.');
+		}
+	}
+
 	// override isDirty () {
 	//   return this.getDataByUUID( this.activeUUID )?.data != this._workspace?.getValue()
 	// }

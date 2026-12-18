@@ -105,7 +105,9 @@
 
 	function toolStyle(tool: ITool) {
 		if (!toolTheme) return undefined;
-		return `--tool-background: ${toolTheme.blocks[tool.blockStyle]}; --tool-foreground: ${toolTheme.blockText};`;
+		const colors = toolTheme.accents?.colors ?? toolTheme.blocks;
+		const text = toolTheme.accents?.text ?? toolTheme.blockText;
+		return `--tool-background: ${colors[tool.blockStyle]}; --tool-foreground: ${text};`;
 	}
 </script>
 
@@ -143,6 +145,7 @@
 										{...props}
 										onclick={closeMobileMenu}
 										data-themed-tool={toolTheme ? '' : undefined}
+										data-accent-tool={toolTheme?.accents ? '' : undefined}
 										style={toolStyle(tool)}
 									>
 										<Icon class="stroke-inherit" />
@@ -185,18 +188,39 @@
 </Sidebar.Root>
 
 <style>
+	a:not([data-themed-tool]) {
+		color: var(--blockly-block-text, #1a1b26);
+		stroke: currentColor;
+	}
+
+	a:not([data-themed-tool], [data-active]):active {
+		color: white;
+	}
+
 	a[data-themed-tool] {
 		background-color: var(--tool-background);
 		color: var(--tool-foreground);
 		stroke: currentColor;
 	}
 
-	a[data-themed-tool]:hover {
+	a[data-themed-tool][data-active] {
+		--tw-ring-color: var(--tool-foreground);
+	}
+
+	a[data-themed-tool]:not([data-accent-tool]):hover {
 		outline: 2px solid currentColor;
 		outline-offset: -2px;
 	}
 
-	a[data-themed-tool]:active {
+	a[data-themed-tool]:not([data-accent-tool]):active {
 		outline-width: 3px;
+	}
+
+	a[data-accent-tool]:hover {
+		background-color: color-mix(in srgb, var(--tool-background) 87%, var(--tool-hover-tint, white));
+	}
+
+	:global(:root[data-theme-scheme='light']) a[data-accent-tool] {
+		--tool-hover-tint: black;
 	}
 </style>

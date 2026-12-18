@@ -107,10 +107,21 @@
 		},
 		'.cm-panel.cm-search .cm-textfield, .cm-panel.cm-search .cm-button': {
 			background: 'var(--background)',
-			border: '1px solid var(--input)',
+			border: '1px solid var(--editor-control-edge)',
 			borderRadius: '4px',
 			color: 'inherit',
 			maxWidth: '100%'
+		},
+		'.cm-panel.cm-search :is(input, button):focus-visible': {
+			outline: '2px solid var(--ring)',
+			outlineOffset: '1px'
+		},
+		'.cm-searchMatch': {
+			backgroundColor: 'var(--editor-selection)',
+			outline: '1px solid var(--editor-control-edge)'
+		},
+		'.cm-searchMatch-selected': {
+			outlineWidth: '2px'
 		},
 		'.cm-panel.cm-search button': {
 			cursor: 'pointer'
@@ -141,7 +152,7 @@
 </script>
 
 <CodeMirror
-	class="min-h-0 flex-1 rounded-2xl bg-(--code-editor-background) p-2"
+	class="min-h-0 flex-1 bg-(--code-editor-background) p-2"
 	{extensions}
 	{keybindings}
 	tabSize={4}
@@ -207,8 +218,8 @@
 	}
 
 	:global(.cm-status-bar) {
-		background-color: var(--background);
-		border-top: 1px solid var(--border);
+		background-color: var(--card);
+		border-top: 1px solid var(--editor-divider);
 		color: var(--foreground);
 		font-size: 0.75rem;
 		line-height: 1.5rem;

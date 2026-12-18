@@ -51,7 +51,10 @@
 		>
 			<RegexBlockContainer bind:workspace bind:codeOutput {localOnly} />
 		</Resizable.Pane>
-		<Resizable.Handle class="hidden md:flex" withHandle={Boolean(output)} />
+		<Resizable.Handle
+			class="hidden [--border:var(--editor-divider)] hover:bg-foreground/50 md:flex"
+			withHandle
+		/>
 		<Resizable.Pane
 			class={['min-w-0', mobileView !== 'test-text' && 'max-md:hidden']}
 			defaultSize={output ? 30 : 50}
@@ -64,7 +67,10 @@
 			/>
 		</Resizable.Pane>
 		{#if output}
-			<Resizable.Handle class="hidden md:flex" withHandle />
+			<Resizable.Handle
+				class="hidden [--border:var(--editor-divider)] hover:bg-foreground/50 md:flex"
+				withHandle
+			/>
 			<Resizable.Pane
 				class={['min-w-0', mobileView !== 'output' && 'max-md:hidden']}
 				defaultSize={30}

@@ -38,7 +38,9 @@
 	{...restProps}
 >
 	{#if withHandle}
-		<div class="horizontal-resize-grip z-10 flex h-6 w-1 shrink-0 rounded-lg bg-border"></div>
+		<div
+			class="horizontal-resize-grip z-10 flex h-6 w-1 shrink-0 rounded-lg bg-(--editor-control-edge)"
+		></div>
 	{/if}
 	<div class="vertical-collapse-controls z-10 hidden items-center rounded-sm bg-background">
 		{#if collapseBeforePane}

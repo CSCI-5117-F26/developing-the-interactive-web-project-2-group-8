@@ -1,4 +1,5 @@
 import * as Blockly from 'blockly/core';
+import { browser } from '$app/env';
 
 import BlocklyEditor from './BlocklyEditor.svelte';
 // import "./Blocks";
@@ -27,7 +28,7 @@ if (Blockly.ContextMenuRegistry) {
 	// unregisterProcedureBlocks();
 	// Blockly.common.defineBlocks( blocks );
 
-	console.log(BlocklySharedProcedures);
+	if (browser) BlocklySharedProcedures.registerProcedureSerializer();
 
 	Blockly.ContextMenuItems.registerCommentOptions();
 }
