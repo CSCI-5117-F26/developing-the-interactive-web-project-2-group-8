@@ -103,7 +103,7 @@
 	}}
 >
 	{#if unpublishTarget}
-		<AlertDialog.Content class="max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] overflow-y-auto">
+		<AlertDialog.Content>
 			<AlertDialog.Header>
 				<AlertDialog.Title>Unpublish regex?</AlertDialog.Title>
 				<AlertDialog.Description class="wrap-anywhere">

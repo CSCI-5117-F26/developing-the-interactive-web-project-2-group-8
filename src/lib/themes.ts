@@ -263,6 +263,10 @@ function luminance(hex: string): number {
 
 export const minimumTextContrast = 4.5;
 
+export function nativeColorScheme(colors: ThemeColors): 'light' | 'dark' {
+	return luminance(colors.background) < luminance(colors.text) ? 'dark' : 'light';
+}
+
 export function paletteContrast(colors: ThemeColors): number {
 	const text = luminance(colors.text);
 	return Math.min(

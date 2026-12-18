@@ -11,6 +11,7 @@
 	import ThemeSettingsPanel from '#lib/components/ThemeSettings.svelte';
 	import {
 		loadThemeSettings,
+		nativeColorScheme,
 		selectedTheme,
 		themeStorageKey,
 		themeContext,
@@ -29,6 +30,7 @@
 		const { id, colors, chrome, blockText } = activeTheme;
 		const root = document.documentElement;
 		root.dataset.theme = id;
+		root.style.colorScheme = nativeColorScheme(colors);
 		root.style.setProperty('--blockly-block-text', blockText);
 		for (const [key, value] of Object.entries(colors)) {
 			root.style.setProperty('--theme-' + key, value);

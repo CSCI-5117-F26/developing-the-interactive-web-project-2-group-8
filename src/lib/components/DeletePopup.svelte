@@ -31,7 +31,7 @@
 </script>
 
 <AlertDialog.Root open={consumer().popupState.delete} onOpenChange={handleOpenChange}>
-	<AlertDialog.Content class="max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] overflow-y-auto">
+	<AlertDialog.Content>
 		<AlertDialog.Header>
 			<AlertDialog.Title class="wrap-anywhere">Delete "{name}"?</AlertDialog.Title>
 			<AlertDialog.Description>
