@@ -122,6 +122,10 @@ export class IDataConsumer<T extends IData, U = any> {
 	//Type of item represented by consumer.
 	protected itemType?: ItemType;
 
+	get type(): ItemType | undefined {
+		return this.itemType;
+	}
+
 	protected _workspace: U | null = null;
 
 	set workspace(v: U) {
@@ -323,8 +327,8 @@ export class IDataConsumer<T extends IData, U = any> {
 		}
 	}
 
-	// Save onto the server: update the saved item, or create it on first save.
-	async save(uuid: string): Promise<boolean> {
+	// Save onto the server: update the saved item, or create it on first save (in folderId, root by default).
+	async save(uuid: string, folderId: string | null = null): Promise<boolean> {
 		const item = this.getDataByUUID(uuid);
 		if (!item) return false;
 		if (uuid === this.activeUUID) this.saveActiveWorkspace();
@@ -335,7 +339,11 @@ export class IDataConsumer<T extends IData, U = any> {
 			} catch (e) {
 				// `saved` can be false just because of local edits, so a 404 (not the flag) decides POST.
 				if (!isNotFound(e)) throw e;
-				await apiRequest('POST', '/api/create', { type: this.itemType, ...item.toJSON() });
+				await apiRequest('POST', '/api/create', {
+					type: this.itemType,
+					folder_id: folderId,
+					...item.toJSON()
+				});
 			}
 		} catch (e) {
 			reportError('save', e);
@@ -356,8 +364,8 @@ export class IDataConsumer<T extends IData, U = any> {
 		return `${this.popupTarget?.name ?? ''} (copy)`;
 	}
 
-	// Called by SaveAsPopup with the chosen name.
-	async confirmSaveAs(name: string): Promise<T | null> {
+	// Called by SaveAsPopup with the chosen name and library folder.
+	async confirmSaveAs(name: string, folderId: string | null = null): Promise<T | null> {
 		const item = this.takePopupTarget();
 		const newName = name.trim().slice(0, 120);
 		if (!item || !newName) return null;
@@ -366,7 +374,11 @@ export class IDataConsumer<T extends IData, U = any> {
 
 		const copy = this.create(newName, item.data);
 		try {
-			await apiRequest('POST', '/api/create', { type: this.itemType, ...copy.toJSON() });
+			await apiRequest('POST', '/api/create', {
+				type: this.itemType,
+				folder_id: folderId,
+				...copy.toJSON()
+			});
 		} catch (e) {
 			this.close(copy.uuid);
 			reportError('save a copy', e);

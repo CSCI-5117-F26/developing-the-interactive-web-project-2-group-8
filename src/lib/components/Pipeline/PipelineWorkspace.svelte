@@ -14,14 +14,15 @@
 	import { PipelineDataConsumer } from '#lib/dataTypes/PipelineDataConsumer.svelte.ts';
 	import type { RegexResolver } from '#lib/dataTypes/RegexResolver.svelte.ts';
 	import { DEFAULT_TARGET, type PipelineStep, type StepMode } from '#lib/pipeline.ts';
-	import type { ItemSummary } from '#lib/userItems.server.ts';
+	import { createFolder, type FolderSummary, type LibraryItem } from '#lib/libraryFolders.ts';
 	import ModePicker from './ModePicker.svelte';
 	import PipelineStepCard from './PipelineStepCard.svelte';
 
+	type SavedLibrary = { files: LibraryItem[]; folders: FolderSummary[] };
 	type PipelineWorkspaceProps = {
 		regexes: RegexResolver;
-		savedRegexes: ItemSummary[];
-		savedPipelines: ItemSummary[];
+		savedRegexes: SavedLibrary;
+		savedPipelines: SavedLibrary;
 		selectedId: string | null;
 	};
 	let {
@@ -77,6 +78,12 @@
 
 	// Names and items may have changed since the page loaded.
 	const refreshLibrary = () => invalidate('app:pipeline-library');
+
+	// Errors propagate to Library, which shows them under the folder name.
+	async function addFolder(type: 'regex' | 'pipeline', name: string, parentId: string | null) {
+		await createFolder(type, name, parentId);
+		await refreshLibrary();
+	}
 
 	function openLoadPopup() {
 		loadOpen = true;
@@ -177,7 +184,9 @@
 <LibraryPopup
 	bind:open={loadOpen}
 	title="Load a pipeline"
-	files={savedPipelines}
+	files={savedPipelines.files}
+	folders={savedPipelines.folders}
+	oncreatefolder={(name, parentId) => addFolder('pipeline', name, parentId)}
 	emptyMessage="No saved pipelines yet. Save one and it will show up here."
 	onopen={loadPipeline}
 />
@@ -185,7 +194,9 @@
 <LibraryPopup
 	bind:open={addOpen}
 	title="Add a regex"
-	files={savedRegexes}
+	files={savedRegexes.files}
+	folders={savedRegexes.folders}
+	oncreatefolder={(name, parentId) => addFolder('regex', name, parentId)}
 	selected_id={addRegexId}
 	emptyMessage="No saved regexes yet. Save one from the Match page and it will show up here."
 	onopen={(regexId) => (addRegexId = regexId)}
