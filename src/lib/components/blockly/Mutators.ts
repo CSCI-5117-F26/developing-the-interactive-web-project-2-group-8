@@ -21,7 +21,7 @@ export const IS_DIVISIBLEBY_MUTATOR_MIXIN = {
 	 * @returns XML storage element.
 	 */
 	mutationToDom: function (this: QuantifierBlock): Element {
-		console.log('AAA');
+		//console.log('AAA');
 		const container = Blockly.utils.xml.createElement('mutation');
 		const divisorInput = this.getFieldValue('PROPERTY') === 'DIVISIBLE_BY';
 		container.setAttribute('divisor_input', String(divisorInput));
@@ -34,7 +34,7 @@ export const IS_DIVISIBLEBY_MUTATOR_MIXIN = {
 	 * @param xmlElement XML storage element.
 	 */
 	domToMutation: function (this: QuantifierBlock, xmlElement: Element) {
-		console.log('BBB');
+		//console.log('BBB');
 
 		const divisorInput = xmlElement.getAttribute('divisor_input') === 'true';
 		this.updateShape_(divisorInput);
@@ -52,7 +52,7 @@ export const IS_DIVISIBLEBY_MUTATOR_MIXIN = {
 	 */
 	updateShape_: function (this: QuantifierBlock, divisorInput: boolean) {
 		// Add or remove a Value Input.
-		console.log('CCC');
+		//console.log('CCC');
 
 		const inputExists = this.getInput('DIVISOR');
 		if (divisorInput) {
