@@ -24,6 +24,7 @@
 	let defaultOptions = {
 		// https://docs.blockly.com/guides/configure/media/
 		media: asset('blockly-media/sprites.svg').replace(/sprites\.svg$/, ''),
+		modalInputs: false,
 		grid: {
 			colour: 'var(--blockly-grid, #55587a)',
 			spacing: 15,
