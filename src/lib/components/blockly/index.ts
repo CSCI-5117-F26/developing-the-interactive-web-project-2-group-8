@@ -12,6 +12,8 @@ import { registerWrapBlock } from './plugins/WrapBlockContextMenu';
 import * as BlockDynamicConnection from '@blockly/block-dynamic-connection';
 import { registerMakeCharacterAtom } from './plugins/MakeCharacterAtom';
 
+import { BlocklyRegexRenderer } from "./plugins/CustomRenderer";
+
 // import '@blockly/continuous-toolbox';
 // import { ContinuousFlyout, ContinuousMetrics, ContinuousToolbox, registerContinuousToolbox } from '@blockly/continuous-toolbox';
 // console.log( ContinuousMetrics )
@@ -27,6 +29,11 @@ if (Blockly.ContextMenuRegistry) {
 	// Blockly.common.defineBlocks( blocks );
 
 	Blockly.ContextMenuItems.registerCommentOptions();
+
+
+  if ( !Blockly.registry.hasItem( Blockly.registry.Type.RENDERER, 'regex_renderer' ) ) {
+    Blockly.blockRendering.register( 'regex_renderer', BlocklyRegexRenderer );
+  }
 }
 
 export function GetPlugins() {
@@ -35,7 +42,8 @@ export function GetPlugins() {
 			// Replace with a custom connection previewer, or remove to decorate
 			// the default one.
 			Blockly.InsertionMarkerPreviewer
-		)
+		),
+    renderer: "regex_renderer",
 		// ...FlagConnectionChecker,
 		// flyoutsVerticalToolbox: 'ContinuousFlyout',
 		// metricsManager: 'ContinuousMetrics',
