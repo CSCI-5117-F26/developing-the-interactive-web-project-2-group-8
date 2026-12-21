@@ -20,14 +20,24 @@ export function parseRegexCode(code: string): RegExp {
 	}
 }
 
+const TEMPLATE_ESCAPES: Record<string, string> = { n: '\n', t: '\t', r: '\r', '\\': '\\' };
+
+// Template box = single-line input, so let users type \n, \t, \r and \\.
+// Any other backslash is kept as written.
+export function decodeTemplateEscapes(template: string): string {
+	return template.replace(/\\([ntr\\])/g, (_, char: string) => TEMPLATE_ESCAPES[char]);
+}
+
 // Replace every match (or only the first, without the g flag) with the replacement string.
 export function substituteMatches(regex: RegExp, input: string, replacement: string): string {
+	replacement = decodeTemplateEscapes(replacement);
 	if (regex.global) return input.replaceAll(regex, replacement);
 	return input.replace(regex, replacement);
 }
 
 // Keep only the matches, each written out using the template ($&, $1, $<name>, ...).
 export function extractMatches(regex: RegExp, input: string, template: string): string {
+	template = decodeTemplateEscapes(template);
 	const matches = regex.global
 		? [...input.matchAll(regex)]
 		: [input.match(regex)].filter((match): match is RegExpMatchArray => match !== null);
