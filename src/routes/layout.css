@@ -179,9 +179,26 @@
 	fill: var(--blockly-block-text, #261f16);
 }
 
-:root[data-theme] .blocklyHtmlInput:not(.blocklyInvalidInput) {
+:root[data-theme] .blocklyHtmlInput {
 	background-color: var(--background);
 	color: var(--foreground);
+	caret-color: var(--editor-cursor, var(--foreground));
+	box-shadow: inset 0 0 0 1px var(--input);
+	padding-inline: 0.2em;
+}
+
+:root[data-theme] .blocklyHtmlInput:focus {
+	box-shadow: inset 0 0 0 1px var(--ring);
+}
+
+:root[data-theme] .blocklyHtmlInput::selection {
+	background-color: var(--editor-selection);
+	color: var(--foreground);
+}
+
+:root[data-theme] .blocklyHtmlInput.blocklyInvalidInput {
+	background-color: color-mix(in srgb, var(--destructive) 12%, var(--background));
+	box-shadow: inset 0 0 0 1px var(--destructive);
 }
 
 :root[data-theme] .blocklySelected > .blocklyPath {
@@ -189,26 +206,58 @@
 	stroke-width: 3px;
 }
 
-:root[data-theme] .blocklyContextMenu {
+:root[data-theme] :is(.blocklyContextMenu, .blocklyDropDownDiv:has(.blocklyDropdownMenu)) {
 	background-color: var(--popover);
 	border-color: var(--editor-divider);
 	color: var(--popover-foreground);
 }
 
-:root[data-theme] .blocklyContextMenu .blocklyMenuItem,
-:root[data-theme] .blocklyContextMenu .blocklyMenuItemContent {
+:root[data-theme] .blocklyDropDownDiv:has(.blocklyDropdownMenu) {
+	border-radius: var(--radius);
+}
+
+:root[data-theme] .blocklyDropdownMenu {
+	border: 0;
+}
+
+:root[data-theme] .blocklyDropdownMenu .blocklyMenuItem {
+	border-radius: calc(var(--radius) / 2);
+}
+
+:root[data-theme]
+	:is(.blocklyContextMenu, .blocklyDropdownMenu)
+	:is(.blocklyMenuItem, .blocklyMenuItemContent) {
 	color: inherit;
 }
 
-:root[data-theme] .blocklyContextMenu .blocklyMenuItemHighlight {
+:root[data-theme] :is(.blocklyContextMenu, .blocklyDropdownMenu) .blocklyMenuItemHighlight {
 	background-color: var(--accent);
 	color: var(--accent-foreground);
 	outline: 1px solid var(--editor-control-edge);
 	outline-offset: -1px;
 }
 
-:root[data-theme] .blocklyContextMenu .blocklyMenuItemDisabled {
+:root[data-theme] :is(.blocklyContextMenu, .blocklyDropdownMenu) .blocklyMenuItemDisabled {
 	opacity: 0.65;
+}
+
+:root[data-theme] .blocklyDropdownMenu .blocklyMenuItemSelected .blocklyMenuItemCheckbox {
+	display: grid;
+	place-items: center;
+	background: none;
+}
+
+:root[data-theme] .blocklyDropdownMenu .blocklyMenuItemSelected .blocklyMenuItemCheckbox::after {
+	content: '';
+	width: 0.32rem;
+	height: 0.56rem;
+	border: solid currentColor;
+	border-width: 0 2px 2px 0;
+	transform: rotate(45deg);
+}
+
+:root[data-theme] .blocklyMutatorBackground {
+	stroke: var(--editor-divider);
 }
 
 :root[data-theme] .blocklyContextMenu .blocklyShortcut {
