@@ -20,15 +20,19 @@ CSCI 5117, Fall 2026, [assignment description](https://canvas.umn.edu/courses/57
 **Describe the most challenging features you implemented
 (one sentence per bullet, maximum 4 bullets):**
 
-- ...
+- Our **Blockly Editor** for RegEx allows drag and drop and complex expression nesting, accompanied with tab-structured workspaces for regexes, test strings, and previews.
+- **Synchronous highlighting in text preview panes**, actively showing results of regexes changes alongside line and column pointers.
+- **Pipelines** executesstructured workflows with existing regexes loaded from a user's library, allowing for complex text processing. 
+- **Dynamic Themes** allow personalizable color schemes and accessibility support for colorblind users, syncing across devices. 
 
 Which (if any) device integration(s) does your app support?
 
-- ...
+- Install prompt to home screen!
 
 Which (if any) progressive web app feature(s) does your app support?
 
-- ...
+- Install to home screen!
+- Offline mode service workers!
 
 ## Mockup images
 
@@ -38,7 +42,9 @@ Which (if any) progressive web app feature(s) does your app support?
 
 **Is there anything special we need to know in order to effectively test your app? (optional):**
 
-- ...
+- Many dependencies, so initial load time takes a bit. This does not persist past initial optimization. After that it runs extremely smooth!!! Recommended to run ```npm run build``` and ```npm run preview``` to avoid waiting on optimization at load time. That or use the vercel deploy once it's been spun up.
+- For offline mode to work, you need connection to load the page at least once so the service workers can cache.
+- We recognize that the requirements for the project deny access to non-logged-in users to core functionalities. We have covered this technical requirement for any personal data. We felt that it was core to our app behavior to expose basic exploration with the app features to non-logged-in users. Please note that we do still have proper log-in restrictions.
 
 ## Screenshots of Site (complete)
 
@@ -52,14 +58,26 @@ along with a very brief caption:**
 **Document integrations with 3rd Party code or services here.
 Please do not document required libraries (e.g., VUE, Firebase, vuefire).**
 
-- Library or service name: description of use
-- ...
+- Tailwind CSS: Used for massive CSS styling.
+- ShadCN-Svelte: Used for reusable component based frameworks in order to standardize and simplify frontend creation.
+- PaneForge: Used for handling our resizable panes (ShadCN dependency).
+- Mongo-Adapter: Svelte connector for Mongo-DB.
+- **Blockly**: Massive usage as a drag and drop block editor for workspaces.
+- **CodeMirror**: Rich Text Editor for active highlighting of regex matches.
+- **DnD-Kit**: Drag-n-Drop interface support.
+- Lucide Svelte: Icons and formatting options.
+- **Corvus**: Library used for exporting RegEx into different RegEx languages.
 
 **If there's anything else you would like to disclose about how your project
 relied on external code, expertise, or anything else, please disclose that
 here:**
 
-...
+- We used AI as a guidance tool, not as an implementor:
+  - Particularly difficult merge conflicts were prompted for avenues of reoslution.
+  - Drawing lines for pipelines and general drag-and-drop (not implemented, but prompted for strategy on how to draw/access breakpoints).
+  - Asked to help review color schems and hex codes for the colorblind team members.
+  - Asked for help on how components could send data between parents and children.
+  - Asked for help on determining how minified JS worked on Regex101's coding editor for inspiration.
 
 # sv
 
