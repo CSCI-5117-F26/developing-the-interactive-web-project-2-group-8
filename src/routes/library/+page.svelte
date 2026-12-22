@@ -13,8 +13,9 @@
 	import Library from '#lib/components/Library/Library.svelte';
 	import DeletePopup from '#lib/components/DeletePopup.svelte';
 	import RenamePopup from '#lib/components/RenamePopup.svelte';
-	import { createFolder } from '#lib/libraryFolders.ts';
+	import { createFolder, deleteFolder } from '#lib/libraryFolders.ts';
 	import type { PageProps } from './$types';
+	import RenameFolder from '#lib/components/Library/RenameFolder.svelte';
 
 	let { data }: PageProps = $props();
 
@@ -35,6 +36,39 @@
 	async function addFolder(type: ItemType, name: string, parentId: string | null) {
 		await createFolder(type, name, parentId);
 		await invalidateAll();
+	}
+
+	async function removeFolder(type: ItemType, folderId: string) {
+		await deleteFolder(type, folderId);
+		await invalidateAll();
+	}
+
+	let folder_rename_open = $state(false);
+	let folder_rename_id = $state('');
+	let folder_rename_type = $state('');
+	let folder_rename_parent_id = $state<string | null>(null);
+
+	function openFolderRename(id : string, type: ItemType, parentId: string | null) {
+		folder_rename_open = true;
+		folder_rename_id = id;
+		folder_rename_type = type;
+		folder_rename_parent_id = parentId
+    }
+
+	function renameTestString(id: string, name: string) {
+		TestStringDataConsumer.renameSavedItem(id, name)
+	}
+
+	function deleteTestString(id: string, name: string) {
+		TestStringDataConsumer.deleteSavedItem(id, name)
+	}
+
+	function renamePipeline(id: string, name: string) {
+		TestStringDataConsumer.renameSavedItem(id, name)
+	}
+
+	function deletePipeline(id: string, name: string) {
+		TestStringDataConsumer.deleteSavedItem(id, name)
 	}
 
 	async function openPipeline(id: string) {
@@ -114,12 +148,27 @@
 {/snippet}
 
 <RenamePopup consumer={() => BlocklyDataConsumer} onsaved={invalidateAll} />
+<RenamePopup consumer={() => TestStringDataConsumer} onsaved={invalidateAll} />
+<RenamePopup consumer={() => PipelineDataConsumer} onsaved={invalidateAll} />
 <DeletePopup
 	consumer={() => BlocklyDataConsumer}
 	ondeleted={invalidateAll}
 	description={data.publishedWorkspaceIds.includes(BlocklyDataConsumer.popupTarget?.uuid ?? '')
 		? 'The public copy stays in Explore. You can remove it from Published listings.'
 		: undefined}
+/>
+<DeletePopup
+	consumer={() => TestStringDataConsumer}
+	ondeleted={invalidateAll}
+/>
+<DeletePopup
+	consumer={() => PipelineDataConsumer}
+	ondeleted={invalidateAll}
+/>
+<RenameFolder bind:open={folder_rename_open}
+	bind:folderId={folder_rename_id}
+	bind:type={folder_rename_type}
+	bind:parentId={folder_rename_parent_id}
 />
 
 <AlertDialog.Root
@@ -177,13 +226,15 @@
 			<Tabs.Trigger value="pipeline">Pipelines</Tabs.Trigger>
 		</Tabs.List>
 		<Tabs.Content value="regex" class="space-y-3">
-			<h1 class="text-xl font-semibold">Saved Regexes</h1>
+			<!-- <h1 class="text-xl font-semibold">Saved Regexes</h1> -->
 
 			<Library
 				files={data.regexes.files}
 				folders={data.regexes.folders}
 				bind:folder_id={folderIds.regex}
 				oncreatefolder={(name, parentId) => addFolder('regex', name, parentId)}
+				ondeletefolder={(folderId) => removeFolder('regex', folderId)}
+				onrenamefolder={(folderId, parentId) => openFolderRename(folderId, "regex", parentId )}
 				selected_id={null}
 				onopen={openRegex}
 				actions={workspaceActions}
@@ -207,27 +258,35 @@
 			{/if}
 		</Tabs.Content>
 		<Tabs.Content value="test_string" class="space-y-3">
-			<h1 class="text-xl font-semibold">Saved Test Strings</h1>
+			<!-- <h1 class="text-xl font-semibold">Saved Test Strings</h1> -->
 
 			<Library
 				files={data.test_strings.files}
 				folders={data.test_strings.folders}
 				bind:folder_id={folderIds.test_string}
 				oncreatefolder={(name, parentId) => addFolder('test_string', name, parentId)}
+				ondeletefolder={(folderId) => removeFolder('test_string', folderId)}
+				onrenamefolder={(folderId, parentId) => openFolderRename(folderId, "test_string", parentId )}
 				selected_id={null}
 				onopen={openTestString}
+				onrenamefile={(id, name) => renameTestString(id, name)}
+				ondeletefile={(id, name) => deleteTestString(id, name)}
 			/>
 		</Tabs.Content>
 		<Tabs.Content value="pipeline" class="space-y-3">
-			<h1 class="text-xl font-semibold">Saved Pipelines</h1>
+			<!-- <h1 class="text-xl font-semibold">Saved Pipelines</h1> -->
 
 			<Library
 				files={data.pipelines.files}
 				folders={data.pipelines.folders}
 				bind:folder_id={folderIds.pipeline}
 				oncreatefolder={(name, parentId) => addFolder('pipeline', name, parentId)}
+				ondeletefolder={(folderId) => removeFolder('pipeline', folderId)}
+				onrenamefolder={(folderId, parentId) => openFolderRename(folderId, 'pipeline', parentId )}
 				selected_id={null}
 				onopen={openPipeline}
+				onrenamefile={(id, name) => renamePipeline(id, name)}
+				ondeletefile={(id, name) => deletePipeline(id, name)}
 			/>
 		</Tabs.Content>
 	</Tabs.Root>
