@@ -51,7 +51,42 @@ Which (if any) progressive web app feature(s) does your app support?
 **[Add a screenshot of each key page](https://stackoverflow.com/questions/10189356/how-to-add-screenshot-to-readmes-in-github-repository)
 along with a very brief caption:**
 
-![](https://media.giphy.com/media/o0vwzuFwCGAFO/giphy.gif)
+**Login**: A user can access Match, Substitution, or Extraction without logging in, but saving is locked behind login. Here you can create an account or login.
+
+![Login Page](screenshots/Login.png)
+
+**Match**: A user can create a Blockly version of a RegEx and load an input string. Both of these can be saved, renamed, or deleted.
+
+![Match Page](screenshots/Match.png)
+
+**Substitution**: Like match, but Subsitution also replaces all matches with specifically entered text.
+
+![Substitution Page](screenshots/Substitution.png)
+
+**Extraction**: Like match, but Extraction also allows entry of a tempalte to select and format all matches.
+
+![Extraction Page](screenshots/Extraction.png)
+
+**Pipelines**: Add multiple RegEx in a linear workflow, allowing for drag-and-dropping the RegEx to order. Clicking opens up settings in order to swap between Substitution/Extraction and specification of required strings. This also allowsfor saving and renaming and shows pipeline input and output.
+
+![Pipelines Page](screenshots/Pipelines.png)
+
+**Community**: Shows all RegEx that users have deemed suitable to publish to the public.
+
+![Community Page](screenshots/Community.png)
+
+**My Library**: User data supporting created RegEx data, saved input strings, and saved pipelines. It supports Folder structure and searching.
+
+![My Library Page](screenshots/MyLibrary.png)
+
+**Themes**: Supports dynamic color themes for accessibility and syncs across devices.
+
+![Themes Page](screenshots/Themes.png)
+
+**Account**: Simple account features including changing usernames, logging out, and account deletion.
+
+![Account Page](screenshots/Account.png)
+
 
 ## External Dependencies
 
