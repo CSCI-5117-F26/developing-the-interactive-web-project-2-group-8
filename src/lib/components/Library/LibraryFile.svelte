@@ -1,7 +1,9 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Button, buttonVariants } from '#lib/components/ui/button/index.ts';
 	import { FileText, Eye } from '@lucide/svelte';
+    import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.ts';
+    import { Ellipsis, PenLine, Trash } from '@lucide/svelte';
 
 	let {
 		file,
@@ -9,7 +11,9 @@
 		onpreview,
 		publishHref,
 		children,
-		onopen
+		onopen,
+        onrename,
+        ondelete
 	}: {
 		file: { id: string; name: string; updated_at: Date | null };
 		selected?: boolean;
@@ -17,6 +21,8 @@
 		publishHref?: string;
 		children?: Snippet;
 		onopen: () => void;
+        onrename?: () => void;
+        ondelete?: () => void;
 	} = $props();
 </script>
 
@@ -58,5 +64,27 @@
 	{#if publishHref}
 		<Button href={publishHref} variant="outline" size="sm">Publish...</Button>
 	{/if}
+    {#if (onrename || ondelete) }
+        <DropdownMenu.Root>
+			<DropdownMenu.Trigger
+				class={buttonVariants({ variant: 'outline', size: 'sm', class: 'max-sm:min-h-11' })}
+			>
+				<Ellipsis/>
+			</DropdownMenu.Trigger>
+			<DropdownMenu.Content align="end">
+				<DropdownMenu.Item onSelect={onrename}>
+                    <PenLine/>
+                    Rename
+				</DropdownMenu.Item>
+				<DropdownMenu.Separator />
+				<DropdownMenu.Item
+					variant="destructive"
+					onSelect={ondelete}
+				>
+					<Trash/> Delete
+				</DropdownMenu.Item>
+			</DropdownMenu.Content>
+		</DropdownMenu.Root>
+    {/if}
 	{@render children?.()}
 </li>

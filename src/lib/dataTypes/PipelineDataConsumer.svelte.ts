@@ -75,16 +75,19 @@ class _PipelineDataConsumer extends IDataConsumer<PipelineData, true> {
 		return item && !item.persisted ? item.name : super.suggestedSaveAsName();
 	}
 
-	override async confirmSaveAs(name: string): Promise<PipelineData | null> {
+	override async confirmSaveAs(
+		name: string,
+		folderId: string | null = null
+	): Promise<PipelineData | null> {
 		const item = this.popupTarget ? this.getDataByUUID(this.popupTarget.uuid) : undefined;
-		if (!item || item.persisted) return super.confirmSaveAs(name);
+		if (!item || item.persisted) return super.confirmSaveAs(name, folderId);
 
 		// Never saved => save pipeline itself instead of copy.
 		const newName = name.trim().slice(0, 120);
 		this.closeAllPopups();
 		if (!newName) return null;
 		item.name = newName;
-		return (await super.save(item.uuid)) ? item : null;
+		return (await super.save(item.uuid, folderId)) ? item : null;
 	}
 }
 
