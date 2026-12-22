@@ -142,12 +142,11 @@ export async function listFolders(userId: ObjectId, type: ItemType): Promise<Fol
 
 //Folders and items of one type together.
 export async function listLibrary(userId: ObjectId, type: ItemType) {
-	
 	const [files, folders] = await Promise.all([listItems(userId, type), listFolders(userId, type)]);
 	return { files, folders };
 }
 
-export function findChildFolders(folderId:string, folders: Folder[]) : Set<string> {
+export function findChildFolders(folderId: string, folders: Folder[]): Set<string> {
 	const child_set = new Set([folderId]);
 
 	let new_folder = true;
@@ -157,11 +156,11 @@ export function findChildFolders(folderId:string, folders: Folder[]) : Set<strin
 		for (const folder of folders) {
 			if (folder.parent_id && child_set.has(folder.parent_id) && !child_set.has(folder.id)) {
 				new_folder = true;
-				child_set.add(folder.id)
+				child_set.add(folder.id);
 			}
 		}
 	}
-	return child_set
+	return child_set;
 }
 
 export async function deleteFolder(userId: ObjectId, type: ItemType, folderId: string) {
@@ -170,19 +169,19 @@ export async function deleteFolder(userId: ObjectId, type: ItemType, folderId: s
 
 	const folder_db = FOLDER_FIELDS[type];
 
-	const response = await users().findOne({_id: userId}, { projection: { [folder_db] : 1}} );
-	
-	const folders: { id: string; name: string; parent_id: string | null ; created_at: Date}[] = response?.[folder_db] ?? [];
+	const response = await users().findOne({ _id: userId }, { projection: { [folder_db]: 1 } });
 
+	const folders: { id: string; name: string; parent_id: string | null; created_at: Date }[] =
+		response?.[folder_db] ?? [];
 
-	const id_delete_set = findChildFolders(folderId, folders)
+	const id_delete_set = findChildFolders(folderId, folders);
 
-	const ids = [...id_delete_set]
+	const ids = [...id_delete_set];
 
-	const result = await users().updateOne({ _id: userId}, {
+	const result = await users().updateOne({ _id: userId }, {
 		$pull: {
-			[field]: { folder_id: { $in: ids}},
-			[folder_db] : { id: { $in: ids}}
+			[field]: { folder_id: { $in: ids } },
+			[folder_db]: { id: { $in: ids } }
 		}
 	} as never);
 
@@ -190,18 +189,18 @@ export async function deleteFolder(userId: ObjectId, type: ItemType, folderId: s
 }
 
 export async function renameFolder(
-	userId: ObjectId, 
-	type: ItemType, 
-	folderId: string, 
+	userId: ObjectId,
+	type: ItemType,
+	folderId: string,
 	name: string,
-	parentId: string | null,
-	) : Promise<{rename: string}> {
-		// console.log("renaming")
+	parentId: string | null
+): Promise<{ rename: string }> {
+	// console.log("renaming")
 	const field = FOLDER_FIELDS[type];
-	const name_field = `${field}.$[item].name`
+	const name_field = `${field}.$[item].name`;
 	await requireFolder(userId, type, folderId);
 
-	const rename = requireText(name, 'name', MAX_LENGTH)
+	const rename = requireText(name, 'name', MAX_LENGTH);
 	const result = await users().updateOne(
 		{
 			_id: userId,
@@ -215,12 +214,11 @@ export async function renameFolder(
 			}
 		},
 		{ $set: { [name_field]: rename } },
-		{ arrayFilters: [{ "item.id" : folderId}]}
+		{ arrayFilters: [{ 'item.id': folderId }] }
 	);
 	if (result.matchedCount === 0) error(409, `A folder named "${rename}" already exists here`);
 
-	
-	return { rename: rename}
+	return { rename: rename };
 }
 
 //404s unless folderId is null (root) or one of the user folders of this type.

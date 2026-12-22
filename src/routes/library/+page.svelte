@@ -48,27 +48,27 @@
 	let folder_rename_type = $state('');
 	let folder_rename_parent_id = $state<string | null>(null);
 
-	function openFolderRename(id : string, type: ItemType, parentId: string | null) {
+	function openFolderRename(id: string, type: ItemType, parentId: string | null) {
 		folder_rename_open = true;
 		folder_rename_id = id;
 		folder_rename_type = type;
-		folder_rename_parent_id = parentId
-    }
+		folder_rename_parent_id = parentId;
+	}
 
 	function renameTestString(id: string, name: string) {
-		TestStringDataConsumer.renameSavedItem(id, name)
+		TestStringDataConsumer.renameSavedItem(id, name);
 	}
 
 	function deleteTestString(id: string, name: string) {
-		TestStringDataConsumer.deleteSavedItem(id, name)
+		TestStringDataConsumer.deleteSavedItem(id, name);
 	}
 
 	function renamePipeline(id: string, name: string) {
-		TestStringDataConsumer.renameSavedItem(id, name)
+		TestStringDataConsumer.renameSavedItem(id, name);
 	}
 
 	function deletePipeline(id: string, name: string) {
-		TestStringDataConsumer.deleteSavedItem(id, name)
+		TestStringDataConsumer.deleteSavedItem(id, name);
 	}
 
 	async function openPipeline(id: string) {
@@ -157,15 +157,10 @@
 		? 'The public copy stays in Explore. You can remove it from Published listings.'
 		: undefined}
 />
-<DeletePopup
-	consumer={() => TestStringDataConsumer}
-	ondeleted={invalidateAll}
-/>
-<DeletePopup
-	consumer={() => PipelineDataConsumer}
-	ondeleted={invalidateAll}
-/>
-<RenameFolder bind:open={folder_rename_open}
+<DeletePopup consumer={() => TestStringDataConsumer} ondeleted={invalidateAll} />
+<DeletePopup consumer={() => PipelineDataConsumer} ondeleted={invalidateAll} />
+<RenameFolder
+	bind:open={folder_rename_open}
 	bind:folderId={folder_rename_id}
 	bind:type={folder_rename_type}
 	bind:parentId={folder_rename_parent_id}
@@ -234,7 +229,7 @@
 				bind:folder_id={folderIds.regex}
 				oncreatefolder={(name, parentId) => addFolder('regex', name, parentId)}
 				ondeletefolder={(folderId) => removeFolder('regex', folderId)}
-				onrenamefolder={(folderId, parentId) => openFolderRename(folderId, "regex", parentId )}
+				onrenamefolder={(folderId, parentId) => openFolderRename(folderId, 'regex', parentId)}
 				selected_id={null}
 				onopen={openRegex}
 				actions={workspaceActions}
@@ -266,7 +261,7 @@
 				bind:folder_id={folderIds.test_string}
 				oncreatefolder={(name, parentId) => addFolder('test_string', name, parentId)}
 				ondeletefolder={(folderId) => removeFolder('test_string', folderId)}
-				onrenamefolder={(folderId, parentId) => openFolderRename(folderId, "test_string", parentId )}
+				onrenamefolder={(folderId, parentId) => openFolderRename(folderId, 'test_string', parentId)}
 				selected_id={null}
 				onopen={openTestString}
 				onrenamefile={(id, name) => renameTestString(id, name)}
@@ -282,7 +277,7 @@
 				bind:folder_id={folderIds.pipeline}
 				oncreatefolder={(name, parentId) => addFolder('pipeline', name, parentId)}
 				ondeletefolder={(folderId) => removeFolder('pipeline', folderId)}
-				onrenamefolder={(folderId, parentId) => openFolderRename(folderId, 'pipeline', parentId )}
+				onrenamefolder={(folderId, parentId) => openFolderRename(folderId, 'pipeline', parentId)}
 				selected_id={null}
 				onopen={openPipeline}
 				onrenamefile={(id, name) => renamePipeline(id, name)}

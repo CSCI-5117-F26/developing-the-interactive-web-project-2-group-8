@@ -1,14 +1,16 @@
 <script lang="ts">
-    import { renameFolder } from '#lib/libraryFolders.ts';
+	import { renameFolder } from '#lib/libraryFolders.ts';
 	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.ts';
 	import * as InputGroup from '#lib/components/ui/input-group/index.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { invalidateAll } from '$app/navigation';
 
-	let { open = $bindable(false), 
-        folderId = $bindable(), 
-        type = $bindable(), 
-        parentId = $bindable()} = $props();
+	let {
+		open = $bindable(false),
+		folderId = $bindable(),
+		type = $bindable(),
+		parentId = $bindable()
+	} = $props();
 
 	let draft = $state('');
 	let pending = $state(false);
@@ -29,20 +31,19 @@
 		pending = true;
 		errorMessage = '';
 		const fallbackMessage = 'Could not change file name. Please try again.';
-        
+
 		try {
-            await renameFolder(type, folderId, draft, parentId)
-            open = false
-            await invalidateAll()
+			await renameFolder(type, folderId, draft, parentId);
+			open = false;
+			await invalidateAll();
 		} catch (error) {
-            if (error instanceof Error) {
-                errorMessage = error.message
-            } else {
-                errorMessage = fallbackMessage
-            }
+			if (error instanceof Error) {
+				errorMessage = error.message;
+			} else {
+				errorMessage = fallbackMessage;
+			}
 		} finally {
 			pending = false;
-            
 		}
 	}
 </script>

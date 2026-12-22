@@ -45,9 +45,14 @@ export async function deleteFolder(type: ItemType, folderId: string) {
 	await apiRequest('DELETE', '/api/folder', { type, folderId });
 }
 
-export async function renameFolder(type: ItemType, folderId: string, name: string, parentId: string) {
-	const res = await apiRequest('PATCH', '/api/folder', { type, folderId, name, parentId})
+export async function renameFolder(
+	type: ItemType,
+	folderId: string,
+	name: string,
+	parentId: string
+) {
+	const res = await apiRequest('PATCH', '/api/folder', { type, folderId, name, parentId });
 
-	const ret = await res.json()
-	return ret
+	const ret = await res.json();
+	return ret;
 }

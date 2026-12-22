@@ -37,12 +37,12 @@ export const DELETE: RequestHandler = async ({ request, locals }) => {
 	const body = await readJsonBody(request);
 
 	const type = requireItemType(body.type);
-	const folderId= requireId(body.folderId)
+	const folderId = requireId(body.folderId);
 
-	await deleteFolder(userId, type, folderId)
+	await deleteFolder(userId, type, folderId);
 
-	return Response.json( { status: 204 });
-}
+	return Response.json({ status: 204 });
+};
 
 export const PATCH: RequestHandler = async ({ request, locals }) => {
 	const userId = requireUserId(locals);
@@ -57,4 +57,4 @@ export const PATCH: RequestHandler = async ({ request, locals }) => {
 	const name = requireText(body.name, 'name', MAX_FOLDER_NAME_LENGTH);
 
 	return Response.json(await renameFolder(userId, type, folderId, name, parentId), { status: 200 });
-}
+};

@@ -33,31 +33,31 @@
 				{count === 0 ? 'Empty' : `${count} ${count === 1 ? 'item' : 'items'}`}
 			</p>
 		</div>
-		{#if (onrenamefolder || ondeletefolder) }
-		<ChevronRight class="size-4 shrink-0 text-muted-foreground" />
-        <DropdownMenu.Root>
-			<DropdownMenu.Trigger
-				class={buttonVariants({ variant: 'outline', size: 'sm', class: 'ml-auto max-sm:min-h-11' })}
-			>
-				<Ellipsis/>
-			</DropdownMenu.Trigger>
-			<DropdownMenu.Content align="end">
-				<DropdownMenu.Item onSelect={onrenamefolder}>
-                    <PenLine/>
-                    Rename
-				</DropdownMenu.Item>
-				<DropdownMenu.Separator />
-				<DropdownMenu.Item
-					variant="destructive"
-					onSelect={ondeletefolder}
+		{#if onrenamefolder || ondeletefolder}
+			<ChevronRight class="size-4 shrink-0 text-muted-foreground" />
+			<DropdownMenu.Root>
+				<DropdownMenu.Trigger
+					class={buttonVariants({
+						variant: 'outline',
+						size: 'sm',
+						class: 'ml-auto max-sm:min-h-11'
+					})}
 				>
-					<Trash/> Delete
-				</DropdownMenu.Item>
-			</DropdownMenu.Content>
-		</DropdownMenu.Root>
-	{:else}
-		<ChevronRight class="size-4 shrink-0 text-muted-foreground ml-auto" />
-    {/if}
+					<Ellipsis />
+				</DropdownMenu.Trigger>
+				<DropdownMenu.Content align="end">
+					<DropdownMenu.Item onSelect={onrenamefolder}>
+						<PenLine />
+						Rename
+					</DropdownMenu.Item>
+					<DropdownMenu.Separator />
+					<DropdownMenu.Item variant="destructive" onSelect={ondeletefolder}>
+						<Trash /> Delete
+					</DropdownMenu.Item>
+				</DropdownMenu.Content>
+			</DropdownMenu.Root>
+		{:else}
+			<ChevronRight class="ml-auto size-4 shrink-0 text-muted-foreground" />
+		{/if}
 	</button>
-
 </li>

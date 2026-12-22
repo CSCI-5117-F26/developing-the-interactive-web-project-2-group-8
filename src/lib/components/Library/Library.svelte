@@ -24,10 +24,10 @@
 		actions,
 		onopen,
 		oncreatefolder,
-        onrenamefolder,
-        ondeletefolder,
-        onrenamefile,
-        ondeletefile,
+		onrenamefolder,
+		ondeletefolder,
+		onrenamefile,
+		ondeletefile,
 		rootLabel = 'Library',
 		per_page = 12,
 		emptyMessage = 'Nothing saved yet. Use Save on a workspace tab and it will show up here.'
@@ -43,10 +43,10 @@
 		onopen: (id: string) => void;
 		// Shows New folder control. Should throw if the folder not created.
 		oncreatefolder?: (name: string, parent_id: string | null) => Promise<unknown>;
-        onrenamefolder?: (folderId: string, parent_id: string | null) => void;
-        ondeletefolder?: (folderId: string) => void;
-        onrenamefile?: (id: string, name: string) => void;
-        ondeletefile?: (id: string, name: string) => void;
+		onrenamefolder?: (folderId: string, parent_id: string | null) => void;
+		ondeletefolder?: (folderId: string) => void;
+		onrenamefile?: (id: string, name: string) => void;
+		ondeletefile?: (id: string, name: string) => void;
 		rootLabel?: string;
 		per_page?: number;
 		emptyMessage?: string;
@@ -239,14 +239,14 @@
 		<ul class="flex min-w-0 flex-col gap-2">
 			{#each page_items as entry (entry.key)}
 				{#if entry.kind === 'folder'}
-                    
-                    <LibraryFolder
-                        folder={entry.folder}
-                        count={childCounts[entry.folder.id] ?? 0}
-                        onopen={() => openFolder(entry.folder.id)}
-                        ondeletefolder={ondeletefolder && (() => ondeletefolder(entry.folder.id))}
-                        onrenamefolder={onrenamefolder && (() => onrenamefolder(entry.folder.id, entry.folder.parent_id))}
-                    />
+					<LibraryFolder
+						folder={entry.folder}
+						count={childCounts[entry.folder.id] ?? 0}
+						onopen={() => openFolder(entry.folder.id)}
+						ondeletefolder={ondeletefolder && (() => ondeletefolder(entry.folder.id))}
+						onrenamefolder={onrenamefolder &&
+							(() => onrenamefolder(entry.folder.id, entry.folder.parent_id))}
+					/>
 				{:else}
 					{@const file = entry.file}
 					<LibraryFile
@@ -255,8 +255,8 @@
 						onopen={() => onopen(file.id)}
 						onpreview={onpreview ? () => onpreview(file.id) : undefined}
 						publishHref={publishHref?.(file.id)}
-                        onrename={onrenamefile && (() => onrenamefile(file.id, file.name))}
-                        ondelete={ondeletefile && (() => ondeletefile(file.id, file.name))}
+						onrename={onrenamefile && (() => onrenamefile(file.id, file.name))}
+						ondelete={ondeletefile && (() => ondeletefile(file.id, file.name))}
 					>
 						{@render actions?.(file)}
 					</LibraryFile>
