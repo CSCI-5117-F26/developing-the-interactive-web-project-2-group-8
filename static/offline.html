@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<base href="./" />
+		<title>RegExtra | You're Offline</title>
+		<style>
+			body {
+				display: grid;
+				min-height: 100vh;
+				margin: 0;
+				place-items: center;
+				background: #1a1b26;
+				color: #a9b1d6;
+				font-family: system-ui, sans-serif;
+			}
+
+			main {
+				max-width: 28rem;
+				padding: 1.5rem;
+				text-align: center;
+			}
+
+			button,
+			a {
+				min-height: 44px;
+				padding: 0.5rem 1rem;
+				border: 1px solid currentColor;
+				border-radius: 0.5rem;
+				background: transparent;
+				color: inherit;
+				font: inherit;
+				cursor: pointer;
+			}
+
+			nav {
+				display: flex;
+				flex-wrap: wrap;
+				justify-content: center;
+				gap: 0.5rem;
+			}
+
+			a {
+				display: inline-flex;
+				align-items: center;
+				box-sizing: border-box;
+				text-decoration: none;
+			}
+		</style>
+	</head>
+	<body>
+		<main>
+			<h1>You're offline</h1>
+			<p>Reconnect and try again.</p>
+			<button type="button" id="retry">Try again</button>
+			<p>You can still use these editors:</p>
+			<nav>
+				<a href="match">Match</a>
+				<a href="substitution">Substitution</a>
+				<a href="extraction">Extraction</a>
+			</nav>
+		</main>
+		<script>
+			document.getElementById('retry').addEventListener('click', () => location.reload());
+		</script>
+	</body>
+</html>

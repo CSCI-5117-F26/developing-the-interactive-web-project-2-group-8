@@ -1,0 +1,82 @@
+<script lang="ts">
+	import type * as Blockly from 'blockly';
+	import type { Snippet } from 'svelte';
+	import RegexBlockContainer from '#lib/components/RegexBlockContainer.svelte';
+	import RegexTokenTextAreaContainer from '#lib/components/RegexTokenTextAreaContainer.svelte';
+	import { Button } from '#lib/components/ui/button';
+	import * as Resizable from '#lib/components/ui/resizable/index.ts';
+
+	let {
+		codeOutput = $bindable('//'),
+		regexInput = $bindable(new RegExp('')),
+		value = $bindable(''),
+		workspace = $bindable(),
+		output,
+		localOnly = false
+	}: {
+		codeOutput: string;
+		regexInput: RegExp;
+		value?: string;
+		workspace?: Blockly.WorkspaceSvg;
+		output?: Snippet;
+		localOnly?: boolean;
+	} = $props();
+
+	const views = [
+		{ id: 'blocks', label: 'Blocks' },
+		{ id: 'test-text', label: 'Test Text' },
+		{ id: 'output', label: 'Output' }
+	] as const;
+	let mobileView = $state<(typeof views)[number]['id']>('blocks');
+	let mobileViews = $derived(output ? views : views.slice(0, 2));
+</script>
+
+<div class="flex h-full min-h-0 flex-col md:contents">
+	<div class={['grid shrink-0 gap-2 px-3 pt-2 md:hidden', output ? 'grid-cols-3' : 'grid-cols-2']}>
+		{#each mobileViews as view (view.id)}
+			<Button
+				variant={mobileView === view.id ? 'secondary' : 'outline'}
+				class="min-h-11"
+				onclick={() => (mobileView = view.id)}
+			>
+				{view.label}
+			</Button>
+		{/each}
+	</div>
+
+	<Resizable.PaneGroup direction="horizontal" class="min-h-0 flex-1">
+		<Resizable.Pane
+			class={['min-w-0', mobileView !== 'blocks' && 'max-md:hidden']}
+			defaultSize={output ? 40 : 50}
+		>
+			<RegexBlockContainer bind:workspace bind:codeOutput {localOnly} />
+		</Resizable.Pane>
+		<Resizable.Handle
+			class="hidden [--border:var(--editor-divider)] hover:bg-foreground/50 md:flex"
+			withHandle
+		/>
+		<Resizable.Pane
+			class={['min-w-0', mobileView !== 'test-text' && 'max-md:hidden']}
+			defaultSize={output ? 30 : 50}
+		>
+			<RegexTokenTextAreaContainer
+				bind:regexInput
+				bind:value
+				{localOnly}
+				class={localOnly ? 'h-full min-h-0' : 'max-md:h-full max-md:min-h-0'}
+			/>
+		</Resizable.Pane>
+		{#if output}
+			<Resizable.Handle
+				class="hidden [--border:var(--editor-divider)] hover:bg-foreground/50 md:flex"
+				withHandle
+			/>
+			<Resizable.Pane
+				class={['min-w-0', mobileView !== 'output' && 'max-md:hidden']}
+				defaultSize={30}
+			>
+				{@render output()}
+			</Resizable.Pane>
+		{/if}
+	</Resizable.PaneGroup>
+</div>
